@@ -239,3 +239,15 @@ body.arrived main, body.arrived .topnav, body.arrived .foot { opacity: 1; }
 }
 
 :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* ===== layout matched to reference: content sits center-low, huge wide type ===== */
+.hero { justify-content: flex-end !important; padding-bottom: 9vh !important; }
+.hero-title {
+  font-size: clamp(5.5rem, 16vw, 15rem) !important;
+  line-height: 0.9 !important;
+  letter-spacing: -0.03em !important;
+  font-weight: 500 !important;
+}
+.hero-statement { max-width: none !important; }
+.hero-sub { max-width: 760px !important; margin-inline: auto !important; }
+.hero .hero-cta { margin-top: 30px !important; }
