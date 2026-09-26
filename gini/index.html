@@ -1,500 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gini — Vidya Labs</title>
-    <meta name="description" content="Gini — the emotion-aware AI companion by Vidya Labs. Start talking.">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="chat-master.css">
-    <link rel="stylesheet" href="gini.css">
-  <link rel="stylesheet" href="../css/cream.css">
-    <link rel="stylesheet" href="../css/cloud-loader.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GINI — Manager at VIDYA</title>
+  <meta name="description" content="GINI — the manager of VIDYA. Ask anything." />
+  <meta name="theme-color" content="#fbfbfd" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="gini.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-weight='bold' font-size='30' fill='%238b80c9' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E" />
 </head>
-<body class="chat-master-theme">
-    <div class="app-layout">
-        
-        <!-- ── Desktop Collapsible Sidebar ──────────────────────── -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <span class="brand-logo">✨</span>
-                <span class="brand-text">GINI Ecosystem</span>
-            </div>
-            <nav class="sidebar-nav">
-                <!-- Old Nav Items (Hidden in Chat Master Theme) -->
-                <div class="legacy-nav-items">
-                    <button class="sidebar-item active" data-tab="home" title="Home Portal">
-                        <span class="sidebar-icon">🏠</span>
-                        <span class="sidebar-text">Home Portal</span>
-                    </button>
-                    <button class="sidebar-item" data-tab="chat" title="Chat Workspace">
-                        <span class="sidebar-icon">💬</span>
-                        <span class="sidebar-text">Chat Workspace</span>
-                    </button>
-                    <button class="sidebar-item" data-tab="memory" title="Memory Vault">
-                        <span class="sidebar-icon">🧠</span>
-                        <span class="sidebar-text">Memory Vault</span>
-                    </button>
-                    <button class="sidebar-item" data-tab="actions" title="Action Console">
-                        <span class="sidebar-icon">⚡</span>
-                        <span class="sidebar-text">Action Console</span>
-                    </button>
-                    <button class="sidebar-item" data-tab="speech" title="Speech Labs">
-                        <span class="sidebar-icon">🎛️</span>
-                        <span class="sidebar-text">Speech Labs</span>
-                    </button>
-                    <button class="sidebar-item" data-tab="settings" title="Ecosystem Settings">
-                        <span class="sidebar-icon">⚙️</span>
-                        <span class="sidebar-text">Settings</span>
-                    </button>
-                </div>
+<body class="gini-page">
 
-                <!-- New Master Design Nav Items (Only visible in Chat Master Theme) -->
-                <div class="chat-master-nav-items" style="display: none;">
-                    <button class="sidebar-item active" data-tab="chat" title="Chat">
-                        <span class="sidebar-icon">💬</span>
-                        <span class="sidebar-text">Chat</span>
-                    </button>
-                    <button class="sidebar-item" title="Library">
-                        <span class="sidebar-icon">📚</span>
-                        <span class="sidebar-text">Library</span>
-                    </button>
-                    <button class="sidebar-item" title="Projects">
-                        <span class="sidebar-icon">📁</span>
-                        <span class="sidebar-text">Projects</span>
-                    </button>
-                    <button class="sidebar-item" title="Apps">
-                        <span class="sidebar-icon">🧩</span>
-                        <span class="sidebar-text">Apps</span>
-                    </button>
-                    <button class="sidebar-item" title="More">
-                        <span class="sidebar-icon">⋯</span>
-                        <span class="sidebar-text">More</span>
-                    </button>
+  <header class="gini-header">
+    <span class="gh-brand">GINI</span>
+    <button class="gh-settings" id="settingsBtn" aria-haspopup="true" aria-expanded="false">Settings</button>
+  </header>
 
-                    <div class="sidebar-section-title">
-                        <span>Projects</span>
-                        <button class="add-btn">⊕</button>
-                    </div>
-                    <div class="empty-projects">
-                        No projects yet
-                        <button>+ New Project</button>
-                    </div>
+  <div class="settings-pop" id="settingsPop" hidden>
+    <div class="sp-row">
+      <span class="sp-k">Connection</span>
+      <span class="sp-v" id="setStatus">Ready</span>
+    </div>
+    <div class="sp-row">
+      <span class="sp-k">Session</span>
+      <span class="sp-v">Temporary — cleared on refresh</span>
+    </div>
+    <button class="sp-action" id="newConversation">New conversation</button>
+  </div>
 
-                    <div class="sidebar-section-title">
-                        <span>Recent</span>
-                    </div>
-                    <div id="recent-list-container">
-                        <button class="sidebar-item" style="padding: 8px 14px;">
-                            <span class="sidebar-icon" style="font-size: 14px;">💬</span>
-                            <span class="sidebar-text" style="font-size: 13px;">Who is the PM of India?</span>
-                        </button>
-                        <button class="sidebar-item" style="padding: 8px 14px;">
-                            <span class="sidebar-icon" style="font-size: 14px;">💬</span>
-                            <span class="sidebar-text" style="font-size: 13px;">Python project ideas</span>
-                        </button>
-                    </div>
-                </div>
-            </nav>
-            <div class="sidebar-footer">
-                <button class="sidebar-item" id="clearChatBtn" title="Clear Chat messages">
-                    <span class="sidebar-icon">🗑️</span>
-                    <span class="sidebar-text">Clear Chat</span>
-                </button>
-            </div>
-            <div class="user-profile-footer">
-                <div class="avatar">Y</div>
-                <div class="user-info">
-                    <span class="user-name">You</span>
-                    <span class="user-email">guest@vidya.inc</span>
-                </div>
-            </div>
-        </aside>
+  <main class="gini-main">
+    <div class="welcome" id="welcome">
+      <p class="w-brand" data-w>GINI</p>
+      <p class="w-sub" data-w>General Intelligence Network Interface · Manager at VIDYA</p>
+      <h1 class="w-greet" data-w>Hi, I’m GINI, Manager at VIDYA.<br />How may I help you?</h1>
 
-        <!-- ── Main Screen Container ──────────────────────────── -->
-        <div class="main-container">
-            
-            <!-- ── Header ────────────────────────────────────── -->
-            <header class="header">
-                <div class="header-left">
-                    <h2 class="gini-wordmark">GINI</h2>
-                    <span class="gini-sublabel">General Intelligence Network Interface</span>
-                </div>
-                <div class="header-right">
-                    <button id="newSessionBtn" class="new-session-btn" title="Start a new session (Ctrl+K → New session)">NEW SESSION</button>
-                    <div id="voiceStatus" class="voice-status-label" aria-live="polite"></div>
-                    <div class="status-indicator">
-                        <span id="status-dot" class="status-dot idle"></span>
-                        <span id="status-text" class="status-text">READY</span>
-                    </div>
-                </div>
-            </header>
+      <div class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Ask GINI anything…" aria-label="Ask GINI anything"></textarea>
+        <button id="sendBtn" class="send" disabled aria-label="Send">
+          <svg class="send-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <svg class="stop-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+        </button>
+      </div>
 
-            <!-- ── System Status Bar ─────────────────────────── -->
-            <section class="system-status" aria-label="System status">
-                <div class="status-item">
-                    <label>Assistant:</label>
-                    <span id="assistant-status">Offline</span>
-                </div>
-                <div class="status-item">
-                    <label>Session:</label>
-                    <span id="session-id">—</span>
-                </div>
-                <div class="status-item">
-                    <label>User:</label>
-                    <span id="user-id">default</span>
-                </div>
-            </section>
+      <button class="explore" id="exploreVidya">Explore VIDYA</button>
+    </div>
 
-            <!-- ── Workspace Tab Panels ───────────────────────── -->
-            <div class="workspace-panels">
-                
-                <!-- 1. PORTAL HOME PANEL (Halo Lab Inspired) -->
-                <section class="tab-panel" id="panel-home" style="display:none">
-                    
-                    <!-- Hero card container -->
-                    <div class="hero-card" id="heroCard">
-                        <div class="hero-content">
-                            <span class="badge">Cognitive Platform</span>
-                            <h1>Your next big idea starts <span class="highlight">here</span></h1>
-                            <p class="hero-subtitle">The ideal framework to orchestrate assistant memory, coordinate local device actions, and run a continuous voice loop.</p>
-                            <div class="hero-actions">
-                                <button class="primary-btn" id="heroOpenChatBtn">Open GINI AI</button>
-                                <button class="secondary-btn" id="heroExploreMemoryBtn">Explore Vault</button>
-                            </div>
-                        </div>
-                        
-                        <!-- Reactive Gini Core Visual Container -->
-                        <div class="hero-visual">
-                            <div class="gini-core-container" id="giniCoreContainer">
-                                <div class="gini-core" id="giniCore">
-                                    <div class="blob blob-1"></div>
-                                    <div class="blob blob-2"></div>
-                                    <div class="blob blob-3"></div>
-                                </div>
-                                <div class="ripple-ring ring-1"></div>
-                                <div class="ripple-ring ring-2"></div>
-                            </div>
-                        </div>
-                    </div>
+    <div class="conversation" id="conversation" hidden>
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-col" id="chatCol"></div>
+        <div class="facts" id="facts" hidden>
+          <span class="fact-star" aria-hidden="true"></span>
+          <span class="fact-text" id="factText"></span>
+        </div>
+      </div>
+      <div class="composer composer-docked" id="composer2">
+        <textarea id="input2" rows="1" placeholder="Ask GINI anything…" aria-label="Ask GINI anything"></textarea>
+        <button id="sendBtn2" class="send" disabled aria-label="Send">
+          <svg class="send-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <svg class="stop-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
 
-                    <!-- Bottom card-style information box -->
-                    <div class="info-card minimal-card">
-                        <div class="minimal-card-content">
-                            <h3 class="minimal-title">gini</h3>
-                            <p class="minimal-subtitle">open gini ai</p>
-                        </div>
-                        <button class="card-action-btn launch-btn-minimal" id="cardLaunchBtn">Launch Assistant</button>
-                    </div>
-                </section>
-
-                <!-- 2. CHAT WORKSPACE PANEL -->
-                <section class="tab-panel active" id="panel-chat">
-                    <div class="chat-display-wrapper">
-                        <!-- Embedded Gini Core Orb Background -->
-                        <div class="orb-background" id="orbBackground">
-                            <div class="orb-ring orb-ring-1"></div>
-                            <div class="orb-ring orb-ring-2"></div>
-                            <div class="orb-node orb-node-1"></div>
-                            <div class="orb-node orb-node-2"></div>
-                            <div class="orb-node orb-center"></div>
-                        </div>
-
-                        <div class="chat-display" aria-label="Chat messages">
-                            <div id="chat-messages" class="chat-messages" role="log" aria-live="polite">
-                                <div class="chat-date-divider"><span>Today</span></div>
-                                <div class="message assistant">
-                                    <p>Hi! I'm Gini.</p>
-                                    <p>How can I help you today?</p>
-                                    <span class="message-time" id="initialMsgTime"></span>
-                                </div>
-                            </div>
-                            <div class="quick-prompts" id="quickPrompts" aria-label="Quick prompts">
-                                <button data-prompt="Explain something">Explain something</button>
-                                <button data-prompt="Research something">Research something</button>
-                                <button data-prompt="Build something">Build something</button>
-                                <button data-prompt="Solve something">Solve something</button>
-                                <button data-prompt="Explore an idea">Explore an idea</button>
-                            </div>
-                            <p class="privacy-note">No account. No permanent chat history. GINI works within your current session.</p>
-                        </div>
-                    </div>
-
-                    <div class="input-area" aria-label="Message input">
-                        <div class="input-container">
-                            <textarea
-                                id="message-input"
-                                class="message-input"
-                                rows="1"
-                                placeholder="Ask Gini anything…"
-                                autocomplete="off"
-                                disabled
-                            ></textarea>
-                            <button
-                                id="micBtn"
-                                class="mic-btn voice-idle"
-                                title="Start voice input"
-                                aria-label="Voice input"
-                            >🎤</button>
-                            <button
-                                id="voiceLoopToggle"
-                                class="loop-btn"
-                                title="Voice loop OFF"
-                                aria-label="Toggle continuous voice mode"
-                            >🔁</button>
-                            <button
-                                id="send-button"
-                                class="send-button"
-                                disabled
-                                aria-label="Send message"
-                            >
-                                Send
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="22" y1="2" x2="11" y2="13"/>
-                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="input-hint" id="input-hint"></div>
-                    </div>
-
-                    <section class="quick-actions" aria-label="Quick commands">
-                        <button class="action-btn" data-command="What is photosynthesis?">🌿 Photosynthesis</button>
-                        <button class="action-btn" data-command="play music">🎵 Play music</button>
-                        <button class="action-btn" data-command="set a 10 minute timer">⏱️ Timer</button>
-                        <button class="action-btn" data-command="search for today's news">📰 News</button>
-                        <button class="action-btn" data-command="tell me a joke">😄 Joke</button>
-                    </section>
-                </section>
-
-                <!-- 3. SQLITE MEMORY VAULT PANEL -->
-                <section class="tab-panel" id="panel-memory">
-                    <div class="panel-header">
-                        <div class="panel-header-text">
-                            <h2>🧠 SQLite Memory Vault</h2>
-                            <p>Observe persistent user facts, preference indices, and active tasks stored inside Gini's relational layer.</p>
-                        </div>
-                        <button class="refresh-btn" id="refreshMemoryBtn">🔄 Refresh Vault</button>
-                    </div>
-                    <div class="memory-grid" id="memoryGrid">
-                        <div class="empty-state">Loading SQLite memory entries...</div>
-                    </div>
-                </section>
-
-                <!-- 4. ACTION ENGINE CONSOLE -->
-                <section class="tab-panel" id="panel-actions">
-                    <div class="panel-header">
-                        <div class="panel-header-text">
-                            <h2>⚡ Action Engine Console</h2>
-                            <p>Monitor real-time OS integrations and browser executions dispatched by the Hybrid Intent Dispatch layer.</p>
-                        </div>
-                    </div>
-                    <div class="action-console-layout">
-                        <div class="console-card specs">
-                            <h3>Capabilities Registered</h3>
-                            <ul class="capability-list">
-                                <li>
-                                    <span class="cap-name">app_control</span>
-                                    <span class="cap-desc">Launches programs locally (Chrome, Spotify, Visual Studio, etc.)</span>
-                                </li>
-                                <li>
-                                    <span class="cap-name">system_control</span>
-                                    <span class="cap-desc">Executes native window and volume commands</span>
-                                </li>
-                                <li>
-                                    <span class="cap-name">media_control</span>
-                                    <span class="cap-desc">Plays/pauses active windows and monitors audio sessions</span>
-                                </li>
-                                <li>
-                                    <span class="cap-name">web_search</span>
-                                    <span class="cap-desc">Fires headless/headed search and scrapes answers</span>
-                                </li>
-                                <li>
-                                    <span class="cap-name">utility</span>
-                                    <span class="cap-desc">Handles local calculations, calendar events, and timers</span>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="console-card log">
-                            <h3>Execution Live Feed</h3>
-                            <div class="console-log" id="consoleLog">
-                                <span class="log-entry system">[SYSTEM] Gini Action Dispatch Engine online.</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 5. SPEECH LABS CONFIGURATION -->
-                <section class="tab-panel" id="panel-speech">
-                    <div class="panel-header">
-                        <div class="panel-header-text">
-                            <h2>🎛️ Speech Labs</h2>
-                            <p>Modify browser voice parameters and customize TTS profiles.</p>
-                        </div>
-                    </div>
-                    <div class="speech-labs-layout">
-                        <div class="settings-card">
-                            <h3>Voice Parameters</h3>
-                            <div class="settings-group">
-                                <label for="ttsVoiceSelect">Synthesizer Voice Profile:</label>
-                                <select id="ttsVoiceSelect" class="settings-select">
-                                    <option value="default">Default Assistant Female</option>
-                                </select>
-                            </div>
-                            <div class="settings-group">
-                                <div class="slider-header">
-                                    <label for="ttsRateRange">Playback Rate (Speed):</label>
-                                    <span id="rateVal">0.92</span>
-                                </div>
-                                <input type="range" id="ttsRateRange" min="0.5" max="1.5" step="0.05" value="0.92">
-                            </div>
-                            <div class="settings-group">
-                                <div class="slider-header">
-                                    <label for="ttsPitchRange">Frequency (Pitch):</label>
-                                    <span id="pitchVal">1.10</span>
-                                </div>
-                                <input type="range" id="ttsPitchRange" min="0.7" max="1.6" step="0.05" value="1.10">
-                            </div>
-                        </div>
-                        
-                        <div class="settings-card">
-                            <h3>Voice Session Loop</h3>
-                            <p class="setting-desc">When continuous conversation mode is enabled, Gini will automatically return to active listening after finishing text-to-speech output. This creates a hands-free voice control loop.</p>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Voice Loop Mode</span>
-                                <button id="labsVoiceLoopToggle" class="labs-toggle-btn">Disabled</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 6. ECOSYSTEM SETTINGS PANEL -->
-                <section class="tab-panel" id="panel-settings">
-                    <div class="panel-header">
-                        <div class="panel-header-text">
-                            <h2>⚙️ Ecosystem Settings</h2>
-                            <p>Configure telemetry, local action endpoints, and system behaviors.</p>
-                        </div>
-                    </div>
-                    <div class="settings-grid">
-                        <div class="settings-card">
-                            <h3>General Preferences</h3>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Dark Mode (Default)</span>
-                                <label class="switch">
-                                    <input type="checkbox" checked disabled>
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Notification Sounds</span>
-                                <label class="switch">
-                                    <input type="checkbox" checked>
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Data & Privacy</h3>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Local Memory Sync</span>
-                                <label class="switch">
-                                    <input type="checkbox" checked>
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Telemetry & Analytics</span>
-                                <label class="switch">
-                                    <input type="checkbox">
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="settings-card">
-                            <h3>Advanced Engine</h3>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Background Execution Mode</span>
-                                <label class="switch">
-                                    <input type="checkbox" checked>
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                            <div class="toggle-switch-container">
-                                <span class="toggle-label">Developer Console Logging</span>
-                                <label class="switch">
-                                    <input type="checkbox">
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                
-            </div><!-- /workspace-panels -->
-
-            <!-- ── State / Emotion Footer ─────────────────────── -->
-            <section class="state-info" aria-label="Assistant state">
-                <div class="state-details">
-                    <p>
-                        <strong>System State:</strong> <span id="current-state">idle</span>
-                        &nbsp;&nbsp;•&nbsp;&nbsp;
-                        <strong>Emotion:</strong> <span id="last-emotion">—</span>
-                    </p>
-                    <p id="error-display" class="error-display" style="display:none;" role="alert"></p>
-                </div>
-            </section>
-
-            <!-- ── Footer ────────────────────────────────────── -->
-            <footer class="footer">
-                <p>GINI AI Ecosystem • v2.0.0 • <a href="https://gini-ag1b.onrender.com/status" target="_blank" rel="noopener">System Status</a></p>
-            </footer>
-            
-        </div><!-- /main-container -->
-
-        <!-- ── Mobile Bottom Navigation Bar ──────────────────────── -->
-        <nav class="bottom-nav" id="bottomNav">
-            <button class="nav-item active" data-tab="home">
-                <span class="nav-icon">🏠</span>
-                <span>Home</span>
-            </button>
-            <button class="nav-item" data-tab="chat">
-                <span class="nav-icon">💬</span>
-                <span>Chat</span>
-            </button>
-            <button class="nav-item" data-tab="memory">
-                <span class="nav-icon">🧠</span>
-                <span>Memory</span>
-            </button>
-            <button class="nav-item" data-tab="actions">
-                <span class="nav-icon">⚡</span>
-                <span>Actions</span>
-            </button>
-            <button class="nav-item" data-tab="speech">
-                <span class="nav-icon">🎛️</span>
-                <span>Speech</span>
-            </button>
-            <button class="nav-item" data-tab="settings">
-                <span class="nav-icon">⚙️</span>
-                <span>Settings</span>
-            </button>
-        </nav>
-
-    </div><!-- /app-layout -->
-
-    <!-- Scripts — voice.js and app.js manage browser voice/APIs -->
-    <script src="api.js"></script>
-    <script src="state.js"></script>
-    <script src="ui.js"></script>
-    <script src="voice.js"></script>
-    <script src="app.js"></script>
-    <script src="../js/cursor.js"></script>
-    <script>
-        window.addEventListener('load', () => {
-            try {
-                document.getElementById('message-input')?.focus({ preventScroll: true });
-            } catch (e) { /* focus is best-effort */ }
-        });
-    </script>
+  <script src="gini-app.js"></script>
 </body>
 </html>
