@@ -561,9 +561,16 @@ class AssistantUIManager {
     showLoadingIndicator() {
         if (!this.elements.chatMessages) return;
         const loadingDiv = document.createElement('div');
-        loadingDiv.className = 'message system loading';
+        loadingDiv.className = 'cloud-loader';
         loadingDiv.id = 'loading-indicator';
-        loadingDiv.innerHTML = '<p>Thinking</p><span class="dots"><span></span><span></span><span></span></span>';
+        loadingDiv.innerHTML =
+            '<div class="cloud-stage">' +
+            '<div class="cl-p cl-red"><i></i></div>' +
+            '<div class="cl-p cl-blue"><i></i></div>' +
+            '<div class="cl-p cl-yellow"><i></i></div>' +
+            '<div class="cl-p cl-green"><i></i></div>' +
+            '<span class="cl-label">GINI IS THINKING</span>' +
+            '</div>';
         this.elements.chatMessages.appendChild(loadingDiv);
         this.smoothScrollChat();
     }

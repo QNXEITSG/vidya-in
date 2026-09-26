@@ -146,6 +146,7 @@
     try {
       const renderer = createBlackHoleRenderer({ canvas });
       void renderer.ready.catch((err) => console.warn("[black hole]", err.message));
+      renderer.ready.then(() => document.getElementById("bhLoader")?.classList.add("bh-done"));
       window.addEventListener("beforeunload", () => renderer.dispose());
     } catch (err) {
       console.warn("[black hole] unavailable:", err.message);

@@ -1,0 +1,92 @@
+/* ==========================================================================
+   QUANTUM CLOUD LOADER — converted from the provided React/Tailwind design
+   Four orbiting particles · smooth cubic-bezier curves · no gradients
+   ========================================================================== */
+
+.cloud-loader {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 200px; overflow: hidden;
+}
+.cloud-loader .cloud-stage {
+  position: relative; isolation: isolate;
+  width: 176px; height: 96px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cloud-loader .cl-p {
+  position: absolute; border-radius: 50%;
+}
+.cloud-loader .cl-p i {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+}
+
+/* RED — fast inner particle */
+.cloud-loader .cl-red { z-index: 30; width: 16px; height: 16px; animation: quantum-red 3.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.cloud-loader .cl-red i { background: #f87171; box-shadow: 0 0 12px rgba(248,113,113,0.75), 0 0 24px rgba(248,113,113,0.3); }
+
+/* BLUE — large outer particle */
+.cloud-loader .cl-blue { z-index: 10; width: 24px; height: 24px; animation: quantum-blue 5.6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.cloud-loader .cl-blue i { background: #60a5fa; box-shadow: 0 0 16px rgba(96,165,250,0.7), 0 0 30px rgba(96,165,250,0.25); }
+
+/* YELLOW — center particle */
+.cloud-loader .cl-yellow { z-index: 40; width: 20px; height: 20px; animation: quantum-yellow 3.1s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.cloud-loader .cl-yellow i { background: #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.75), 0 0 26px rgba(250,204,21,0.3); }
+
+/* GREEN — slow orbital particle */
+.cloud-loader .cl-green { z-index: 0; width: 14px; height: 14px; animation: quantum-green 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+.cloud-loader .cl-green i { background: #4ade80; box-shadow: 0 0 12px rgba(74,222,128,0.75), 0 0 24px rgba(74,222,128,0.3); }
+
+/* keyframes — identical to the provided design */
+@keyframes quantum-red {
+  0%   { transform: translate3d(-46px,  7px, 0) scale(0.72); opacity: 0.45; }
+  25%  { transform: translate3d(-23px, -7px, 0) scale(0.95); opacity: 0.78; }
+  50%  { transform: translate3d( 46px,  0px, 0) scale(1.18); opacity: 1; }
+  75%  { transform: translate3d( 23px,  7px, 0) scale(0.95); opacity: 0.78; }
+  100% { transform: translate3d(-46px,  7px, 0) scale(0.72); opacity: 0.45; }
+}
+@keyframes quantum-blue {
+  0%   { transform: translate3d( 38px, -4px, 0) scale(1);    opacity: 0.95; }
+  25%  { transform: translate3d( 19px,  7px, 0) scale(0.88); opacity: 0.72; }
+  50%  { transform: translate3d(-38px,  3px, 0) scale(0.68); opacity: 0.42; }
+  75%  { transform: translate3d(-19px, -7px, 0) scale(0.88); opacity: 0.72; }
+  100% { transform: translate3d( 38px, -4px, 0) scale(1);    opacity: 0.95; }
+}
+@keyframes quantum-yellow {
+  0%   { transform: translate3d(-27px,  2px, 0) scale(0.82); opacity: 0.65; }
+  20%  { transform: translate3d(-17px, -5px, 0) scale(0.94); opacity: 0.82; }
+  50%  { transform: translate3d( 27px,  0px, 0) scale(1.08); opacity: 1; }
+  80%  { transform: translate3d( 17px,  5px, 0) scale(0.94); opacity: 0.82; }
+  100% { transform: translate3d(-27px,  2px, 0) scale(0.82); opacity: 0.65; }
+}
+@keyframes quantum-green {
+  0%   { transform: translate3d( 64px,  6px, 0) scale(0.52); opacity: 0.25; }
+  20%  { transform: translate3d( 43px, -5px, 0) scale(0.68); opacity: 0.45; }
+  50%  { transform: translate3d(  0px,  3px, 0) scale(1);    opacity: 0.9; }
+  80%  { transform: translate3d(-43px, -5px, 0) scale(0.68); opacity: 0.45; }
+  100% { transform: translate3d(-64px,  6px, 0) scale(0.52); opacity: 0.25; }
+}
+
+/* label under the orbit */
+.cloud-loader .cl-label {
+  position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  font-size: 0.62rem; letter-spacing: 0.3em; color: #666; white-space: nowrap;
+}
+
+/* accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .cloud-loader .cl-red, .cloud-loader .cl-blue,
+  .cloud-loader .cl-yellow, .cloud-loader .cl-green { animation: none; }
+}
+
+/* will-change hints */
+.cloud-loader .cl-red, .cloud-loader .cl-blue,
+.cloud-loader .cl-yellow, .cloud-loader .cl-green {
+  will-change: transform, opacity;
+}
+
+/* black-hole section hosting (loader until WebGL is ready) */
+.sp-blackhole .cloud-loader {
+  position: absolute; inset: 0; z-index: 3;
+  background: #000; min-height: 100%;
+  transition: opacity 0.6s ease;
+}
+.sp-blackhole .cloud-loader.bh-done { opacity: 0; pointer-events: none; }
