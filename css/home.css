@@ -1,17 +1,19 @@
 /* ==========================================================================
-   VIDYA — homepage (premium, minimal, Apple-level restraint)
-   Light near-white atmosphere · charcoal typography · whisper of lavender
+   VIDYA — homepage (premium visual system)
+   Warm ivory atmosphere · abstract knowledge geometry · charcoal type ·
+   restrained lavender accent · cursor + scroll reactive, gently alive.
    Self-sufficient for index.html.
    ========================================================================== */
 
 :root {
-  --bg: #fbfbfd;
+  --bg: #f8f6f0;
   --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #a1a1a6;
-  --lavender: #8b80c9;
-  --lavender-soft: rgba(139, 128, 201, 0.10);
-  --line: rgba(0, 0, 0, 0.08);
+  --ink-2: #565349;
+  --ink-3: #8f8a7c;
+  --lav: #8b80c9;
+  --lav-ink: #6f66a8;
+  --blue-soft: rgba(96, 130, 180, 0.06);
+  --line: rgba(29, 29, 31, 0.10);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(22px, 5vw, 64px);
 }
@@ -29,62 +31,110 @@ body.home-page {
 }
 
 a { color: inherit; text-decoration: none; }
-button { font: inherit; }
 
-::selection { background: rgba(139, 128, 201, 0.18); }
+::selection { background: rgba(139, 128, 201, 0.20); }
+:focus-visible { outline: 2px solid var(--lav); outline-offset: 4px; border-radius: 6px; }
 
-/* --------------------------------------------------------------------------
-   atmosphere — barely-there depth
--------------------------------------------------------------------------- */
+/* ==========================================================================
+   LAYER 1–2 · atmosphere base + soft tonal fields
+   ========================================================================== */
 
 .atmosphere { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 
 .atmo-layer { position: absolute; border-radius: 50%; will-change: transform, opacity; }
 
 .atmo-a {
-  width: 68vmax; height: 68vmax; top: -34vmax; left: -22vmax;
-  background: radial-gradient(circle, rgba(139, 128, 201, 0.07), transparent 62%);
-  animation: atmo-drift-a 26s ease-in-out infinite alternate;
+  width: 70vmax; height: 70vmax; top: -36vmax; left: -24vmax;
+  background: radial-gradient(circle, rgba(139, 128, 201, 0.10), transparent 62%);
+  animation: drift-a 26s ease-in-out infinite alternate;
 }
 .atmo-b {
-  width: 74vmax; height: 74vmax; bottom: -40vmax; right: -26vmax;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.035), transparent 60%);
-  animation: atmo-drift-b 32s ease-in-out infinite alternate;
+  width: 76vmax; height: 76vmax; bottom: -42vmax; right: -28vmax;
+  background: radial-gradient(circle, rgba(96, 130, 180, 0.07), transparent 60%);
+  animation: drift-b 34s ease-in-out infinite alternate;
+}
+.atmo-c {
+  width: 52vmax; height: 52vmax; bottom: -10vmax; left: 18vmax;
+  background: radial-gradient(circle, rgba(217, 185, 92, 0.05), transparent 58%);
+  animation: drift-a 30s ease-in-out infinite alternate-reverse;
 }
 
-/* cursor-reactive soft light (desktop only; JS drives --lx/--ly) */
+/* cursor-reactive light field (desktop; JS drives --lx/--ly) */
 .atmo-light {
-  width: 60vmax; height: 60vmax; left: 0; top: 0;
-  transform: translate3d(calc(var(--lx, 50vw) - 30vmax), calc(var(--ly, 40vh) - 30vmax), 0);
-  background: radial-gradient(circle, rgba(139, 128, 201, 0.055), transparent 58%);
+  width: 64vmax; height: 64vmax; left: 0; top: 0;
+  transform: translate3d(calc(var(--lx, 50vw) - 32vmax), calc(var(--ly, 40vh) - 32vmax), 0);
+  background: radial-gradient(circle, rgba(139, 128, 201, 0.08), rgba(96, 130, 180, 0.03) 45%, transparent 62%);
   transition: opacity 0.8s ease;
 }
 
-@keyframes atmo-drift-a {
+@keyframes drift-a {
   0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(4vmax, 3vmax) scale(1.06); }
+  100% { transform: translate(4vmax, 3vmax) scale(1.07); }
 }
-@keyframes atmo-drift-b {
+@keyframes drift-b {
   0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-4vmax, -3vmax) scale(1.05); }
+  100% { transform: translate(-4vmax, -3vmax) scale(1.06); }
 }
 
-/* --------------------------------------------------------------------------
-   navigation — integrated, no container
--------------------------------------------------------------------------- */
+/* ==========================================================================
+   LAYER 3 · abstract knowledge geometry — orbital curves + nodes
+   ========================================================================== */
+
+.atmo-geo { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.geo ellipse {
+  fill: none; stroke: rgba(29, 29, 31, 0.055); stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.geo-fast ellipse { stroke: rgba(139, 128, 201, 0.10); }
+
+.geo {
+  transform-origin: 720px 430px;
+  animation: geo-spin 90s linear infinite;
+}
+.geo-fast { animation-duration: 60s; animation-direction: reverse; }
+@keyframes geo-spin { to { transform: rotate(360deg); } }
+
+.geo .node {
+  fill: rgba(139, 128, 201, 0.55);
+  animation: node-glow 5s ease-in-out infinite;
+}
+.geo .node:nth-of-type(2) { animation-delay: 1.6s; }
+.geo .node:nth-of-type(3) { animation-delay: 3.2s; }
+@keyframes node-glow {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.95; }
+}
+
+.geo-line {
+  stroke: rgba(29, 29, 31, 0.05); stroke-width: 1;
+  stroke-dasharray: 5 9;
+  animation: geo-line-flow 36s linear infinite;
+}
+@keyframes geo-line-flow { to { stroke-dashoffset: -560; } }
+
+/* fine grain */
+.grain {
+  position: absolute; inset: 0; opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.028 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   LAYER 6 · navigation — two visible items, no container
+   ========================================================================== */
 
 .topnav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; justify-content: space-between; align-items: flex-start;
-  padding: 22px var(--pad);
-  background: linear-gradient(180deg, rgba(251, 251, 253, 0.82), rgba(251, 251, 253, 0));
+  padding: 24px var(--pad);
+  background: linear-gradient(180deg, rgba(248, 246, 240, 0.85), rgba(248, 246, 240, 0));
 }
 
 .nav-item { display: grid; gap: 3px; position: relative; }
 
 .nav-name {
   font-size: 0.86rem; font-weight: 500; letter-spacing: 0.10em;
-  color: var(--ink); opacity: 0.5;
+  color: var(--ink); opacity: 0.82;
   transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
 }
 .nav-label {
@@ -94,111 +144,175 @@ button { font: inherit; }
 }
 .nav-item:hover .nav-name { opacity: 1; transform: translateY(-1px); }
 .nav-item:hover .nav-label { color: var(--ink-2); }
-.nav-item.is-current .nav-name { opacity: 1; }
-.nav-item.is-current .nav-name::after {
-  content: ""; display: block; width: 14px; height: 1.5px;
-  margin-top: 5px; border-radius: 2px;
-  background: var(--lavender); opacity: 0.85;
-}
 
-/* --------------------------------------------------------------------------
-   hero
--------------------------------------------------------------------------- */
+.nav-item .nav-underline {
+  display: block; height: 1.5px; width: 0; margin-top: 6px;
+  background: var(--lav); border-radius: 2px;
+  transition: width 0.45s var(--ease);
+}
+.nav-item:hover .nav-underline { width: 100%; }
+.nav-item.is-current .nav-underline { width: 16px; background: var(--lav); }
+
+/* ==========================================================================
+   LAYER 5 · hero typography
+   ========================================================================== */
 
 main { position: relative; z-index: 1; }
 
 .hero {
-  min-height: 92vh;
+  min-height: 96vh;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
-  text-align: center; padding: 120px var(--pad) 60px;
+  text-align: center; padding: 140px var(--pad) 40px;
+  position: relative;
 }
 
-.hero-title {
-  font-size: clamp(3.4rem, 9.5vw, 8rem);
-  font-weight: 600; letter-spacing: -0.035em; line-height: 1;
-  color: var(--ink);
-}
-
-.hero-statement {
-  margin-top: 22px;
-  font-size: clamp(1.05rem, 2.1vw, 1.4rem);
-  font-weight: 400; letter-spacing: -0.01em; line-height: 1.45;
-  color: var(--ink-2);
-  max-width: 620px;
-}
-
-/* --------------------------------------------------------------------------
-   meet our manager → GINI
--------------------------------------------------------------------------- */
-
-.manager {
-  min-height: 78vh;
-  display: flex; flex-direction: column; justify-content: center; align-items: center;
-  text-align: center; padding: 90px var(--pad) 110px;
-  border-top: 1px solid var(--line);
-}
-
-.manager-label {
-  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase;
+.hero-kicker {
+  font-size: 0.6rem; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase;
   color: var(--ink-3); margin-bottom: 26px;
 }
 
+.hero-title {
+  font-size: clamp(4rem, 13vw, 12.5rem);
+  font-weight: 600; letter-spacing: -0.045em; line-height: 0.95;
+  color: var(--ink);
+  text-shadow: 0 2px 60px rgba(29, 29, 31, 0.08);
+}
+
+.hero-statement {
+  margin-top: 30px;
+  font-size: clamp(1.08rem, 2.2vw, 1.5rem);
+  font-weight: 400; letter-spacing: -0.01em; line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 640px;
+}
+
+/* scroll cue — small animated vertical line */
+.scroll-cue {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  width: 1.5px; height: 52px; overflow: hidden;
+  background: var(--line);
+}
+.scroll-cue span {
+  position: absolute; left: 0; top: -40%; width: 100%; height: 40%;
+  background: linear-gradient(180deg, transparent, var(--ink-2));
+  animation: cue 2.4s var(--ease) infinite;
+}
+@keyframes cue {
+  0%   { top: -40%; }
+  70%  { top: 100%; }
+  100% { top: 100%; }
+}
+
+/* ==========================================================================
+   MEET OUR MANAGER — intentional product interaction
+   ========================================================================== */
+
+.manager {
+  min-height: 92vh;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; padding: 110px var(--pad) 120px;
+  border-top: 1px solid var(--line);
+}
+
+/* visual atmosphere: halo + orbital ring + particles */
+.mgr-field { position: absolute; inset: 0; pointer-events: none; }
+.mgr-halo {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(680px, 90vw); height: min(680px, 90vw); border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 128, 201, 0.10), rgba(139, 128, 201, 0.03) 45%, transparent 68%);
+  animation: halo-breathe 8s ease-in-out infinite;
+}
+@keyframes halo-breathe {
+  0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 1;   transform: translate(-50%, -50%) scale(1.05); }
+}
+.mgr-orbit {
+  position: absolute; top: 50%; left: 50%;
+  width: min(430px, 78vw); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(139, 128, 201, 0.22);
+  border-radius: 50%;
+  animation: orbit-spin 40s linear infinite;
+}
+@keyframes orbit-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.mgr-particle {
+  position: absolute; border-radius: 50%;
+  background: rgba(139, 128, 201, 0.5);
+  animation: mgr-float 9s ease-in-out infinite;
+}
+.mgr-particle.p1 { width: 5px; height: 5px; top: 26%; left: 30%; }
+.mgr-particle.p2 { width: 4px; height: 4px; top: 68%; left: 66%; animation-delay: -4s; }
+@keyframes mgr-float {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(-16px); opacity: 1; }
+}
+
+.manager-label {
+  font-size: 0.66rem; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 26px;
+}
+
+/* GINI — clearly a button before hover */
 .gini-button {
   display: inline-flex; align-items: center; gap: 14px;
-  padding: 18px 46px; border-radius: 999px;
-  font-size: 1.05rem; font-weight: 600; letter-spacing: 0.06em;
+  padding: 20px 52px; border-radius: 999px;
+  font-size: 1.08rem; font-weight: 600; letter-spacing: 0.08em;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(0, 0, 0, 0.09);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.62));
+  border: 1px solid rgba(29, 29, 31, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 30px rgba(0, 0, 0, 0.06),
-    0 1px 2px rgba(0, 0, 0, 0.04);
+    0 14px 38px rgba(29, 29, 31, 0.10),
+    0 1px 2px rgba(29, 29, 31, 0.06);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  position: relative; z-index: 1;
   transition:
     transform 0.45s var(--ease),
     box-shadow 0.45s var(--ease),
-    border-color 0.45s var(--ease),
-    background 0.45s var(--ease);
+    border-color 0.45s var(--ease);
 }
 .gini-btn-dot {
   width: 8px; height: 8px; border-radius: 50%;
-  background: var(--lavender);
-  box-shadow: 0 0 0 4px rgba(139, 128, 201, 0.14);
+  background: var(--lav);
+  box-shadow: 0 0 0 4px rgba(139, 128, 201, 0.16);
   transition: box-shadow 0.45s var(--ease);
 }
+.gini-arrow { width: 16px; height: 16px; transition: transform 0.45s var(--ease); }
+
 .gini-button:hover {
-  transform: translateY(-2px);
-  border-color: rgba(139, 128, 201, 0.45);
+  transform: translateY(-3px);
+  border-color: rgba(139, 128, 201, 0.55);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 22px 55px rgba(0, 0, 0, 0.10),
-    0 0 0 5px rgba(139, 128, 201, 0.07);
+    0 26px 60px rgba(29, 29, 31, 0.14),
+    0 0 0 6px rgba(139, 128, 201, 0.08);
 }
-.gini-button:hover .gini-btn-dot {
-  box-shadow: 0 0 0 6px rgba(139, 128, 201, 0.18), 0 0 14px rgba(139, 128, 201, 0.5);
-}
-.gini-button:active { transform: translateY(0) scale(0.985); }
+.gini-button:hover .gini-btn-dot { box-shadow: 0 0 0 6px rgba(139, 128, 201, 0.20), 0 0 16px rgba(139, 128, 201, 0.55); }
+.gini-button:hover .gini-arrow { transform: translateX(4px); }
+.gini-button:active { transform: translateY(0) scale(0.97); }
 
 .manager-hint {
-  margin-top: 20px; font-size: 0.78rem; color: var(--ink-3);
+  margin-top: 22px; font-size: 0.8rem; color: var(--ink-3);
+  max-width: 420px;
 }
 
-/* --------------------------------------------------------------------------
-   footer — whisper
--------------------------------------------------------------------------- */
+/* ==========================================================================
+   footer
+   ========================================================================== */
 
 .foot {
   position: relative; z-index: 1;
-  display: flex; justify-content: center; gap: 18px;
-  padding: 30px var(--pad) 34px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 26px var(--pad) 30px;
   border-top: 1px solid var(--line);
   font-size: 0.72rem; letter-spacing: 0.12em; color: var(--ink-3);
+  background: rgba(248, 246, 240, 0.6);
 }
 
-/* --------------------------------------------------------------------------
-   veil — subtle light fade
--------------------------------------------------------------------------- */
+/* ==========================================================================
+   veil
+   ========================================================================== */
 
 .veil {
   position: fixed; inset: 0; z-index: 400;
@@ -214,40 +328,47 @@ main { position: relative; z-index: 1; }
 }
 .veil.cinema .veil-dot { transform: scale(1); }
 
-/* --------------------------------------------------------------------------
-   reveal — gentle typography appearance
--------------------------------------------------------------------------- */
+/* ==========================================================================
+   reveal
+   ========================================================================== */
 
 [data-reveal] {
-  opacity: 0; transform: translateY(16px);
+  opacity: 0; transform: translateY(18px);
   transition: opacity 1.1s var(--ease), transform 1.1s var(--ease);
 }
 [data-reveal].in { opacity: 1; transform: none; }
 
-.hero [data-reveal]:nth-of-type(1) { transition-delay: 0.05s; }
-.hero .hero-statement { transition-delay: 0.25s; }
+.hero .hero-kicker  { transition-delay: 0.05s; }
+.hero .hero-title   { transition-delay: 0.18s; }
+.hero .hero-statement { transition-delay: 0.34s; }
+.hero .scroll-cue   { transition-delay: 0.9s; }
 
-/* --------------------------------------------------------------------------
+/* ==========================================================================
    responsive
--------------------------------------------------------------------------- */
+   ========================================================================== */
 
 @media (max-width: 640px) {
   .topnav { padding: 18px 20px; }
-  .hero { min-height: 84vh; padding-bottom: 40px; }
-  .hero-statement { padding-inline: 10px; }
-  .manager { min-height: 62vh; }
-  .gini-button { padding: 16px 40px; }
+  .hero { min-height: 88vh; padding-top: 100px; }
+  .hero-title { font-size: clamp(3.6rem, 17vw, 6rem); }
+  .hero-statement { padding-inline: 8px; }
+  .manager { min-height: 70vh; padding: 80px 20px 90px; }
+  .gini-button { padding: 17px 44px; }
+  .scroll-cue { bottom: 22px; }
+  .mgr-orbit { width: min(320px, 80vw); }
+  .atmo-geo { opacity: 0.7; }
 }
 
-/* --------------------------------------------------------------------------
+/* ==========================================================================
    accessibility
--------------------------------------------------------------------------- */
+   ========================================================================== */
 
-:focus-visible { outline: 2px solid var(--lavender); outline-offset: 4px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--lav); outline-offset: 4px; border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; transform: none; }
-  .atmo-light { display: none; }
+  .atmo-light, .scroll-cue span { display: none; }
+  .geo { animation: none !important; }
 }

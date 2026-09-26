@@ -135,3 +135,26 @@
     "body.arrived main,body.arrived .topnav,body.arrived .foot{opacity:1}";
   document.head.appendChild(style);
 })();
+
+  /* ── scroll choreography: hero parallax + atmosphere shift + cue fade ── */
+  function initScrollFx() {
+    if (reduced()) return;
+    const heroInner = document.querySelector(".hero");
+    const cue = document.querySelector(".scroll-cue");
+    const a = document.querySelector(".atmo-a");
+    const b = document.querySelector(".atmo-b");
+    let tick = false;
+    window.addEventListener("scroll", () => {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (heroInner) heroInner.style.transform = "translateY(" + (y * -0.08).toFixed(1) + "px)";
+        if (a) a.style.marginTop = (y * -0.04).toFixed(1) + "px";
+        if (b) b.style.marginTop = (y * 0.03).toFixed(1) + "px";
+        if (cue) cue.style.opacity = Math.max(0, 1 - y / 160).toFixed(2);
+        tick = false;
+      });
+    }, { passive: true });
+  }
+  document.addEventListener("DOMContentLoaded", initScrollFx);

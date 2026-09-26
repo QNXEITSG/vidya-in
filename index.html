@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIDYA — Knowledge, Intelligence & Exploration</title>
   <meta name="description" content="VIDYA — knowledge infrastructure for human progress. An evolving system exploring intelligence, technology, science and space." />
-  <meta name="theme-color" content="#fbfbfd" />
+  <meta name="theme-color" content="#f8f6f0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -14,11 +14,29 @@
 </head>
 <body class="home-page">
 
-  <!-- ambient atmosphere (subtle, cursor-reactive on desktop) -->
+  <!-- layered atmosphere -->
   <div class="atmosphere" aria-hidden="true">
     <div class="atmo-layer atmo-a"></div>
     <div class="atmo-layer atmo-b"></div>
+    <div class="atmo-layer atmo-c"></div>
     <div class="atmo-layer atmo-light" id="atmoLight"></div>
+
+    <!-- abstract knowledge geometry: orbits + nodes -->
+    <svg class="atmo-geo" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <g class="geo geo-slow">
+        <ellipse cx="720" cy="430" rx="560" ry="380" />
+        <ellipse cx="720" cy="430" rx="400" ry="262" />
+      </g>
+      <g class="geo geo-fast">
+        <ellipse cx="720" cy="430" rx="270" ry="172" />
+        <circle class="node" cx="1018" cy="352" r="3.2" />
+        <circle class="node" cx="470"  cy="530" r="2.4" />
+        <circle class="node" cx="880"  cy="588" r="2.0" />
+      </g>
+      <line class="geo-line" x1="255" y1="322" x2="1180" y2="560" />
+    </svg>
+
+    <div class="grain"></div>
   </div>
 
   <header class="topnav">
@@ -34,17 +52,26 @@
 
   <main>
     <section class="hero">
+      <p class="hero-kicker" data-reveal>KNOWLEDGE SYSTEM</p>
       <h1 class="hero-title" data-reveal>VIDYA</h1>
-      <p class="hero-statement" data-reveal>We’re building the future infrastructure of human progress.</p>
+      <p class="hero-statement" data-reveal>We’re building the future infrastructure<br />of human progress.</p>
+      <div class="scroll-cue" data-reveal aria-hidden="true"><span></span></div>
     </section>
 
     <section class="manager">
+      <div class="mgr-field" aria-hidden="true">
+        <span class="mgr-halo"></span>
+        <span class="mgr-orbit"></span>
+        <span class="mgr-particle p1"></span>
+        <span class="mgr-particle p2"></span>
+      </div>
       <p class="manager-label" data-reveal>Meet our manager</p>
       <a class="gini-button" id="launchGini" href="gini/index.html" data-fade data-reveal>
         <span class="gini-btn-dot" aria-hidden="true"></span>
         GINI
+        <svg class="gini-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
-      <p class="manager-hint" data-reveal>Opens the conversation directly.</p>
+      <p class="manager-hint" data-reveal>The interface to VIDYA’s intelligent manager — opens the conversation directly.</p>
     </section>
   </main>
 
