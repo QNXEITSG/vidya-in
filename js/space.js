@@ -50,7 +50,7 @@
         if (s.x > w + 2) s.x = -2;
         const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(s.p));
         ctx.globalAlpha = a;
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#1a1a1a";
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 7);
         ctx.fill();

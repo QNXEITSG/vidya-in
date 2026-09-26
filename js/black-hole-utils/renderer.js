@@ -35,7 +35,7 @@
     void main() {
       vec2 uv = (gl_FragCoord.xy * 2.0 - u_res) / min(u_res.x, u_res.y);
 
-      vec3 col = vec3(0.0);
+      vec3 col = vec3(0.968, 0.949, 0.906);
 
       /* ── gravitational lensing: bend the sampled sky around the hole ── */
       float r = length(uv);
@@ -46,11 +46,11 @@
       /* lensed starfield (two densities for depth) */
       float s1 = stars(warped + vec2(u_time * 0.004, 0.0), 14.0);
       float s2 = stars(warped * 0.6 - vec2(u_time * 0.002, 0.0), 7.0);
-      col += vec3(0.9, 0.93, 1.0) * s1 * 0.85;
-      col += vec3(0.75, 0.8, 0.95) * s2 * 0.5;
+      col -= vec3(0.72, 0.72, 0.70) * s1 * 0.85;
+      col -= vec3(0.45) * s2 * 0.5;
 
       /* faint lensed glow band near the horizon */
-      col += vec3(0.9, 0.85, 0.7) * 0.045 / (r * r * 6.0 + 0.05);
+      col -= vec3(0.30) * 0.045 / (r * r * 6.0 + 0.05);
 
       /* ── accretion disk: tilted ellipse, rotating plasma ── */
       vec2 diskUV = vec2(uv.x, uv.y * 3.1);           /* perspective tilt */
@@ -74,12 +74,13 @@
       float horizon = 0.24;
       float ring = smoothstep(horizon + 0.035, horizon + 0.012, r) *
                    smoothstep(horizon - 0.008, horizon + 0.008, r);
-      col += vec3(1.0, 0.92, 0.75) * ring * 0.85;
+      col = mix(col, vec3(0.06), ring * 0.9);
       if (r < horizon) col = vec3(0.0);
 
       /* gentle vignette so the panel melts into the page */
       float vig = smoothstep(1.5, 0.35, r);
-      gl_FragColor = vec4(col * vig, 1.0);
+      col = clamp(col, vec3(0.0), vec3(1.0));
+      gl_FragColor = vec4(mix(vec3(0.968, 0.949, 0.906), col, vig), 1.0);
     }
   `;
 
