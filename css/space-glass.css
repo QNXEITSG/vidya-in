@@ -1,0 +1,95 @@
+/* ==========================================================================
+   VIDYA × SPACE — liquid glass layer (monochrome, loads after space.css)
+   ========================================================================== */
+
+/* floating glass nav */
+.space-page .topnav {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  width: min(1200px, 94vw); margin: 0;
+  padding: 14px 26px; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+.space-page .topnav::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 28%, transparent 72%, rgba(255, 255, 255, 0.04) 100%);
+}
+
+/* research items — glass plates */
+.space-page .research-item {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  padding: 24px 26px;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 50px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.4s var(--ease, cubic-bezier(.22,1,.36,1)), transform 0.4s var(--ease, cubic-bezier(.22,1,.36,1));
+}
+.space-page .research-item:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  transform: translateY(-3px);
+}
+
+/* planet selector + panel */
+.space-page .planet-btn {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.space-page .planet-btn:hover { border-color: rgba(255, 255, 255, 0.35) !important; }
+.space-page .planet-btn.is-active {
+  background: #fff !important; color: #000 !important; border-color: #fff !important;
+}
+.space-page .planet-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 30px 80px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* knowledge fragments — glass rows */
+.space-page .fragment {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  transition: border-color 0.3s;
+}
+.space-page .fragment:hover { border-color: rgba(255, 255, 255, 0.24); }
+.space-page .fragment.open { border-color: rgba(255, 255, 255, 0.3); }
+
+/* ending — glass plate for the final line */
+.space-page .sp-ending .end-line,
+.space-page .sp-ending .end-brand {
+  text-shadow: 0 0 90px rgba(255, 255, 255, 0.14);
+}
+.space-page .end-return {
+  padding: 14px 26px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: border-color 0.3s, background 0.3s;
+}
+.space-page .end-return:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+}
+
+/* footer strip */
+.space-page .sp-foot {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.03), transparent);
+}
+
+@media (max-width: 760px) {
+  .space-page .topnav { left: 3vw; right: 3vw; width: auto; transform: none; padding: 12px 18px; }
+}
