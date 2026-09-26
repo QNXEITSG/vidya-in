@@ -109,3 +109,43 @@
   font-size: 0.62rem; letter-spacing: 0.3em; color: #666;
   white-space: nowrap; z-index: 2;
 }
+
+/* ── VIDYA LAB — editorial project showcase ── */
+.space-page .lab-list { display: grid; gap: 22px; max-width: 960px; margin: 0 auto; }
+.space-page .lab-project {
+  display: grid; grid-template-columns: 1fr 200px; gap: clamp(24px, 4vw, 56px); align-items: center;
+  background: rgba(255, 255, 255, 0.5) !important;
+  border: 1px solid rgba(28, 26, 22, 0.12) !important;
+  border-radius: 20px; padding: clamp(26px, 4vw, 44px);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 24px 60px rgba(28,26,22,.08) !important;
+  transition: transform 0.5s var(--ease, cubic-bezier(.22,1,.36,1)), border-color 0.4s, box-shadow 0.4s;
+}
+.space-page .lab-project:nth-child(even) .lab-body { order: 2; }
+.space-page .lab-project:nth-child(even) .lab-visual { order: 1; }
+.space-page .lab-project:hover { transform: translateY(-4px); border-color: rgba(28,26,22,.28) !important; }
+.space-page .lab-eyebrow { font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--ink-faint, #98917f); margin-bottom: 12px; }
+.space-page .lab-name { font-size: clamp(1.7rem, 3.4vw, 2.6rem); font-weight: 500; letter-spacing: -0.02em; color: var(--ink-dark, #1d1d1f); margin-bottom: 10px; }
+.space-page .lab-desc { color: var(--ink-dim, #6b6459); font-size: 0.95rem; max-width: 420px; margin-bottom: 20px; }
+.space-page .lab-visual { display: grid; place-items: center; }
+.space-page .lab-visual svg { width: 100%; max-width: 190px; }
+.space-page .lab-open {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em;
+  padding: 12px 22px; border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255,255,255,.8), rgba(255,255,255,.4));
+  border: 1px solid rgba(28,26,22,.18); color: var(--ink-dark, #1d1d1f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 10px 26px rgba(28,26,22,.08);
+  transition: transform .4s var(--ease, cubic-bezier(.22,1,.36,1)), box-shadow .4s, border-color .4s;
+}
+.space-page .lab-open:not([disabled]):hover { transform: translateY(-2px); border-color: rgba(28,26,22,.45); }
+.space-page .lab-open[disabled] { cursor: default; opacity: 0.75; }
+.space-page .lab-open .soon {
+  font-size: 0.56rem; letter-spacing: 0.18em; padding: 3px 8px; border-radius: 999px;
+  background: rgba(28,26,22,.08); color: var(--ink-dim, #6b6459);
+}
+@media (max-width: 760px) {
+  .space-page .lab-project { grid-template-columns: 1fr; }
+  .space-page .lab-project:nth-child(even) .lab-body { order: 1; }
+  .space-page .lab-project:nth-child(even) .lab-visual { order: 2; }
+}
