@@ -139,7 +139,20 @@
     setTimeout(() => $$("[data-reveal]:not(.in)").forEach((el) => el.classList.add("in")), 8000);
   }
 
-  /* ── mission simulation (PLANETS from data.js) ───────────── */
+  /* ── black hole renderer (black-hole-utils/renderer.js) ── */
+  function initBlackHole() {
+    const canvas = document.getElementById("blackHoleCanvas");
+    if (!canvas || typeof createBlackHoleRenderer !== "function") return;
+    try {
+      const renderer = createBlackHoleRenderer({ canvas });
+      void renderer.ready.catch((err) => console.warn("[black hole]", err.message));
+      window.addEventListener("beforeunload", () => renderer.dispose());
+    } catch (err) {
+      console.warn("[black hole] unavailable:", err.message);
+    }
+  }
+
+/* ── mission simulation (PLANETS from data.js) ───────────── */
 
   const PLANET_ROWS = [
     ["DISTANCE", "distance"],
@@ -239,7 +252,8 @@
     initStarfield();
     cinematicIntro();
     observeReveals();
-    initMissionSim();
+    initBlackHole();
+  initMissionSim();
     initFragments();
     initReturn();
   });
