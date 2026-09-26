@@ -6,10 +6,10 @@
 
 :root {
   /* royal black surfaces */
-  --bg:        #050509;
+  --bg:        #000004;
   --bg-2:      #08080f;
-  --surface:   #0c0c13;
-  --surface-2: #10101a;
+  --surface:   #0e0e0e;
+  --surface-2: #161616;
   --glass:     rgba(255, 255, 255, 0.045);
   --glass-2:   rgba(255, 255, 255, 0.08);
 
@@ -47,8 +47,8 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background:
-    radial-gradient(1100px 520px at 88% -10%, rgba(124, 92, 220, 0.10), transparent 60%),
-    radial-gradient(900px 480px at -12% 20%, rgba(70, 110, 190, 0.08), transparent 55%),
+    radial-gradient(1100px 520px at 88% -10%, rgba(116, 107, 45, 0.10), transparent 60%),
+    radial-gradient(900px 480px at -12% 20%, rgba(255, 255, 255, 0.08), transparent 55%),
     radial-gradient(700px 420px at 50% 115%, rgba(217, 185, 92, 0.05), transparent 60%),
     var(--bg);
   background-attachment: fixed;
@@ -343,7 +343,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
   position: relative;
   background:
     radial-gradient(640px 320px at 82% 12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
-    radial-gradient(520px 300px at 8% 90%, rgba(70, 110, 190, 0.16), transparent 60%),
+    radial-gradient(520px 300px at 8% 90%, rgba(255, 255, 255, 0.16), transparent 60%),
     linear-gradient(160deg, var(--surface-2), #08080e);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -438,7 +438,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
 .cta-band {
   position: relative;
   background:
-    radial-gradient(560px 280px at 88% 8%, rgba(124, 92, 220, 0.22), transparent 60%),
+    radial-gradient(560px 280px at 88% 8%, rgba(116, 107, 45, 0.22), transparent 60%),
     radial-gradient(520px 280px at 8% 92%, rgba(217, 185, 92, 0.14), transparent 60%),
     linear-gradient(150deg, var(--surface-2), #06060c);
   border: 1px solid var(--line);
@@ -614,7 +614,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
 
 .story-card {
   background:
-    radial-gradient(340px 220px at 85% 0%, rgba(124, 92, 220, 0.14), transparent 65%),
+    radial-gradient(340px 220px at 85% 0%, rgba(116, 107, 45, 0.14), transparent 65%),
     linear-gradient(160deg, var(--surface-2), var(--surface));
   border: 1px solid var(--line-2);
   border-radius: 28px; box-shadow: var(--shadow-md);
@@ -737,7 +737,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
   box-shadow:
     inset -30px -24px 80px rgba(0, 0, 0, 0.8),
     inset 10px 8px 40px rgba(139, 108, 240, 0.18),
-    0 0 120px rgba(124, 92, 220, 0.22),
+    0 0 120px rgba(116, 107, 45, 0.22),
     0 0 24px rgba(217, 185, 92, 0.10);
   animation: planet-breathe 9s ease-in-out infinite;
 }
@@ -1075,7 +1075,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
 /* chromatic ghost — the glitch soul, refined */
 .go-panel::after {
   content: ""; position: absolute; top: 0; bottom: 0; right: -14px; width: 8px;
-  background: linear-gradient(180deg, transparent, rgba(124, 92, 220, 0.55) 50%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(116, 107, 45, 0.55) 50%, transparent);
   filter: blur(3px);
 }
 .go-panel-hot { box-shadow: inset 0 0 80px rgba(217, 185, 92, 0.10), 0 0 40px rgba(217, 185, 92, 0.12); }
