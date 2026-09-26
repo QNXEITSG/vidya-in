@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── VIDYA tokens: Light theme (default) ─────────────────────────── */
+:root {
+  --bg: #fafaf8;
+  --cream: #f2efe8;
+  --surf2: #e8e4dc;
+  --card: #ffffff;
+  --sage: #8b9e7d;
+  --sage-lt: #c4d6bb;
+  --sage-dk: #75876a;
+  --peach: #d4a882;
+  --teal: #7ba8a0;
+  --sand: #c9b79c;
+  --saffron: #c8955a;
+  --charcoal: #1c1c18;
+  --text-s: #6b6860;
+  --disabled: #9a9890;
+  --border: #ddd8ce;
+  --white: #ffffff;
+  /* pastel project-card header blocks */
+  --hl-sage: #c4d6bb;
+  --hl-teal: #a9c8c3;
+  --hl-peach: #e3c0a0;
+  --hl-sand: #d6c7ae;
+}
+
+/* ── Dark theme ──────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg: #141412;
+  --cream: #1e1e1a;
+  --surf2: #282822;
+  --card: #1e1e1a;
+  --sage: #6b8060;
+  --sage-lt: #3e4a38;
+  --sage-dk: #5a6c50;
+  --peach: #b08860;
+  --teal: #5a8880;
+  --sand: #8f8270;
+  --saffron: #c8955a;
+  --charcoal: #edebe4;
+  --text-s: #8a887e;
+  --disabled: #6e6c64;
+  --border: #33332c;
+  --white: #edebe4;
+  --hl-sage: #4a5a42;
+  --hl-teal: #4e6b66;
+  --hl-peach: #8a6f52;
+  --hl-sand: #7a705f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--charcoal);
+  transition: background-color 300ms ease, color 300ms ease;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--sage-lt);
+}
+
+/* GINI stays full-viewport height on mobile without URL-bar jumps */
+.h-safe-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@layer components {
+  /* Buttons — 44px touch target on mobile, 40px on desktop */
+  .btn-primary {
+    @apply inline-flex h-11 items-center justify-center rounded-full bg-sage px-4 text-sm font-semibold text-white transition-all duration-150 hover:bg-sage-dk active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed md:h-10;
+  }
+  .btn-secondary {
+    @apply inline-flex h-11 items-center justify-center rounded-full border border-sage px-4 text-sm font-semibold text-charcoal transition-all duration-150 hover:bg-sage hover:text-white active:scale-[0.97] md:h-10;
+  }
+  .btn-ghost {
+    @apply inline-flex h-11 items-center justify-center rounded-full border border-brdr bg-cream px-4 text-sm font-semibold text-charcoal transition-all duration-150 hover:bg-surf2 active:scale-[0.97] md:h-10;
+  }
+}
+
+/* ── Animations ──────────────────────────────────────────────────── */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero stagger: wordmark → underline → tagline → description → buttons */
+.stagger > * {
+  animation: rise 600ms ease-out both;
+}
+.stagger > *:nth-child(1) { animation-delay: 80ms; }
+.stagger > *:nth-child(2) { animation-delay: 180ms; }
+.stagger > *:nth-child(3) { animation-delay: 280ms; }
+.stagger > *:nth-child(4) { animation-delay: 380ms; }
+.stagger > *:nth-child(5) { animation-delay: 480ms; }
+.stagger > *:nth-child(6) { animation-delay: 580ms; }
+
+@keyframes msg-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.msg-in {
+  animation: msg-in 200ms ease-out both;
+}
+
+@keyframes dot-pulse {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.dot {
+  animation: dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.animate-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.animate-hint {
+  animation: hint-bob 2.2s ease-in-out infinite;
+}
+
+/* Scroll reveal (IntersectionObserver adds .is-visible) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion — disable everything decorative */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
