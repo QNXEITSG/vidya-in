@@ -106,6 +106,65 @@ class GiniAPIClient {
     /**
      * Send message to assistant
      */
+    /**
+     * GINI contract (spec §13): POST /api/gini/chat { messages:[{role,content}] }
+     * Backend validates, builds GINI system instructions, calls Groq, and
+     * streams or returns a clean response. The frontend never sees Groq details.
+     * Falls back to the legacy /chat endpoint if the backend isn't migrated yet.
+     */
+    async chat(messages, { onToken = null, signal = null } = {}) {
+        try {
+            const response = await fetch(`${this.baseURL}/api/gini/chat`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify({ messages }),
+                signal,
+            });
+
+            if (response.status === 404 || response.status === 405) {
+                /* Backend not migrated to the GINI contract yet — legacy path */
+                const last = [...messages].reverse().find(m => m.role === 'user');
+                const legacy = await this.sendMessage(last ? last.content : '', 'default', null);
+                return { response: legacy.response, mode: 'legacy' };
+            }
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const ctype = response.headers.get('content-type') || '';
+            if (ctype.includes('text/event-stream') && response.body && onToken) {
+                /* real streaming — render progressively, never fake it */
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let full = '';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    const chunk = decoder.decode(value, { stream: true });
+                    for (const line of chunk.split('\n')) {
+                        const t = line.startsWith('data:') ? line.slice(5).trim() : line.trim();
+                        if (!t || t === '[DONE]') continue;
+                        try {
+                            const j = JSON.parse(t);
+                            const piece = j.choices?.[0]?.delta?.content ?? j.content ?? j.token ?? '';
+                            if (piece) { full += piece; onToken(piece, full); }
+                        } catch (e) { full += t; onToken(t, full); }
+                    }
+                }
+                return { response: full, mode: 'stream' };
+            }
+
+            const data = await response.json();
+            return {
+                response: data.response ?? data.content ?? data.choices?.[0]?.message?.content ?? '',
+                mode: 'json',
+            };
+        } catch (error) {
+            if (error?.name === 'AbortError') throw error;
+            console.error('GINI chat failed:', error);
+            throw error;
+        }
+    }
+
     async sendMessage(message, userId = 'default', sessionId = null) {
         try {
             const payload = {

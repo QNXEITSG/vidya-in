@@ -244,3 +244,14 @@
     initReturn();
   });
 })();
+
+/* ── ask GINI about this world (opens /gini with the prompt prefilled) ── */
+(function () {
+  const btns = document.querySelectorAll(".ask-gini");
+  btns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      try { sessionStorage.setItem("vidya-gini-prompt", btn.dataset.prompt); } catch (e) {}
+      window.location.href = "gini/index.html";
+    })
+  );
+})();

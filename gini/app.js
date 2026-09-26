@@ -111,7 +111,12 @@ class GiniAssistantApp {
     // ─── GINI v2: stop · regenerate · new session · commands ──
 
     stopGeneration() {
-        const stopped = this.api.stopGeneration();
+        let stopped = this.api.stopGeneration();
+        if (this._chatAbort) {
+            this._chatAbort.abort();
+            this._chatAbort = null;
+            stopped = true;
+        }
         if (stopped) {
             this.ui.removeLoadingIndicator();
             this.ui.addMessage('Generation stopped.', 'system');
@@ -165,6 +170,17 @@ class GiniAssistantApp {
         const micBtn       = document.getElementById('micBtn');
         const loopToggle   = document.getElementById('voiceLoopToggle');
         const voiceStatus  = document.getElementById('voiceStatus');
+
+        /* Spec §18: voice stays visual-only this version — not wired to the
+           intelligence backend. Honest state, no pretend capability. */
+        if (micBtn) {
+            micBtn.disabled = true;
+            micBtn.title = 'Voice — coming soon';
+            micBtn.classList.add('voice-unsupported');
+        }
+        return;
+
+        // Legacy voice path (unreachable — preserved for future re-enable)
 
         // Remove the old inline onclick so we control it here
         if (micBtn) micBtn.removeAttribute('onclick');
@@ -336,34 +352,41 @@ class GiniAssistantApp {
             // Loading indicator
             this.ui.showLoadingIndicator();
 
-            // API call
-            const response = await this.api.sendMessage(
-                message,
-                this.stateManager.userId,
-                this.stateManager.sessionId,
-            );
+            // GINI contract call (streams when the backend supports it)
+            this._chatAbort = new AbortController();
+            this._history = this._history || [];
+            this._history.push({ role: 'user', content: message });
+            let bubble = null;
 
-            // Remove spinner
+            const result = await this.api.chat(this._history.slice(-12), {
+                signal: this._chatAbort.signal,
+                onToken: (piece, full) => {
+                    if (!bubble) {
+                        this.ui.removeLoadingIndicator();
+                        bubble = this.ui.addMessage('', 'assistant', { live: true });
+                    }
+                    bubble.querySelector('p').textContent = full;
+                    this.ui.smoothScrollChat();
+                },
+            });
+
             this.ui.removeLoadingIndicator();
+            const reply = result.response || '';
+            if (bubble) { bubble.querySelector('p').textContent = reply; }
+            else { this.ui.addMessage(reply, 'assistant'); }
+            this._history.push({ role: 'assistant', content: reply });
 
-            // Show assistant response bubble
-            this.ui.addMessage(response.response, 'assistant');
-
-            // Update session
-            this.stateManager.sessionId = response.session_id;
-            this.ui.updateSessionInfo(response.user_id, response.session_id);
-
-            this._lastResponseText = response.response || '';
+            this._lastResponseText = reply;
             this._lastUserMessage = message;
 
             // ── Voice: auto-speak response ──────────────────
             if (fromVoice && this.voiceManager) {
                 // Skip the simulated speaking delay in stateManager — voice manager owns that state
                 this.stateManager.transition('idle');
-                this.voiceManager.speak(response.response);
+                this.voiceManager.speak(reply);
             } else {
                 // Text-only flow: brief simulated speaking state then idle
-                await this.stateManager.messageProcessed(response);
+                await this.stateManager.messageProcessed({ response: reply });
             }
 
         } catch (error) {
@@ -478,5 +501,16 @@ class GiniAssistantApp {
 
 // ── Boot ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+    /* prefill from VIDYA × SPACE ("Ask Gini about Mars…" etc.) */
+    try {
+        const pre = sessionStorage.getItem('vidya-gini-prompt');
+        sessionStorage.removeItem('vidya-gini-prompt');
+        if (pre) {
+            setTimeout(() => {
+                const input = document.getElementById('message-input');
+                if (input) { input.value = pre; input.focus({ preventScroll: true }); }
+            }, 600);
+        }
+    } catch (e) { /* sessionStorage unavailable — ignore */ }
     window.app = new GiniAssistantApp();
 });

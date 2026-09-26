@@ -90,3 +90,38 @@ a.proj:hover {
     padding: 12px 18px;
   }
 }
+
+/* hero CTAs + new sections (spec v2) */
+.hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.cta-primary, .cta-secondary {
+  font-size: 0.78rem; font-weight: 500; letter-spacing: 0.18em;
+  padding: 14px 26px; border-radius: 999px;
+  transition: all 0.3s var(--ease);
+}
+.cta-primary {
+  background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255,255,255,0.22); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 36px rgba(0,0,0,0.45);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.cta-primary:hover { border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
+.cta-secondary { border: 1px solid transparent; color: var(--ink-2); }
+.cta-secondary:hover { color: #fff; border-color: var(--line); }
+
+.what { border-top: 1px solid var(--line-soft); }
+.what-text { max-width: 640px; font-size: clamp(1.2rem, 2.6vw, 1.7rem); line-height: 1.5; color: var(--ink); }
+.sec-label { font-size: 0.66rem; letter-spacing: 0.28em; color: var(--ink-3); margin-bottom: 18px; }
+
+.k-seq .seq-words { display: grid; gap: 6px; }
+.k-seq .seq-words span {
+  font-size: clamp(1.6rem, 4.4vw, 3rem); font-weight: 500;
+  letter-spacing: -0.02em; color: var(--ink-2); transition: color 0.4s var(--ease);
+}
+.k-seq .seq-words span:hover { color: var(--ink); }
+.k-seq .seq-words span:last-child { color: var(--ink); }
+
+.end-note { border-top: none; text-align: center; padding: clamp(90px, 14vw, 180px) var(--pad); }
+.end-note .end-line {
+  font-size: clamp(2.2rem, 6vw, 4.6rem); font-weight: 500;
+  letter-spacing: -0.02em; line-height: 1.12; color: var(--ink);
+}

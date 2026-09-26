@@ -530,7 +530,9 @@ class AssistantUIManager {
                 wrap.innerHTML = `
                     <button data-prompt="Explain something">Explain something</button>
                     <button data-prompt="Research something">Research something</button>
-                    <button data-prompt="Build something">Build something</button>`;
+                    <button data-prompt="Build something">Build something</button>
+                                <button data-prompt="Solve something">Solve something</button>
+                                <button data-prompt="Explore an idea">Explore an idea</button>`;
                 display.appendChild(wrap);
                 wrap.querySelectorAll('button[data-prompt]').forEach((btn) =>
                     btn.addEventListener('click', () => {
@@ -575,7 +577,7 @@ class AssistantUIManager {
 
     setStatusText(text) {
         const el = this.elements.statusText;
-        if (el) el.textContent = text;
+        if (el) el.textContent = 'GINI · ' + text;
     }
 
     showOfflinePanel() {
@@ -589,7 +591,7 @@ class AssistantUIManager {
         panel.id = 'offlinePanel';
         const title = document.createElement('p');
         title.className = 'op-title';
-        title.textContent = 'INTELLIGENCE SERVICE UNAVAILABLE';
+        title.textContent = "GINI IS CURRENTLY UNAVAILABLE";
         const head = document.createElement('p');
         head.className = 'op-head';
         head.textContent = 'GINI could not connect to its intelligence service.';
@@ -598,7 +600,7 @@ class AssistantUIManager {
         text.textContent = 'Start the local intelligence service, or wait — GINI retries automatically every 15 seconds.';
         const retry = document.createElement('button');
         retry.className = 'op-retry';
-        retry.textContent = 'RETRY';
+        retry.textContent = "TRY AGAIN";
         retry.addEventListener('click', () => window.app?._checkBackendHealth());
         panel.appendChild(title);
         panel.appendChild(head);
