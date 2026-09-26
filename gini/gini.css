@@ -203,3 +203,77 @@
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.4) !important;
 }
+
+/* ===== DIRECT TALK MODE — conversation-first (spec: GINI DIRECT TALK) ===== */
+/* No sidebar, no dashboards, no secondary panels. Only: identity, conversation,
+   composer, status. */
+
+.chat-master-theme .sidebar,
+.chat-master-theme .legacy-nav-items,
+.chat-master-theme .chat-master-nav-items,
+.chat-master-theme .system-status,
+.chat-master-theme #panel-memory,
+.chat-master-theme #panel-console,
+.chat-master-theme #panel-speech,
+.chat-master-theme .bottom-nav,
+.chat-master-theme .state-info,
+.chat-master-theme .session-info { display: none !important; }
+
+.chat-master-theme .app-layout { display: block !important; }
+.chat-master-theme .main-area,
+.chat-master-theme .content-area { width: 100% !important; margin-left: 0 !important; }
+
+/* header: GINI + status only */
+.chat-master-theme .header { padding: 18px 28px !important; }
+
+/* conversation column: centered, readable */
+.chat-master-theme .chat-display {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+}
+.chat-master-theme .chat-messages { padding: 28px 22px 12px !important; }
+
+/* empty state presence */
+.chat-master-theme .quick-prompts { justify-content: center; }
+
+/* composer: centered, polished */
+.chat-master-theme .input-area {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  padding: 0 22px 26px !important;
+}
+.chat-master-theme .input-container {
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  align-items: flex-end !important;
+}
+
+/* mobile: conversation fills the viewport */
+@media (max-width: 760px) {
+  .chat-master-theme .header { padding: 14px 18px !important; }
+  .chat-master-theme .chat-messages { padding: 20px 14px 10px !important; }
+  .chat-master-theme .input-area { padding: 0 12px 14px !important; }
+  .chat-master-theme .gini-sublabel { display: none !important; }
+}
+
+/* offline panel (honest error experience) */
+.chat-master-theme .offline-panel {
+  max-width: 520px; margin: 12vh auto 0; text-align: center;
+  padding: 40px 34px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+}
+.chat-master-theme .offline-panel .op-title {
+  font-size: .68rem; letter-spacing: .28em; color: #666; margin-bottom: 14px;
+}
+.chat-master-theme .offline-panel .op-head {
+  font-family: inherit; font-size: 1.3rem; color: #fff; margin-bottom: 10px;
+}
+.chat-master-theme .offline-panel .op-text { color: #a0a0a0; font-size: .92rem; margin-bottom: 24px; }
+.chat-master-theme .offline-panel .op-retry {
+  font-size: .68rem; letter-spacing: .2em; padding: 11px 26px;
+  background: #fff; color: #000; border-radius: 6px; border: none; cursor: pointer;
+}
+.chat-master-theme .offline-panel .op-retry:hover { background: #f5f5f5; }

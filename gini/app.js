@@ -415,17 +415,21 @@ class GiniAssistantApp {
                 this.ui.updateAssistantStatus(health.status === 'healthy');
                 console.log('✅ Backend healthy');
             }
-            // Backend answered — clear the retry loop and any stale banner
+            // Backend answered — clear the retry loop, restore the conversation
             if (this._healthRetryTimer) {
                 clearInterval(this._healthRetryTimer);
                 this._healthRetryTimer = null;
             }
             this.ui.hideError();
+            this.ui.hideOfflinePanel();
+            this.ui.setStatusText('READY');
         } catch (error) {
             console.error('❌ Backend health check failed:', error);
             this.ui.updateAssistantStatus(false);
-            // Banner stays visible — no state transition will erase it now
-            this.ui.showError('Backend offline — Gini keeps retrying. Messages will queue.');
+            this.ui.setStatusText('OFFLINE');
+            // Honest offline panel — no fake answers, no login, just RETRY
+            this.ui.showOfflinePanel();
+            this.ui.hideError();
             if (!this._healthRetryTimer) {
                 this._healthRetryTimer = setInterval(() => this._checkBackendHealth(), 15000);
             }

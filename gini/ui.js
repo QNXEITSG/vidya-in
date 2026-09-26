@@ -570,6 +570,49 @@ class AssistantUIManager {
         const loading = document.getElementById('loading-indicator');
         if (loading) loading.remove();
     }
+
+    // ── GINI v2: direct-talk status + offline panel ────────────
+
+    setStatusText(text) {
+        const el = this.elements.statusText;
+        if (el) el.textContent = text;
+    }
+
+    showOfflinePanel() {
+        const display = this.elements.chatMessages?.parentElement;
+        if (!display || document.getElementById('offlinePanel')) return;
+        this.elements.chatMessages.style.visibility = 'hidden';
+        const qp = document.getElementById('quickPrompts');
+        if (qp) qp.style.display = 'none';
+        const panel = document.createElement('div');
+        panel.className = 'offline-panel';
+        panel.id = 'offlinePanel';
+        const title = document.createElement('p');
+        title.className = 'op-title';
+        title.textContent = 'INTELLIGENCE SERVICE UNAVAILABLE';
+        const head = document.createElement('p');
+        head.className = 'op-head';
+        head.textContent = 'GINI could not connect to its intelligence service.';
+        const text = document.createElement('p');
+        text.className = 'op-text';
+        text.textContent = 'Start the local intelligence service, or wait — GINI retries automatically every 15 seconds.';
+        const retry = document.createElement('button');
+        retry.className = 'op-retry';
+        retry.textContent = 'RETRY';
+        retry.addEventListener('click', () => window.app?._checkBackendHealth());
+        panel.appendChild(title);
+        panel.appendChild(head);
+        panel.appendChild(text);
+        panel.appendChild(retry);
+        display.appendChild(panel);
+    }
+
+    hideOfflinePanel() {
+        document.getElementById('offlinePanel')?.remove();
+        if (this.elements.chatMessages) this.elements.chatMessages.style.visibility = '';
+        const qp = document.getElementById('quickPrompts');
+        if (qp) qp.style.removeProperty('display');
+    }
 }
 
 // Export for module systems
