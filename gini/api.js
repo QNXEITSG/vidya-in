@@ -12,10 +12,11 @@ class GiniAPIClient {
                 if (hostname === 'localhost' || hostname === '127.0.0.1') {
                     this.baseURL = 'http://localhost:8000';
                 } else {
-                    this.baseURL = 'https://gini-ag1b.onrender.com';
+                    // VIDYA intelligence backend — Render production service
+                    this.baseURL = 'https://vidya-backend.onrender.com';
                 }
             } else {
-                this.baseURL = 'https://gini-ag1b.onrender.com';
+                this.baseURL = 'https://vidya-backend.onrender.com';
             }
         } else {
             this.baseURL = baseURL;
