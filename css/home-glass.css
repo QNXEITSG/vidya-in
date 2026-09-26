@@ -139,3 +139,12 @@ a.proj:hover {
   -webkit-backdrop-filter: none !important;
 }
 .topnav::before { display: none !important; }
+
+.topnav, .topnav::before, .topnav::after {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
