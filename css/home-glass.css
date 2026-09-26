@@ -129,3 +129,13 @@ a.proj:hover {
 /* nav items pinned to opposite edges */
 .topnav { justify-content: space-between !important; }
 .topnav .nav-item:last-child { text-align: right; }
+
+/* topnav: glass effect removed — flat, no blur/no panel (layout unchanged) */
+.topnav {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.topnav::before { display: none !important; }
