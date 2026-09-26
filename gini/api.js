@@ -10,13 +10,15 @@ class GiniAPIClient {
             if (typeof window !== 'undefined') {
                 const hostname = window.location.hostname;
                 if (hostname === 'localhost' || hostname === '127.0.0.1') {
+                    /* local development — your local intelligence backend */
                     this.baseURL = 'http://localhost:8000';
                 } else {
-                    // VIDYA intelligence backend — Render production service
-                    this.baseURL = 'https://vidya-backend.onrender.com';
+                    /* production — same-origin serverless API layer.
+                       The key lives server-side only; this file never holds it. */
+                    this.baseURL = '';
                 }
             } else {
-                this.baseURL = 'https://vidya-backend.onrender.com';
+                this.baseURL = '';
             }
         } else {
             this.baseURL = baseURL;
