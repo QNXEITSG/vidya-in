@@ -5,7 +5,8 @@
  * providers later means editing this one file (and the env vars below).
  *
  * Env:
- *   GROQ_API_KEY  — server-only secret, never NEXT_PUBLIC_*/VITE_*/REACT_APP_*
+ *   GROQ_API_KEY  — server-only secret; the variable name must never be
+ *                   prefixed with NEXT_PUBLIC_ / VITE_ / REACT_APP_
  *   GROQ_MODEL    — optional; falls back to a current Groq production model
  */
 
