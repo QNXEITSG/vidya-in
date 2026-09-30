@@ -4,7 +4,7 @@ import GiniChat from "@/components/GiniChat";
 export const metadata: Metadata = {
   title: "GINI — Intelligence Interface",
   description:
-    "GINI is VIDYA's intelligence interface. Ask anything — VIDYA understands, reasons, plans, and answers with verified steps.",
+    "GINI is VIDYA's AI assistant. Ask anything — no accounts, no setup, just conversation.",
 };
 
 export default function GiniPage() {

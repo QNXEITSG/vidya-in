@@ -7,13 +7,13 @@ type Msg = { role: "user" | "ai"; text: string };
 
 const SUGGESTIONS = [
   "What is VIDYA?",
-  "Explain reasoning",
-  "Tell me about the VIDYA ecosystem",
-  "How does GINI learn?",
+  "Tell me about the projects",
+  "What can you help me with?",
+  "Who built you?",
 ];
 
 const WELCOME =
-  "I am GINI, your VIDYA intelligence. How can I help you explore knowledge today?";
+  "Hi, I am GINI — VIDYA's AI assistant. Ask me anything.";
 
 /**
  * GINI chat — always dark (the data-theme="dark" wrapper re-scopes the
@@ -24,7 +24,7 @@ export default function GiniChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
@@ -39,20 +39,39 @@ export default function GiniChat() {
     if (!q || loading) return;
     setInput("");
     if (taRef.current) taRef.current.style.height = "auto";
-    setMessages((m) => [...m, { role: "user", text: q }]);
+    const history: Msg[] = [...messages, { role: "user", text: q }];
+    setMessages(history);
     setLoading(true);
-    setError(false);
+    setError(null);
     try {
-      const res = await fetch("/api/gini", {
+      // Only our own endpoint — the key never leaves the server.
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q }),
+        body: JSON.stringify({
+          messages: history.map((m) => ({
+            role: m.role === "ai" ? "assistant" : "user",
+            content: m.text,
+          })),
+        }),
       });
-      if (!res.ok) throw new Error("bad response");
-      const data = await res.json();
-      setMessages((m) => [...m, { role: "ai", text: data.reply }]);
+      const data = (await res
+        .json()
+        .catch(() => null)) as { reply?: string; error?: string } | null;
+      if (res.ok && typeof data?.reply === "string") {
+        setMessages((m) => [...m, { role: "ai", text: data.reply as string }]);
+      } else if (res.status === 429) {
+        setError(
+          data?.error ??
+            "GINI is a little busy right now. Please try again in a moment.",
+        );
+      } else {
+        setError(
+          data?.error ?? "GINI is unavailable right now. Please try again.",
+        );
+      }
     } catch {
-      setError(true);
+      setError("GINI is unavailable right now. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -122,9 +141,6 @@ export default function GiniChat() {
                 className="msg-in max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal"
               >
                 {m.text}
-                <div className="mt-2 text-[11px] text-text-s">
-                  reasoned in 3 steps · ✓ verified
-                </div>
               </div>
             )
           )}
@@ -147,7 +163,7 @@ export default function GiniChat() {
 
           {error && (
             <div className="msg-in rounded-2xl border border-[#5A3333] bg-[#33221F] px-4 py-3 text-[15px] text-[#E8A9A9]">
-              Something went wrong. Try again.
+              {error}
             </div>
           )}
         </div>
