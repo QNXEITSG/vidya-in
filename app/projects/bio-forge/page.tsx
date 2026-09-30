@@ -5,7 +5,7 @@ import { getProject } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "BIO FORGE — Biology & Life",
-  description: "A biology and life-sciences intelligence module.",
+  description: "A biology and life-sciences intelligence.",
 };
 
 export default function BioForgePage() {

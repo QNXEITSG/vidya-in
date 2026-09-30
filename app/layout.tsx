@@ -13,11 +13,19 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "VIDYA — Independent Intelligence Infrastructure",
+    default: "VIDYA — Built in India. Built to last.",
     template: "%s — VIDYA",
   },
   description:
-    "VIDYA is a long-term, independent intelligence infrastructure project. Meet GINI — VIDYA's intelligence interface. Everything begins with knowledge. Built in India.",
+    "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like ECHOEY, BIO FORGE, PLANNER and CALCULATOR. Made in India, made affordable, made to last.",
+  openGraph: {
+    title: "VIDYA — Built in India. Built to last.",
+    description:
+      "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like ECHOEY, BIO FORGE, PLANNER and CALCULATOR.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "VIDYA",
+  },
 };
 
 // Applies the saved (or system) theme before first paint to avoid a flash.

@@ -12,7 +12,7 @@ export default function ProjectVision({ project }: { project: Project }) {
     <>
       <div className={`relative h-40 w-full ${project.header}`}>
         <span className="absolute left-6 top-6 rounded-full bg-cream px-3 py-1.5 text-[11px] font-bold tracking-wide text-charcoal">
-          VISION PREVIEW
+          IN DEVELOPMENT
         </span>
       </div>
       <section className="px-6 py-14 md:px-12">

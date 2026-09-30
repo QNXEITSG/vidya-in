@@ -2,51 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import { CAPABILITIES } from "@/lib/capabilities";
 
 export const metadata: Metadata = {
   title: "VIDYA Lab — Intelligence Research & Architecture",
   description:
-    "The VIDYA cognitive architecture: the cognitive core, knowledge system, reasoning, and the learning loop.",
+    "How VIDYA's AI thinks: the twelve capabilities behind GINI, VIDYA's AI assistant — understanding, knowledge, reasoning, planning and more.",
 };
-
-const DIAGRAM = `
-                        ┌───────────────────┐
-                        │    VIDYA BRAIN    │
-                        └─────────┬─────────┘
-            ┌─────────────┬───────┴─────┬─────────────┐
-      ┌─────▼─────┐ ┌─────▼─────┐ ┌─────▼─────┐ ┌─────▼─────┐
-      │ UNDERSTAND│ │ KNOWLEDGE │ │  REASON-  │ │ PLANNING  │
-      │    ING    │ │  SYSTEM   │ │    ING    │ │           │
-      └─────┬─────┘ └─────┬─────┘ └─────┬─────┘ └─────┬─────┘
-            └─────────────┴──────┬──────┴─────────────┘
-                          ┌──────▼──────┐
-                          │  EXECUTION  │
-                          └──────┬──────┘
-                          ┌──────▼───────┐   ┌───────────────┐
-                          │ VERIFICATION ├──▶│ LEARNING LOOP │
-                          └──────┬───────┘   └───────┬───────┘
-                                 │                   │
-                                 └─────────┬─────────┘
-                                   back to knowledge —
-                                      the loop repeats
-`;
 
 const SECTIONS = [
   {
     title: "The Cognitive Core",
-    body: "At the center of VIDYA sits the cognitive core — the loop that turns input into understanding, understanding into reasoning, and reasoning into action. Every capability in the brain exists to serve this loop. Nothing in VIDYA is decorative; every module earns its place by making the loop sharper.",
+    body: "At the center of VIDYA's AI sits the cognitive core — the loop that turns input into understanding, understanding into reasoning, and reasoning into action. Every capability below exists to serve this loop. Nothing is decorative; every capability earns its place by making the loop sharper.",
   },
   {
-    title: "Knowledge System",
-    body: "VIDYA's knowledge is structured, not a pile of text. Facts, relations, and outcomes are stored so they can be retrieved by meaning, checked for consistency, and revised when reality disagrees. Knowledge that cannot be verified is marked as such — the system knows what it does not know.",
+    title: "Knowledge",
+    body: "Knowledge in VIDYA's AI is structured, not a pile of text. Facts, relations, and outcomes are stored so they can be retrieved by meaning, checked for consistency, and revised when reality disagrees. Knowledge that cannot be verified is marked as such — the system knows what it does not know.",
   },
   {
     title: "Reasoning",
-    body: "Reasoning in VIDYA is multi-step and explicit. Questions are decomposed, evidence is gathered, alternatives are weighed, and each step is checked before the next begins. The goal is not fluent answers — it is correct ones.",
+    body: "Reasoning in VIDYA's AI is multi-step and explicit. Questions are decomposed, evidence is gathered, alternatives are weighed, and each step is checked before the next begins. The goal is not fluent answers — it is correct ones.",
   },
   {
-    title: "Learning Loop",
-    body: "After every task, verification compares what VIDYA did with what actually happened. The difference is folded back into the knowledge system, so the next plan starts smarter. Learning is a property of the architecture, not an afterthought.",
+    title: "Learning",
+    body: "After every task, verification compares what the AI did with what actually happened. The difference is folded back into knowledge, so the next plan starts smarter. Learning is a property of the architecture, not an afterthought.",
   },
 ];
 
@@ -56,23 +35,46 @@ export default function LabPage() {
       <section className="px-6 py-16 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <Reveal>
-            <h1 className="text-3xl font-bold leading-tight text-charcoal md:text-4xl">
-              VIDYA Lab — Intelligence Research &amp; Architecture
-            </h1>
-            <p className="mt-5 leading-relaxed text-text-s">
-              This page documents how VIDYA thinks. It is written for curious
-              visitors who want to understand the depth of the project — the
-              cognitive architecture, the experiments, and the VIDYA Brain
-              concept. It is a working document, not marketing copy.
-            </p>
+            <div id="philosophy" className="scroll-mt-6">
+              <h1 className="text-3xl font-bold leading-tight text-charcoal md:text-4xl">
+                VIDYA Lab — Intelligence Research &amp; Architecture
+              </h1>
+              <p className="mt-5 leading-relaxed text-text-s">
+                This page documents how VIDYA&apos;s AI thinks. It is written
+                for curious visitors who want to understand the architecture
+                behind GINI, VIDYA&apos;s AI assistant — the capabilities it
+                works through, and how they connect. It is a working document,
+                not marketing copy.
+              </p>
+            </div>
 
-            {/* ASCII architecture diagram */}
-            <pre
-              aria-label="VIDYA Brain architecture diagram"
-              className="mt-10 overflow-x-auto rounded-xl border border-brdr bg-cream p-5 font-mono text-[13px] leading-relaxed text-charcoal md:p-6"
+            {/* Capability diagram — responsive grid, no broken words */}
+            <div
+              id="architecture"
+              aria-label="Diagram: the twelve capabilities describing how VIDYA's AI thinks"
+              className="mt-10 scroll-mt-6 rounded-xl border border-brdr bg-cream p-5 md:p-6"
             >
-              {DIAGRAM}
-            </pre>
+              <div className="rounded-lg bg-sage px-4 py-3 text-center">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-white">
+                  How VIDYA&apos;s AI thinks
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                {CAPABILITIES.map((c) => (
+                  <div
+                    key={c.label}
+                    className="rounded-lg border border-brdr bg-card px-3 py-2.5 text-center text-xs font-bold uppercase tracking-[0.06em] text-charcoal"
+                  >
+                    {c.label}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-center text-[11px] text-text-s">
+                Twelve capabilities, one loop — understanding feeding knowledge,
+                knowledge feeding reasoning, reasoning feeding action, and every
+                outcome folding back into learning.
+              </p>
+            </div>
           </Reveal>
 
           <div className="mt-14 space-y-12">

@@ -17,18 +17,15 @@ export default function GiniPreview() {
       </div>
       <div className="mt-4 flex flex-col gap-3">
         <div className="max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-sm leading-relaxed text-charcoal">
-          I am GINI, your VIDYA intelligence. How can I help you explore
-          knowledge today?
+          Hi, I am GINI — VIDYA&apos;s AI assistant. Ask me anything.
         </div>
         <div className="ml-auto max-w-[80%] rounded-2xl bg-sage px-4 py-3 text-sm text-white">
-          Tell me about the VIDYA ecosystem.
+          Tell me about VIDYA.
         </div>
         <div className="max-w-[90%] rounded-2xl bg-surf2 px-4 py-3 text-sm leading-relaxed text-charcoal">
-          VIDYA is a long-term intelligence project built around knowledge,
-          reasoning, planning, execution, and continuous learning…
-          <div className="mt-2 text-[11px] text-text-s">
-            3 more reasoning steps · ✓ Verified
-          </div>
+          VIDYA is an Indian technology company building independent
+          intelligence — from the GINI assistant to apps, research and cloud
+          infrastructure. Made in India, made to last.
         </div>
       </div>
       <div className="mt-5 flex items-center rounded-full border border-brdr bg-surf2 px-4 py-2.5 text-sm text-text-s">

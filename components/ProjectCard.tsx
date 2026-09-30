@@ -2,15 +2,15 @@ import Link from "next/link";
 import type { Project } from "@/lib/projects";
 
 /**
- * Project vision card — white card, pastel header block, VISION PREVIEW
- * badge (never "COMING SOON"), hover lift.
+ * Project card — white card, pastel header block, IN DEVELOPMENT
+ * badge, hover lift.
  */
 export default function ProjectCard({ project }: { project: Project }) {
   return (
     <div className="flex min-h-[200px] flex-col overflow-hidden rounded-xl border border-brdr bg-card shadow-[0_2px_8px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.10)]">
       <div className={`relative h-20 shrink-0 ${project.header}`}>
         <span className="absolute left-3 top-3 rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold tracking-wide text-charcoal">
-          VISION PREVIEW
+          IN DEVELOPMENT
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">

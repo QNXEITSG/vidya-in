@@ -5,21 +5,7 @@ import ProjectCard from "@/components/ProjectCard";
 import GiniPreview from "@/components/GiniPreview";
 import Reveal from "@/components/Reveal";
 import { PROJECTS } from "@/lib/projects";
-
-const BRAIN_MODULES = [
-  { label: "Understanding", description: "Parses input, intent, and context." },
-  { label: "Knowledge", description: "Structured, verifiable memory of the world." },
-  { label: "Reasoning", description: "Multi-step, explicit logical inference." },
-  { label: "Planning", description: "Decomposes goals into ordered actions." },
-  { label: "Decision Making", description: "Weighs options and commits to paths." },
-  { label: "Execution", description: "Carries out plans in the real world." },
-  { label: "Verification", description: "Checks every output against reality." },
-  { label: "Learning", description: "Folds each outcome back into the system." },
-  { label: "Memory", description: "Long-term recall and retrieval." },
-  { label: "Attention", description: "Focuses on what matters right now." },
-  { label: "Language", description: "Expresses thought clearly and precisely." },
-  { label: "Creativity", description: "Generates genuinely novel solutions." },
-];
+import { CAPABILITIES } from "@/lib/capabilities";
 
 export default function Home() {
   return (
@@ -47,15 +33,20 @@ export default function Home() {
           {/* Saffron accent — the one Indian cue, hero only */}
           <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
           <p className="mt-6 text-lg text-sage md:text-xl">
-            Independent Intelligence Infrastructure
+            Built in India. Built to last.
           </p>
           <p className="mt-3 max-w-[560px] text-base text-text-s md:text-lg">
-            Everything begins with knowledge. Built in India.
+            Everything begins with knowledge.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/gini" className="btn-primary">
-              Open GINI →
-            </Link>
+          <div className="mt-8 flex flex-wrap items-end gap-x-6 gap-y-4">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">
+                Meet Our Assistant
+              </span>
+              <Link href="/gini" className="btn-primary">
+                Open GINI →
+              </Link>
+            </div>
             <a href="#about" className="btn-ghost">
               Explore VIDYA
             </a>
@@ -67,7 +58,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── ABOUT VIDYA / THE BRAIN ───────────────────────────── */}
+      {/* ── ABOUT VIDYA ───────────────────────────────────────── */}
       <section id="about" className="px-6 py-24 md:px-12">
         <Reveal className="mx-auto max-w-content">
           <div className="grid gap-10 md:grid-cols-2">
@@ -75,17 +66,17 @@ export default function Home() {
               Everything begins with knowledge.
             </h2>
             <p className="leading-relaxed text-text-s">
-              VIDYA is a long-term, independent intelligence infrastructure —
-              not a chatbot, not an LLM wrapper. It is a cognitive architecture
-              designed to understand the world, reason about it, plan within
-              it, create solutions, execute actions, and continuously learn.
-              Twelve modules work as one brain: each capability below is a real
-              part of that architecture, and GINI is the interface through
-              which you reach it.
+              VIDYA is an Indian technology company building independent
+              intelligence, from an AI assistant and a mobile OS to apps,
+              research, and cloud infrastructure. Made in India, made
+              affordable, made to last.
             </p>
           </div>
-          <div className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {BRAIN_MODULES.map((m) => (
+          <p className="mt-14 text-xs font-semibold uppercase tracking-[0.18em] text-sage">
+            How VIDYA thinks
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {CAPABILITIES.map((m) => (
               <BrainModule
                 key={m.label}
                 label={m.label}
@@ -121,12 +112,8 @@ export default function Home() {
       <section className="px-6 py-24 md:px-12">
         <Reveal className="mx-auto max-w-content">
           <h2 className="text-3xl font-bold text-charcoal md:text-4xl">
-            The VIDYA Ecosystem
+            Our Projects
           </h2>
-          <p className="mt-3 text-text-s">
-            Four modules in the making — each shown as a vision, never a
-            locked door.
-          </p>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PROJECTS.map((p) => (
               <ProjectCard key={p.slug} project={p} />

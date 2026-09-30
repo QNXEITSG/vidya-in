@@ -3,5 +3,12 @@ node_modules/
 out/
 *.tsbuildinfo
 next-env.d.ts
+
+# env files are never tracked — .env.example is the only exception
+.env
+.env.local
+.env.*.local
 .env*
+!.env.example
+
 .DS_Store
