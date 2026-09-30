@@ -1,6 +1,6 @@
 /**
- * Brain module card — one of the 12 VIDYA Brain capabilities.
- * White card with 3px sage left border; thickens on hover.
+ * Capability card — one of the 12 capabilities describing how VIDYA's
+ * AI thinks. White card with 3px sage left border; thickens on hover.
  */
 export default function BrainModule({
   label,
