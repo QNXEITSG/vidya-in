@@ -80,9 +80,15 @@ export async function POST(req: Request) {
     );
   } catch (err) {
     if (err instanceof LLMConfigError) {
-      // Key not configured yet — say so in the server log only.
+      // Key not configured (e.g. a local preview without Vercel env vars) —
+      // honest state, distinct from a failure.
       console.error("[chat] not configured");
-    } else if (err instanceof LLMUpstreamError) {
+      return NextResponse.json(
+        { error: "GINI is not configured yet — the AI key hasn't been added." },
+        { status: 503 },
+      );
+    }
+    if (err instanceof LLMUpstreamError) {
       console.error(`[chat] upstream failure: ${(err as Error).message}`);
     } else {
       console.error("[chat] unexpected failure");
