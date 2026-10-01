@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import { PROJECTS } from "@/lib/projects";
 
 const NAV_ITEMS = [
   { label: "HOME", href: "/" },
   { label: "GINI", href: "/gini" },
-  { label: "CALCULATOR", href: "/calculator" },
   { label: "VIDYA × SPACE", href: "/space" },
   { label: "VIDYA LAB", href: "/lab" },
 ];
@@ -35,7 +35,7 @@ export default function SideNav() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const navList = (
-    <nav className="flex flex-col gap-1 px-3" aria-label="Primary">
+    <nav className="flex flex-col gap-1 overflow-y-auto px-3" aria-label="Primary">
       {NAV_ITEMS.map((item) => (
         <Link
           key={item.href}
@@ -49,6 +49,28 @@ export default function SideNav() {
           {item.label}
         </Link>
       ))}
+
+      {/* One entry per project — same destination as its card: the working
+          app when one exists (appUrl), otherwise the project details page. */}
+      <p className="mt-5 px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-text-s">
+        Projects
+      </p>
+      {PROJECTS.map((p) => {
+        const href = p.appUrl ?? `/projects/${p.slug}`;
+        return (
+          <Link
+            key={p.slug}
+            href={href}
+            className={`flex h-10 items-center rounded-lg px-2 pl-3.5 text-sm transition-colors duration-150 ${
+              isActive(href)
+                ? "bg-sage font-bold text-white"
+                : "text-text-s hover:bg-surf2 hover:text-charcoal"
+            }`}
+          >
+            {p.name}
+          </Link>
+        );
+      })}
     </nav>
   );
 
