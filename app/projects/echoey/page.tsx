@@ -4,7 +4,7 @@ import ProjectVision from "@/components/ProjectVision";
 import { getProject } from "@/lib/projects";
 
 export const metadata: Metadata = {
-  title: "ECHOEY — Audio Intelligence",
+  title: "Echofy — Audio Intelligence",
   description: "Understanding sound, voice, and music — an intelligence that listens.",
 };
 
