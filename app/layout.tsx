@@ -17,11 +17,11 @@ export const metadata: Metadata = {
     template: "%s — VIDYA",
   },
   description:
-    "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like ECHOEY, BIO FORGE, PLANNER and CALCULATOR. Made in India, made affordable, made to last.",
+    "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like Echofy, BIO FORGE, PLANNER and CALCULATOR. Made in India, made affordable, made to last.",
   openGraph: {
     title: "VIDYA — Built in India. Built to last.",
     description:
-      "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like ECHOEY, BIO FORGE, PLANNER and CALCULATOR.",
+      "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like Echofy, BIO FORGE, PLANNER and CALCULATOR.",
     type: "website",
     locale: "en_IN",
     siteName: "VIDYA",
