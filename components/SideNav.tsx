@@ -9,6 +9,7 @@ import ThemeToggle from "./ThemeToggle";
 const NAV_ITEMS = [
   { label: "HOME", href: "/" },
   { label: "GINI", href: "/gini" },
+  { label: "CALCULATOR", href: "/calculator" },
   { label: "VIDYA × SPACE", href: "/space" },
   { label: "VIDYA LAB", href: "/lab" },
 ];
