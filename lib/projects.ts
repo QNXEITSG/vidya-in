@@ -13,13 +13,13 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     slug: "echoey",
-    name: "ECHOEY",
+    name: "Echofy",
     tagline: "Audio Intelligence",
     description: "Understanding sound, voice, and music — an intelligence that listens.",
     header: "bg-hl-sage",
     vision: [
-      "ECHOEY is VIDYA's audio intelligence project — a system built to truly listen. It goes beyond transcription: ECHOEY is being designed to understand timbre, intent, and emotion in sound, from a spoken sentence to a full musical composition.",
-      "ECHOEY is a standalone project built by VIDYA and is currently in development. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
+      "Echofy is VIDYA's audio intelligence project — a system built to truly listen. It goes beyond transcription: Echofy is being designed to understand timbre, intent, and emotion in sound, from a spoken sentence to a full musical composition.",
+      "Echofy is a standalone project built by VIDYA and is currently in development. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
     ],
   },
   {

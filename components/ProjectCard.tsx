@@ -25,7 +25,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           href={`/projects/${project.slug}`}
           className="mb-1 mt-4 inline-flex h-9 w-full items-center justify-center rounded-full bg-sage text-sm font-semibold text-white transition-colors duration-150 hover:bg-sage-dk"
         >
-          Explore Vision →
+          Explore Project →
         </Link>
       </div>
     </div>

@@ -34,14 +34,6 @@ export default function ProjectVision({ project }: { project: Project }) {
               {para}
             </p>
           ))}
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/gini" className="btn-primary">
-              Open GINI →
-            </Link>
-            <Link href="/space" className="btn-secondary">
-              Explore all projects
-            </Link>
-          </div>
         </div>
       </section>
       <Footer />
