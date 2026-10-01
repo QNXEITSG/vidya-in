@@ -10,7 +10,7 @@ import { PROJECTS } from "@/lib/projects";
 const NAV_ITEMS = [
   { label: "HOME", href: "/" },
   { label: "GINI", href: "/gini" },
-  { label: "VIDYA × SPACE", href: "/space" },
+  { label: "VIDYA × SPACE", href: "/cosmos" },
   { label: "VIDYA LAB", href: "/lab" },
 ];
 
