@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAllowedOrigin, clientIp, createRateLimiter } from "@/lib/api-guard";
 import {
   generateReply,
   LLMConfigError,
@@ -17,7 +18,6 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const PRODUCTION_HOST = "vidya-frontend-red.vercel.app";
 const MAX_MESSAGES = 20;
 const MAX_CONTENT = 2000;
 const RATE_LIMIT = 20;
@@ -27,54 +27,7 @@ const GENERIC_ERROR = "GINI is unavailable right now. Please try again.";
 const RATE_LIMITED =
   "GINI is a little busy right now. Please try again in a moment.";
 
-/* ── origin check — only our own site may call this ─────────────── */
-
-function isAllowedOrigin(req: Request): boolean {
-  const header = req.headers.get("origin") ?? req.headers.get("referer");
-  if (!header) return false;
-  let host: string;
-  try {
-    host = new URL(header).host;
-  } catch {
-    return false;
-  }
-  if (host === PRODUCTION_HOST) return true;
-  if (host === "localhost:3000" || host === "127.0.0.1:3000") return true;
-  // Strict preview allowlist: Vercel injects VERCEL_URL (deployment host)
-  // and VERCEL_BRANCH_URL (branch alias) per deployment — no wildcards.
-  const vercelUrl = process.env.VERCEL_URL;
-  if (vercelUrl && host === vercelUrl.replace(/^https?:\/\//, "")) return true;
-  const branchUrl = process.env.VERCEL_BRANCH_URL;
-  if (branchUrl && host === branchUrl.replace(/^https?:\/\//, "")) return true;
-  return false;
-}
-
-/* ── in-memory rate limiter (per serverless instance) ───────────── */
-/* Limits: state lives per warm instance and resets on cold start, so the
- * effective global limit is (20/min × instances). Swap for Upstash Redis /
- * Vercel KV if stricter global limiting becomes necessary. */
-
-const hits = new Map<string, { count: number; resetAt: number }>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    hits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    if (hits.size > 1000) {
-      // opportunistic cleanup so the map can't grow unbounded
-      for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
-    }
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT;
-}
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || "unknown";
-}
+const isRateLimited = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
 
 /* ── body validation ────────────────────────────────────────────── */
 

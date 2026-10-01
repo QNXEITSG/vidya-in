@@ -51,7 +51,8 @@ export const PROJECTS: Project[] = [
     tagline: "Strategic Planning",
     description: "Strategic planning and goal decomposition system.",
     header: "bg-hl-peach",
-    status: "in-development",
+    appUrl: "/planner",
+    status: "beta",
     vision: [
       "PLANNER is VIDYA's strategic planning project — a system that turns intent into executable structure. It decomposes ambitious goals into sub-goals, orders them by dependency and risk, and adapts the plan as reality pushes back.",
       "PLANNER is a standalone project built by VIDYA and is currently in development. The long-term vision is planning that improves with every cycle it completes.",
