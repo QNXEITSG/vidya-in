@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 /**
  * Shared layout for the individual project landing pages
- * (/projects/echoey, /projects/bio-forge, /projects/planner,
+ * (/projects/echofy, /projects/bio-forge, /projects/planner,
  * /projects/calculator). Optional children render inside the page —
  * e.g. the calculator page shows the visitor's last calculated answer.
  */

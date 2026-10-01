@@ -4,6 +4,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import SideNav from "@/components/SideNav";
+import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
+import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -43,9 +45,14 @@ export default function RootLayout({
           {themeInit}
         </Script>
         <ThemeProvider>
-          <SideNav />
-          {/* Side nav is 200px on tablet, 220px on desktop; hidden on mobile */}
-          <main className="md:pl-[200px] lg:pl-[220px]">{children}</main>
+          {/* ECHOFY: the hidden player lives at the root so music keeps
+              playing across every client-side navigation */}
+          <EchofyPlayerProvider>
+            <SideNav />
+            {/* Side nav is 200px on tablet, 220px on desktop; hidden on mobile */}
+            <main className="md:pl-[200px] lg:pl-[220px]">{children}</main>
+            <EchofyMiniPlayer />
+          </EchofyPlayerProvider>
         </ThemeProvider>
       </body>
     </html>

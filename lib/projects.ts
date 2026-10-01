@@ -22,15 +22,16 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "echoey",
+    slug: "echofy",
     name: "Echofy",
     tagline: "Audio Intelligence",
-    description: "Understanding sound, voice, and music — an intelligence that listens.",
+    description: "A full music streaming player — search, albums, playlists and background playback.",
     header: "bg-hl-sage",
-    status: "in-development",
+    appUrl: "/echofy",
+    status: "beta",
     vision: [
-      "Echofy is VIDYA's audio intelligence project — a system built to truly listen. It goes beyond transcription: Echofy is being designed to understand timbre, intent, and emotion in sound, from a spoken sentence to a full musical composition.",
-      "Echofy is a standalone project built by VIDYA and is currently in development. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
+      "Echofy is VIDYA's audio intelligence project — a system built to truly listen. The Echofy web player streams music from YouTube Music with a full player experience: a live home feed, search across songs, albums, playlists and artists, an autoplay queue, and background playback that follows you across the whole VIDYA site.",
+      "Echofy also lives as a standalone Android app built by VIDYA — a YouTube Music client in Kotlin with synced lyrics, offline caching and Material You theming. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
     ],
   },
   {
