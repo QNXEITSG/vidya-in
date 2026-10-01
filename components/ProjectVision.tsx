@@ -8,11 +8,13 @@ import type { Project } from "@/lib/projects";
  * /projects/calculator).
  */
 export default function ProjectVision({ project }: { project: Project }) {
+  const external = !!project.appUrl && project.appUrl.startsWith("http");
+  const launchLabel = project.appUrl ? `Open ${project.name} →` : null;
   return (
     <>
       <div className={`relative h-40 w-full ${project.header}`}>
         <span className="absolute left-6 top-6 rounded-full bg-cream px-3 py-1.5 text-[11px] font-bold tracking-wide text-charcoal">
-          IN DEVELOPMENT
+          {project.status === "beta" ? "BETA" : project.status === "live" ? "LIVE" : "IN DEVELOPMENT"}
         </span>
       </div>
       <section className="px-6 py-14 md:px-12">
@@ -34,6 +36,24 @@ export default function ProjectVision({ project }: { project: Project }) {
               {para}
             </p>
           ))}
+          {launchLabel && project.appUrl && (
+            <div className="mt-10">
+              {external ? (
+                <a
+                  href={project.appUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                >
+                  {launchLabel}
+                </a>
+              ) : (
+                <Link href={project.appUrl} className="btn-primary">
+                  {launchLabel}
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </section>
       <Footer />
