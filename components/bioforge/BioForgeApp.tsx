@@ -79,11 +79,6 @@ export default function BioForgeApp() {
           BIO FORGE
         </h1>
         <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
-        <p className="mt-5 text-base leading-relaxed text-text-s md:text-lg">
-          Paste a DNA, RNA or protein sequence and get its stats instantly —
-          base counts, GC content, reverse complement, transcription and
-          translation. Everything runs locally in your browser.
-        </p>
 
         {/* Sequence input */}
         <form

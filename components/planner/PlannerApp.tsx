@@ -194,10 +194,6 @@ export default function PlannerApp() {
           PLANNER
         </h1>
         <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
-        <p className="mt-5 text-base leading-relaxed text-text-s md:text-lg">
-          Turn a goal, a deadline and your available time into an ordered plan
-          with milestones, tasks and honest hour estimates.
-        </p>
 
         {/* Input form */}
         <form
