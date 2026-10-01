@@ -1,150 +1,196 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, Copy, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Camera, ClipboardCopy } from "lucide-react";
 import { solveMath, type MathOutcome } from "@/lib/calculator/engine";
+import CameraCapture from "@/components/calculator/CameraCapture";
+
+type Entry = { problem: string; outcome: MathOutcome };
+
+const LAST_KEY = "vidya-calculator-last";
+
+function saveLast(problem: string, outcome: MathOutcome) {
+  try {
+    if (outcome.ok) {
+      localStorage.setItem(
+        LAST_KEY,
+        JSON.stringify({ problem, answer: outcome.answer, at: Date.now() }),
+      );
+    }
+  } catch {
+    // persistence is best-effort
+  }
+}
 
 /**
- * CALCULATOR — the working math-reasoning app, a standalone project by
- * VIDYA. Same engine as the standalone vidya-calculator repo; served
- * inside the main site until that app has its own Vercel deployment.
+ * CALCULATOR — GINI-style app page: dark, full-height, problem in /
+ * worked answer out, composer docked at the bottom. No marketing copy.
  */
 export default function CalculatorApp() {
   const [input, setInput] = useState("");
-  const [outcome, setOutcome] = useState<MathOutcome | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [entries, loading]);
 
   function solve(text: string) {
-    const t = text.trim();
-    if (!t) return;
-    setInput(t);
-    setOutcome(solveMath(t));
-    setCopied(false);
+    const q = text.trim();
+    if (!q || loading) return;
+    setLoading(true);
+    const outcome = solveMath(q);
+    setEntries((prev) => [...prev, { problem: q, outcome }]);
+    saveLast(q, outcome);
+    setInput("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
+    setLoading(false);
   }
 
-  async function copySolution() {
-    if (!outcome?.ok) return;
+  async function copyEntry(e: Entry) {
+    if (!e.outcome.ok) return;
     const text = [
-      `Problem: ${input}`,
-      `Answer: ${outcome.answer}`,
+      `Problem: ${e.problem}`,
+      `Answer: ${e.outcome.answer}`,
       "",
       "Steps:",
-      ...outcome.steps.map((s, i) => `${i + 1}. ${s}`),
+      ...e.outcome.steps.map((s, i) => `${i + 1}. ${s}`),
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // clipboard unavailable — nothing to do
+      // clipboard unavailable
     }
   }
 
   return (
-    <section className="px-6 py-16 md:px-12 md:py-20">
-      <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-[0.08em] text-charcoal md:text-4xl">
-          CALCULATOR
-        </h1>
-        <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
-        <p className="mt-5 text-base leading-relaxed text-text-s md:text-lg">
-          Math reasoning, step by step. Every answer is computed by a real
-          math library — never guessed — and every step can be checked by
-          hand.
-        </p>
+    <div
+      data-theme="dark"
+      className="h-safe-screen flex flex-col bg-bg text-charcoal"
+    >
+      {/* Header — mirrors GINI */}
+      <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-8">
+        <div>
+          <div className="text-lg font-bold tracking-[0.2em] text-sage">
+            CALCULATOR
+          </div>
+          <div className="text-xs text-text-s">Math Reasoning</div>
+        </div>
+        <span
+          aria-label="Ready"
+          className="ml-auto h-2.5 w-2.5 rounded-full bg-[#7CB98A]"
+        />
+      </header>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            solve(input);
-          }}
-          className="mt-8 flex gap-2"
-        >
-          <input
+      {/* Solved problems */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          {entries.map((e, i) => (
+            <div key={i} className="flex flex-col gap-3">
+              <div className="msg-in ml-auto max-w-[85%] rounded-2xl bg-sage px-4 py-3 text-[15px] leading-relaxed text-white">
+                {e.problem}
+              </div>
+              {e.outcome.ok ? (
+                <div className="msg-in max-w-[92%] rounded-2xl bg-surf2 px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-bg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-text-s">
+                      {e.outcome.kind}
+                    </span>
+                    <button
+                      onClick={() => copyEntry(e)}
+                      aria-label="Copy solution"
+                      className="grid h-8 w-8 place-items-center rounded-full border border-brdr text-charcoal transition-colors hover:bg-bg"
+                    >
+                      <ClipboardCopy size={14} />
+                    </button>
+                  </div>
+                  <p className="mt-2 break-words font-mono text-xl font-bold text-charcoal">
+                    {e.outcome.answer}
+                  </p>
+                  <ol className="mt-3 space-y-1.5">
+                    {e.outcome.steps.map((s, si) => (
+                      <li key={si} className="flex gap-2 text-[13px] leading-relaxed">
+                        <span
+                          aria-hidden
+                          className="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-bg text-[10px] font-bold text-sage-dk"
+                        >
+                          {si + 1}
+                        </span>
+                        <span className="break-words font-mono text-charcoal">{s}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : (
+                <div className="msg-in max-w-[92%] rounded-2xl border border-[#5A3333] bg-[#33221F] px-4 py-3 text-[15px] text-[#E8A9A9]">
+                  {e.outcome.error}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Composer — mirrors GINI */}
+      <div className="border-t border-brdr px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-8">
+        <div className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border border-brdr bg-surf2 px-3 py-2 transition-all duration-150 focus-within:border-sage focus-within:shadow-[0_0_0_3px_rgba(139,158,125,0.25)]">
+          <button
+            onClick={() => setShowCamera(true)}
+            aria-label="Solve from a photo"
+            className="mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full text-text-s transition-colors duration-150 hover:bg-bg hover:text-charcoal"
+          >
+            <Camera size={19} />
+          </button>
+          <textarea
+            ref={inputRef}
+            rows={1}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="e.g. solve x² − 5x + 6 = 0"
+            onChange={(e) => {
+              setInput(e.target.value);
+              const ta = e.target;
+              ta.style.height = "auto";
+              ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                solve(input);
+              }
+            }}
+            placeholder="Type a problem or tap the camera"
             aria-label="Math problem"
             maxLength={300}
-            className="h-11 min-w-0 flex-1 rounded-full border border-brdr bg-card px-4 text-[15px] text-charcoal outline-none transition-colors duration-150 placeholder:text-text-s focus:border-sage md:h-10"
+            className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
           />
-          <button type="submit" className="btn-primary shrink-0" aria-label="Solve">
-            Solve
-            <ArrowRight size={16} className="ml-1.5" />
+          <button
+            onClick={() => solve(input)}
+            disabled={!input.trim()}
+            aria-label="Solve"
+            className="mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage text-white transition-all duration-150 hover:bg-sage-dk active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ArrowUp size={18} />
           </button>
-        </form>
-
-        <section aria-live="polite" className="mt-8">
-          {outcome && !outcome.ok && (
-            <div className="step-in rounded-2xl border border-brdr bg-[var(--err-bg)] p-5">
-              <p className="text-[15px] leading-relaxed text-[var(--err-text)]">
-                {outcome.error}
-              </p>
-            </div>
-          )}
-
-          {outcome?.ok && (
-            <div className="step-in rounded-2xl border border-brdr bg-card p-5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] md:p-6">
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-text-s">
-                  {outcome.kind}
-                </span>
-                <button
-                  onClick={copySolution}
-                  className="flex h-9 items-center gap-1.5 rounded-full border border-brdr px-3 text-[13px] text-charcoal transition-colors duration-150 hover:bg-surf2"
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  {copied ? "Copied" : "Copy solution"}
-                </button>
-              </div>
-
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-text-s">
-                Answer
-              </p>
-              <p className="mt-1 break-words font-mono text-2xl font-bold text-charcoal">
-                {outcome.answer}
-              </p>
-
-              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-text-s">
-                Steps
-              </p>
-              <ol className="mt-2 space-y-2">
-                {outcome.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3 text-[14px] leading-relaxed">
-                    <span
-                      aria-hidden
-                      className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cream text-[11px] font-bold text-sage-dk"
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="break-words font-mono text-charcoal">{s}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </section>
-
-        {outcome?.ok && (
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => {
-                setInput("");
-                setOutcome(null);
-              }}
-              className="btn-ghost"
-            >
-              <RotateCcw size={15} className="mr-1.5" />
-              Clear
-            </button>
-          </div>
-        )}
-
-        <p className="mt-12 border-t border-brdr pt-6 text-[13px] text-text-s">
-          A project by VIDYA. Computed locally in your browser — no data
-          leaves your device.
-        </p>
+        </div>
       </div>
-    </section>
+
+      {showCamera && (
+        <CameraCapture
+          onClose={() => setShowCamera(false)}
+          onConfirm={(text) => {
+            setShowCamera(false);
+            solve(text);
+          }}
+          onEdit={(text) => {
+            setShowCamera(false);
+            setInput(text);
+            inputRef.current?.focus();
+          }}
+        />
+      )}
+    </div>
   );
 }

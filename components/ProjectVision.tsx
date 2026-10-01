@@ -1,13 +1,21 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import type { Project } from "@/lib/projects";
+import type { ReactNode } from "react";
 
 /**
- * Shared layout for the individual project vision pages
+ * Shared layout for the individual project landing pages
  * (/projects/echoey, /projects/bio-forge, /projects/planner,
- * /projects/calculator).
+ * /projects/calculator). Optional children render inside the page —
+ * e.g. the calculator page shows the visitor's last calculated answer.
  */
-export default function ProjectVision({ project }: { project: Project }) {
+export default function ProjectVision({
+  project,
+  children,
+}: {
+  project: Project;
+  children?: ReactNode;
+}) {
   const external = !!project.appUrl && project.appUrl.startsWith("http");
   const launchLabel = project.appUrl ? `Open ${project.name} →` : null;
   return (
@@ -36,6 +44,7 @@ export default function ProjectVision({ project }: { project: Project }) {
               {para}
             </p>
           ))}
+          {children}
           {launchLabel && project.appUrl && (
             <div className="mt-10">
               {external ? (
