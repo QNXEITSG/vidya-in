@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { isAllowedOrigin, clientIp, createRateLimiter } from "@/lib/api-guard";
+import {
+  isAllowedOrigin,
+  clientIp,
+  createRateLimiter,
+  shouldForwardToProduction,
+  forwardToProduction,
+} from "@/lib/api-guard";
 import { askBioForge, LLMConfigError, LLMUpstreamError } from "@/lib/bioforge/llm";
 
 /**
@@ -24,6 +30,12 @@ export async function POST(req: Request) {
       { error: "Bio Forge is a little busy right now. Please try again in a moment." },
       { status: 429, headers: { "Retry-After": "60" } },
     );
+  }
+
+  // Local preview without a key: borrow the production deployment's key
+  // (which lives in Vercel's environment) by forwarding to it.
+  if (shouldForwardToProduction()) {
+    return forwardToProduction(req);
   }
 
   let body: unknown;

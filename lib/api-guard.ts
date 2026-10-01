@@ -4,6 +4,50 @@
  */
 
 const PRODUCTION_HOST = "vidya-frontend-red.vercel.app";
+const PRODUCTION_URL = "https://vidya-frontend-red.vercel.app";
+
+/**
+ * Dev-mode helper: when running locally (not on Vercel) without a local
+ * GROQ_API_KEY, AI routes forward the request to the production
+ * deployment — which holds the key in Vercel's environment — so the key
+ * never has to exist on the developer's machine. Never active in
+ * production (process.env.VERCEL is set there).
+ */
+export function shouldForwardToProduction(): boolean {
+  return !process.env.GROQ_API_KEY && !process.env.VERCEL;
+}
+
+export async function forwardToProduction(req: Request): Promise<Response> {
+  const path = new URL(req.url).pathname;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const upstream = await fetch(`${PRODUCTION_URL}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: PRODUCTION_URL,
+      },
+      body: await req.text(),
+      signal: controller.signal,
+    });
+    const text = await upstream.text();
+    return new Response(text, {
+      status: upstream.status,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch {
+    return Response.json(
+      { error: "The AI service is unreachable from this preview. Please try again." },
+      { status: 503 },
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function isAllowedOrigin(req: Request): boolean {
   const header = req.headers.get("origin") ?? req.headers.get("referer");
