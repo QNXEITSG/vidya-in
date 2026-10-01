@@ -39,7 +39,8 @@ export const PROJECTS: Project[] = [
     tagline: "Biology & Life",
     description: "A biology and life-sciences intelligence.",
     header: "bg-hl-teal",
-    status: "in-development",
+    appUrl: "/bio-forge",
+    status: "beta",
     vision: [
       "BIO FORGE is VIDYA's window into living systems — an intelligence project for biology and the life sciences. It is being designed to hold structured models of cells, organisms, and processes, and to reason about them the way a careful researcher would: with hypotheses, evidence, and verification.",
       "BIO FORGE is a standalone project built by VIDYA and is currently in development. The long-term vision is an intelligence that can help ask better biological questions, not just retrieve known answers.",
