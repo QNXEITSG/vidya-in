@@ -5,11 +5,11 @@ import { getProject } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Echofy — Audio Intelligence",
-  description: "Understanding sound, voice, and music — an intelligence that listens.",
+  description: "VIDYA's music project — a full streaming player and the Echofy Android app.",
 };
 
-export default function EchoeyPage() {
-  const project = getProject("echoey");
+export default function EchofyProjectPage() {
+  const project = getProject("echofy");
   if (!project) notFound();
   return <ProjectVision project={project} />;
 }

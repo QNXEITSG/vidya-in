@@ -22,7 +22,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Projects",
     links: [
-      { label: "Echofy", url: "/projects/echoey" },
+      { label: "Echofy", url: "/projects/echofy" },
       { label: "BIO FORGE", url: "/projects/bio-forge" },
       { label: "PLANNER", url: "/projects/planner" },
       { label: "CALCULATOR", url: "/projects/calculator" },
