@@ -25,6 +25,9 @@
   --hl-teal: #a9c8c3;
   --hl-peach: #e3c0a0;
   --hl-sand: #d6c7ae;
+  /* error card (calculator) */
+  --err-text: #a05252;
+  --err-bg: #f7ecec;
 }
 
 /* ── Dark theme ──────────────────────────────────────────────────── */
@@ -49,6 +52,9 @@
   --hl-teal: #4e6b66;
   --hl-peach: #8a6f52;
   --hl-sand: #7a705f;
+  /* error card (calculator) */
+  --err-text: #e8a9a9;
+  --err-bg: #33221f;
 }
 
 html {
@@ -114,6 +120,14 @@ body {
 }
 .msg-in {
   animation: msg-in 200ms ease-out both;
+}
+
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.step-in {
+  animation: step-in 300ms ease-out both;
 }
 
 @keyframes dot-pulse {
