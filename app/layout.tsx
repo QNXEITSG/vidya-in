@@ -62,8 +62,7 @@ export default function RootLayout({
               playing across every client-side navigation */}
           <EchofyPlayerProvider>
             <SideNav />
-            {/* Side nav is 200px on tablet, 220px on desktop; hidden on mobile */}
-            <main className="md:pl-[200px] lg:pl-[220px]">{children}</main>
+            <main>{children}</main>
             <EchofyMiniPlayer />
           </EchofyPlayerProvider>
         </ThemeProvider>
