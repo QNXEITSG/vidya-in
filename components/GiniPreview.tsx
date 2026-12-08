@@ -1,35 +1,51 @@
 /**
- * Static dark GINI chat mockup for the homepage showcase.
- * `data-theme="dark"` re-scopes the CSS variables to this subtree,
- * so it stays dark even on the light homepage.
+ * Static dark GINI preview card for the homepage showcase — reflects the
+ * local-first GINI terminal/interface aesthetic.
  */
 export default function GiniPreview() {
   return (
     <div
       data-theme="dark"
       aria-hidden
-      className="rounded-2xl bg-bg p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] ring-1 ring-black/10"
+      className="overflow-hidden rounded-xl border border-[#2C2C26] bg-[#141412]"
     >
-      <div className="flex items-center gap-3 border-b border-brdr pb-4">
-        <span className="text-sm font-bold tracking-[0.2em] text-sage">GINI</span>
-        <span className="text-xs text-text-s">VIDYA Intelligence Interface</span>
-        <span className="ml-auto h-2.5 w-2.5 rounded-full bg-[#7CB98A]" />
+      <div className="flex items-center justify-between border-b border-[#282822] px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] font-bold tracking-[0.22em] text-sage">
+            GINI
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-s">
+            Local Intelligence
+          </span>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-2.5 py-0.5 font-mono text-[10px] text-[#8A887E]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#7CB98A]" />
+          anna-1
+        </span>
       </div>
-      <div className="mt-4 flex flex-col gap-3">
-        <div className="max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-sm leading-relaxed text-charcoal">
-          Hi, I am GINI — VIDYA&apos;s AI assistant. Ask me anything.
+
+      <div className="flex flex-col gap-3 p-5">
+        <div className="max-w-[85%] rounded-xl border border-[#282822] bg-[#1E1E1A] px-4 py-3 text-[13px] leading-relaxed text-[#EDEBE4]">
+          Hi, I am GINI — VIDYA&apos;s local AI assistant. Ask me anything.
         </div>
-        <div className="ml-auto max-w-[80%] rounded-2xl bg-sage px-4 py-3 text-sm text-white">
-          Tell me about VIDYA.
+        <div className="ml-auto max-w-[80%] rounded-xl bg-sage px-4 py-3 text-[13px] text-white">
+          Calculate (128 * 45) / 12 + 37
         </div>
-        <div className="max-w-[90%] rounded-2xl bg-surf2 px-4 py-3 text-sm leading-relaxed text-charcoal">
-          VIDYA is an Indian technology company building independent
-          intelligence — from the GINI assistant to apps, research and cloud
-          infrastructure. Made in India, made to last.
+        <div className="max-w-[85%] rounded-xl border border-[#282822] bg-[#1E1E1A] px-4 py-3 text-[13px] leading-relaxed text-[#EDEBE4]">
+          The result is 517.
+          <span className="mt-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#8A887E]">
+            math · exact offline rpn
+          </span>
         </div>
       </div>
-      <div className="mt-5 flex items-center rounded-full border border-brdr bg-surf2 px-4 py-2.5 text-sm text-text-s">
-        Ask GINI anything…
+
+      <div className="border-t border-[#282822] px-5 py-3">
+        <div className="flex items-center justify-between rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-4 py-2 text-[12px] text-[#8A887E]">
+          <span>Ask GINI anything…</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
+            Enter
+          </span>
+        </div>
       </div>
     </div>
   );

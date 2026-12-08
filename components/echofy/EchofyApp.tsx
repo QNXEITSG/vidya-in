@@ -83,7 +83,7 @@ function ShelfRow({
       <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-charcoal">
         {title}
       </h2>
-      <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-3 [scrollbar-width:thin]">
+      <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-3 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
         {children}
       </div>
     </section>
@@ -102,7 +102,7 @@ function TrackCard({
   return (
     <button
       onClick={onPlay}
-      className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-2xl border border-brdr bg-card text-left shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.10)] sm:w-44"
+      className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-xl border border-brdr bg-card text-left transition-colors duration-150 hover:border-text-s sm:w-44"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-cream">
         {track.thumbnail ? (
@@ -118,7 +118,7 @@ function TrackCard({
           </div>
         )}
         <span
-          className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-sage text-white shadow transition-opacity ${
+          className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-bg transition-opacity ${
             playing ? "opacity-100" : "opacity-0 group-hover:opacity-100"
           }`}
         >
@@ -154,7 +154,7 @@ function CollectionCard({
   return (
     <button
       onClick={onOpen}
-      className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-2xl border border-brdr bg-card text-left shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.10)] sm:w-44"
+      className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-xl border border-brdr bg-card text-left transition-colors duration-150 hover:border-text-s sm:w-44"
     >
       <div className="aspect-square w-full overflow-hidden bg-cream">
         {item.thumbnail ? (
@@ -508,14 +508,14 @@ export default function EchofyApp() {
         {/* Header aligned with site max-w-content proportions */}
         <header className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-hl-sage text-charcoal">
-              <Music2 size={22} />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brdr bg-card text-charcoal">
+              <Music2 size={20} />
             </span>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-charcoal md:text-3xl">
                 SANGEET
               </h1>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-text-s">
                 VIDYA · Audio Intelligence
               </p>
             </div>
@@ -586,7 +586,7 @@ export default function EchofyApp() {
                 <span>Start a Jam</span>
               </button>
             ) : (
-              <div className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-sage bg-sage/10 px-4 text-xs font-bold uppercase tracking-[0.1em] text-charcoal">
+              <div className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-sage bg-hl-sage px-4 text-xs font-bold uppercase tracking-[0.1em] text-charcoal">
                 <Radio size={14} className="text-sage" />
                 <span>
                   Jam {player.jam.code} · {player.jam.members.length}/
@@ -616,7 +616,7 @@ export default function EchofyApp() {
         {!player.jam && jamPanelOpen && (
           <section
             aria-label="Start or join a Jam"
-            className="mb-8 rounded-2xl border border-brdr bg-cream p-5 shadow-[0_6px_22px_rgba(0,0,0,0.06)] md:p-6"
+            className="mb-8 rounded-xl border border-brdr bg-card p-5 md:p-6"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -719,11 +719,11 @@ export default function EchofyApp() {
         {player.jam && (
           <section
             aria-label="Active Jam Session"
-            className="mb-7 rounded-2xl border border-sage/50 bg-cream p-4 shadow-[0_4px_18px_rgba(0,0,0,0.05)] md:p-5"
+            className="mb-7 rounded-xl border border-sage bg-card p-4 md:p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sage bg-hl-sage px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-sage-dk">
                   <Radio size={12} />
                   {player.jamRole === "host" ? "Hosting Jam" : "Joined Jam"}
                 </span>
@@ -779,7 +779,7 @@ export default function EchofyApp() {
                   key={m.id}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
                     m.isHost
-                      ? "border-saffron/40 bg-saffron/10 font-semibold text-charcoal"
+                      ? "border-saffron bg-hl-sand font-semibold text-charcoal"
                       : "border-brdr bg-card text-text-s"
                   }`}
                 >
@@ -808,11 +808,11 @@ export default function EchofyApp() {
         {player.current && (
           <section
             aria-label="Now Playing"
-            className="mb-10 rounded-2xl border border-brdr bg-cream p-5 shadow-[0_4px_20px_rgba(0,0,0,0.05)] md:p-6"
+            className="mb-10 rounded-xl border border-brdr bg-card p-5 md:p-6"
           >
             <div className="grid items-center gap-6 lg:grid-cols-12">
               <div className="flex items-center gap-4 lg:col-span-5">
-                <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-2xl border border-brdr bg-card shadow sm:w-28">
+                <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl border border-brdr bg-cream sm:w-28">
                   <img
                     src={player.current.thumbnail}
                     alt=""
@@ -872,7 +872,7 @@ export default function EchofyApp() {
                       disabled={!player.canControlPlayback}
                       aria-label="Shuffle"
                       className={`rounded-full p-2 transition-colors hover:bg-surf2 disabled:cursor-not-allowed disabled:opacity-35 ${
-                        player.shuffle ? "bg-sage/15 text-sage" : "text-charcoal"
+                        player.shuffle ? "bg-hl-sage text-sage-dk" : "text-charcoal"
                       }`}
                     >
                       <Shuffle size={16} />
@@ -929,7 +929,7 @@ export default function EchofyApp() {
                       aria-label={`Repeat: ${player.repeat}`}
                       className={`rounded-full p-2 transition-colors hover:bg-surf2 disabled:cursor-not-allowed disabled:opacity-35 ${
                         player.repeat !== "off"
-                          ? "bg-sage/15 text-sage"
+                          ? "bg-hl-sage text-sage-dk"
                           : "text-charcoal"
                       }`}
                     >

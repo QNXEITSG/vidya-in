@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ClipboardCopy, Download, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ClipboardCopy, Download, RotateCcw } from "lucide-react";
 import type { Plan, PlanMilestone } from "@/lib/planner/generate";
 import { planTotalHours } from "@/lib/planner/generate";
 
@@ -190,10 +190,13 @@ export default function PlannerApp() {
   return (
     <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-[0.08em] text-charcoal md:text-4xl">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">
+          Goal Decomposition · Local Storage
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
           PLANNER
         </h1>
-        <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
+        <div aria-hidden className="mt-3 h-px w-16 bg-saffron" />
 
         {/* Input form */}
         <form
@@ -252,8 +255,8 @@ export default function PlannerApp() {
             disabled={loading || goal.trim().length < 3 || !deadline}
             className="btn-primary w-full sm:w-auto"
           >
-            <Sparkles size={16} className="mr-1.5" />
             {loading ? "Planning…" : plan ? "Replan" : "Generate plan"}
+            <ArrowRight size={15} className="ml-1.5" />
           </button>
         </form>
 
