@@ -1,38 +1,117 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, RotateCcw } from "lucide-react";
 
-type Msg = { role: "user" | "ai"; text: string };
+type MemoryFact = { category: string; topic: string; value: string };
+type Msg = {
+  role: "user" | "ai";
+  text: string;
+  source?: string;
+  model?: string | null;
+};
+
+type BackendHealth = {
+  status: "healthy" | "degraded";
+  backend: "gini-server" | "ollama" | "llamacpp" | "offline-fastpath";
+  model: string | null;
+  localDocsCount: number;
+};
 
 const SUGGESTIONS = [
   "What is VIDYA?",
-  "Tell me about the projects",
-  "What can you help me with?",
-  "Who built you?",
+  "Tell me about TYPE.IN and the projects",
+  "Calculate (128 * 45) / 12 + 37",
+  "What can you do?",
 ];
 
 const WELCOME =
-  "Hi, I am GINI — VIDYA's AI assistant. Ask me anything.";
+  "Hi, I am GINI — VIDYA's local AI assistant. Ask me anything.";
+
+const UID_KEY = "vidya-gini-uid-v1";
+const FACTS_KEY = "vidya-gini-facts-v1";
+
+function getOrCreateUserId(): string {
+  try {
+    const existing = window.localStorage.getItem(UID_KEY);
+    if (existing) return existing;
+    const id =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `web_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`
+        : `web_${Date.now().toString(36)}`;
+    window.localStorage.setItem(UID_KEY, id);
+    return id;
+  } catch {
+    return "web_visitor";
+  }
+}
+
+function loadFacts(): MemoryFact[] {
+  try {
+    const raw = window.localStorage.getItem(FACTS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? (parsed as MemoryFact[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFacts(facts: MemoryFact[]) {
+  try {
+    window.localStorage.setItem(FACTS_KEY, JSON.stringify(facts.slice(0, 30)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 /**
  * GINI chat — always dark (the data-theme="dark" wrapper re-scopes the
- * CSS variables regardless of the site-level theme). Layout is a flexbox
- * column: header | messages | composer, full viewport height.
+ * CSS variables regardless of the site-level theme). Backed by the local
+ * GINI backend (d:\vidya\gini\server / Ollama anna-1 / fast_tools).
  */
 export default function GiniChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [health, setHealth] = useState<BackendHealth | null>(null);
+  const [userId, setUserId] = useState("web_visitor");
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined);
+  const [memoryFacts, setMemoryFacts] = useState<MemoryFact[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-scroll to the latest message
+  useEffect(() => {
+    setUserId(getOrCreateUserId());
+    setMemoryFacts(loadFacts());
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch("/api/chat", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as BackendHealth;
+        if (active) setHealth(data);
+      } catch {
+        // ignore status check error
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading, error]);
+
+  function resetChat() {
+    setMessages([]);
+    setSessionId(undefined);
+    setError(null);
+    setInput("");
+    if (taRef.current) taRef.current.style.height = "auto";
+  }
 
   async function send(text: string) {
     const q = text.trim();
@@ -44,22 +123,68 @@ export default function GiniChat() {
     setLoading(true);
     setError(null);
     try {
-      // Only our own endpoint — the key never leaves the server.
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userId,
+          sessionId,
+          memoryFacts,
           messages: history.map((m) => ({
             role: m.role === "ai" ? "assistant" : "user",
             content: m.text,
           })),
         }),
       });
-      const data = (await res
-        .json()
-        .catch(() => null)) as { reply?: string; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        reply?: string;
+        source?: string;
+        model?: string | null;
+        sessionId?: string;
+        newFact?: MemoryFact;
+        error?: string;
+      } | null;
+
       if (res.ok && typeof data?.reply === "string") {
-        setMessages((m) => [...m, { role: "ai", text: data.reply as string }]);
+        if (data.sessionId) setSessionId(data.sessionId);
+        if (data.source?.includes("gini-server")) {
+          setHealth((prev) => ({
+            status: "healthy",
+            backend: "gini-server",
+            model: data.model ?? prev?.model ?? "anna-1",
+            localDocsCount: prev?.localDocsCount ?? 0,
+          }));
+        } else if (data.source?.includes("ollama")) {
+          setHealth((prev) => ({
+            status: "healthy",
+            backend: "ollama",
+            model: data.model ?? prev?.model ?? "anna-1",
+            localDocsCount: prev?.localDocsCount ?? 0,
+          }));
+        }
+        if (data.newFact) {
+          setMemoryFacts((prev) => {
+            const filtered = prev.filter(
+              (f) =>
+                !(
+                  f.category === data.newFact!.category &&
+                  f.topic === data.newFact!.topic
+                ),
+            );
+            const next = [data.newFact!, ...filtered];
+            saveFacts(next);
+            return next;
+          });
+        }
+        setMessages((m) => [
+          ...m,
+          {
+            role: "ai",
+            text: data.reply as string,
+            source: data.source,
+            model: data.model ?? null,
+          },
+        ]);
       } else if (res.status === 429) {
         setError(
           data?.error ??
@@ -77,13 +202,22 @@ export default function GiniChat() {
     }
   }
 
-  // Auto-grow textarea up to 120px, then scroll inside
   function autoGrow() {
     const ta = taRef.current;
     if (!ta) return;
     ta.style.height = "auto";
     ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
   }
+
+  const statusLabel = health
+    ? health.backend === "gini-server"
+      ? `Local GINI Server · ${health.model || "anna-1"}`
+      : health.backend === "ollama"
+        ? `Local Ollama · ${health.model || "anna-1"}`
+        : health.backend === "llamacpp"
+          ? `Local llama.cpp · ${health.model || "local"}`
+          : "Offline Fast-Path"
+    : "Connecting…";
 
   return (
     <div
@@ -97,13 +231,32 @@ export default function GiniChat() {
             GINI
           </div>
           <div className="text-xs text-text-s">
-            VIDYA Intelligence Interface
+            VIDYA Local Intelligence Interface
           </div>
         </div>
-        <span
-          aria-label="Online"
-          className="ml-auto h-2.5 w-2.5 rounded-full bg-[#7CB98A]"
-        />
+
+        <div className="ml-auto flex items-center gap-2.5">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={resetChat}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-brdr px-3 text-xs font-semibold text-text-s transition-colors hover:bg-surf2 hover:text-charcoal"
+              title="Start a new chat"
+            >
+              <RotateCcw size={13} />
+              <span className="hidden sm:inline">New chat</span>
+            </button>
+          )}
+          <div className="inline-flex items-center gap-2 rounded-full border border-brdr bg-surf2 px-3 py-1 text-[11px] text-text-s">
+            <span
+              aria-hidden
+              className={`h-2 w-2 rounded-full ${
+                health?.status === "healthy" ? "bg-[#7CB98A]" : "bg-saffron"
+              }`}
+            />
+            <span className="max-w-[160px] truncate">{statusLabel}</span>
+          </div>
+        </div>
       </header>
 
       {/* Messages */}
@@ -131,7 +284,7 @@ export default function GiniChat() {
             m.role === "user" ? (
               <div
                 key={i}
-                className="msg-in ml-auto max-w-[85%] rounded-2xl bg-sage px-4 py-3 text-[15px] leading-relaxed text-white"
+                className="msg-in ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-sage px-4 py-3 text-[15px] leading-relaxed text-white"
               >
                 {m.text}
               </div>
@@ -140,9 +293,14 @@ export default function GiniChat() {
                 key={i}
                 className="msg-in max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal"
               >
-                {m.text}
+                <div className="whitespace-pre-wrap">{m.text}</div>
+                {(m.model || m.source) && (
+                  <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-text-s">
+                    {m.model ? `${m.model} · ${m.source}` : m.source}
+                  </p>
+                )}
               </div>
-            )
+            ),
           )}
 
           {loading && (

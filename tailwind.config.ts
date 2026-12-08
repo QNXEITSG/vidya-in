@@ -34,10 +34,16 @@ const config: Config = {
         "hl-teal": "var(--hl-teal)",
         "hl-peach": "var(--hl-peach)",
         "hl-sand": "var(--hl-sand)",
+        "hl-lavender": "var(--hl-lavender)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        typewriter: ["var(--font-courier-prime)", '"Courier Prime"', "monospace"],
+        calligraphy: ["var(--font-dancing-script)", '"Dancing Script"', "cursive"],
+      },
+      transitionTimingFunction: {
+        tactile: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
       maxWidth: {
         content: "1200px",

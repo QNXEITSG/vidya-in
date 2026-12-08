@@ -1,32 +1,28 @@
 import { NextResponse } from "next/server";
-import {
-  isAllowedOrigin,
-  clientIp,
-  createRateLimiter,
-  shouldForwardToProduction,
-  forwardToProduction,
-} from "@/lib/api-guard";
+import { isAllowedOrigin, clientIp, createRateLimiter } from "@/lib/api-guard";
 import {
   generateReply,
+  getGiniBackendStatus,
   LLMConfigError,
   LLMUpstreamError,
   type ChatMessage,
 } from "@/lib/llm";
+import type { MemoryFact } from "@/lib/gini/fast-tools";
 
 /**
- * GINI chat endpoint — the only thing the browser talks to.
+ * GINI chat endpoint — wired directly to the local GINI backend
+ * (`d:\vidya\gini\server` / local Ollama `anna-1` + fast_tools + local docs RAG).
  *
- * POST /api/chat  { messages: [{ role: "user" | "assistant", content }, ...] }
- *   → 200 { reply }
- *   → 400 invalid body · 403 foreign origin · 404/405 wrong method
- *   → 429 rate limited · 500 provider unavailable (generic, always)
+ * GET  /api/chat  → 200 { status, backend, model, localDocsCount, detail? }
+ * POST /api/chat  { messages, userId?, sessionId?, memoryFacts? }
+ *   → 200 { reply, source, model, sessionId?, newFact? }
  */
 
 export const dynamic = "force-dynamic";
 
 const MAX_MESSAGES = 20;
 const MAX_CONTENT = 2000;
-const RATE_LIMIT = 20;
+const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 60_000;
 
 const GENERIC_ERROR = "GINI is unavailable right now. Please try again.";
@@ -34,8 +30,6 @@ const RATE_LIMITED =
   "GINI is a little busy right now. Please try again in a moment.";
 
 const isRateLimited = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
-
-/* ── body validation ────────────────────────────────────────────── */
 
 function parseMessages(body: unknown): ChatMessage[] | null {
   if (!body || typeof body !== "object") return null;
@@ -46,7 +40,10 @@ function parseMessages(body: unknown): ChatMessage[] | null {
     if (!item || typeof item !== "object") return null;
     const role = (item as { role?: unknown }).role;
     const content = (item as { content?: unknown }).content;
-    if ((role !== "user" && role !== "assistant") || typeof content !== "string") {
+    if (
+      (role !== "user" && role !== "assistant") ||
+      typeof content !== "string"
+    ) {
       return null;
     }
     cleaned.push({ role, content: content.slice(0, MAX_CONTENT) });
@@ -54,7 +51,31 @@ function parseMessages(body: unknown): ChatMessage[] | null {
   return cleaned.slice(-MAX_MESSAGES);
 }
 
-/* ── handlers — POST only, everything else is a clean 405 ───────── */
+function parseFacts(raw: unknown): MemoryFact[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MemoryFact[] = [];
+  for (const item of raw.slice(0, 30)) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item as Record<string, unknown>;
+    if (
+      typeof obj.category === "string" &&
+      typeof obj.topic === "string" &&
+      typeof obj.value === "string"
+    ) {
+      out.push({
+        category: obj.category.slice(0, 40),
+        topic: obj.topic.slice(0, 60),
+        value: obj.value.slice(0, 300),
+      });
+    }
+  }
+  return out;
+}
+
+export async function GET() {
+  const health = await getGiniBackendStatus();
+  return NextResponse.json(health, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
@@ -65,12 +86,6 @@ export async function POST(req: Request) {
       { error: RATE_LIMITED },
       { status: 429, headers: { "Retry-After": "60" } },
     );
-  }
-
-  // Local preview without a key: borrow the production deployment's key
-  // (which lives in Vercel's environment) by forwarding to it.
-  if (shouldForwardToProduction()) {
-    return forwardToProduction(req);
   }
 
   let body: unknown;
@@ -84,24 +99,40 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
+  const rawObj = body as {
+    userId?: unknown;
+    sessionId?: unknown;
+    memoryFacts?: unknown;
+  };
+  const userId =
+    typeof rawObj.userId === "string" ? rawObj.userId.slice(0, 64) : undefined;
+  const sessionId =
+    typeof rawObj.sessionId === "string"
+      ? rawObj.sessionId.slice(0, 64)
+      : undefined;
+  const memoryFacts = parseFacts(rawObj.memoryFacts);
+
   try {
-    const reply = await generateReply(messages);
-    return NextResponse.json(
-      { reply },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const result = await generateReply(messages, {
+      userId,
+      sessionId,
+      memoryFacts,
+    });
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch (err) {
     if (err instanceof LLMConfigError) {
-      // Key not configured (e.g. a local preview without Vercel env vars) —
-      // honest state, distinct from a failure.
-      console.error("[chat] not configured");
       return NextResponse.json(
-        { error: "GINI is not configured yet — the AI key hasn't been added." },
+        {
+          error:
+            "Local GINI backend is not running — start Ollama (`anna-1`) or `d:\\vidya\\gini\\start_gini.bat`. Instant math & greetings still work offline.",
+        },
         { status: 503 },
       );
     }
     if (err instanceof LLMUpstreamError) {
-      console.error(`[chat] upstream failure: ${(err as Error).message}`);
+      console.error(`[chat] local backend error: ${(err as Error).message}`);
     } else {
       console.error("[chat] unexpected failure");
     }
@@ -112,9 +143,6 @@ export async function POST(req: Request) {
 const methodNotAllowed = () =>
   NextResponse.json({ error: "Method not allowed." }, { status: 405 });
 
-export async function GET() {
-  return methodNotAllowed();
-}
 export async function PUT() {
   return methodNotAllowed();
 }

@@ -1,4 +1,4 @@
-export type ProjectStatus = "live" | "beta" | "in-development";
+export type ProjectStatus = "live" | "beta" | "in-development" | "new-launch";
 
 export type Project = {
   slug: string;
@@ -22,16 +22,31 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "echofy",
-    name: "Echofy",
+    slug: "type-in",
+    name: "TYPE.IN",
+    tagline: "Tactile Typewriter",
+    description:
+      "A tactile writing & poetry studio — live carriage mechanics, desk lamp spotlight, paper tints and JPG card export.",
+    header: "bg-hl-lavender",
+    appUrl: "/type-in",
+    status: "new-launch",
+    vision: [
+      "TYPE.IN is VIDYA's tactile writing and poetry studio — designed to make putting words on a page feel physical again. A mechanical carriage glides along a steel rail in sync with your cursor, complete with synthesized keystrokes, spacebar thuds, and a carriage-return bell.",
+      "Switch on the Desk Lamp for a focused dark-room spotlight cone that follows your typing, choose between Typewriter, Normal, and Calligraphy typography across four paper tints and four ink shades, stamp monochrome icons, and export or share crisp 2x JPG note cards straight from your browser.",
+    ],
+  },
+  {
+    slug: "sangeet",
+    name: "Sangeet",
     tagline: "Audio Intelligence",
-    description: "A full music streaming player — search, albums, playlists and background playback.",
+    description:
+      "A full music streaming player — Start a Jam, search, albums, playlists and background playback.",
     header: "bg-hl-sage",
-    appUrl: "/echofy",
+    appUrl: "/sangeet",
     status: "beta",
     vision: [
-      "Echofy is VIDYA's audio intelligence project — a system built to truly listen. The Echofy web player streams music from YouTube Music with a full player experience: a live home feed, search across songs, albums, playlists and artists, an autoplay queue, and background playback that follows you across the whole VIDYA site.",
-      "Echofy also lives as a standalone Android app built by VIDYA — a YouTube Music client in Kotlin with synced lyrics, offline caching and Material You theming. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
+      "Sangeet is VIDYA's audio intelligence project — a system built to truly listen. The Sangeet web player streams music from YouTube Music with a full player experience: a live home feed, search across songs, albums, playlists and artists, an autoplay queue, Start a Jam listening rooms with 6-digit codes, and background playback that follows you across the whole VIDYA site.",
+      "Sangeet pairs crisp personal playback with real-time synchronized listening for up to four friends at once. The long-term vision is an intelligence that can hear context the way humans do — and answer with it.",
     ],
   },
   {

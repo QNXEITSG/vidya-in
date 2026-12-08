@@ -57,17 +57,29 @@ export default function SideNav() {
       </p>
       {PROJECTS.map((p) => {
         const href = p.appUrl ?? `/projects/${p.slug}`;
+        const active = isActive(href);
         return (
           <Link
             key={p.slug}
             href={href}
-            className={`flex h-10 items-center rounded-lg px-2 pl-3.5 text-sm transition-colors duration-150 ${
-              isActive(href)
+            className={`flex h-10 items-center justify-between gap-2 rounded-lg px-2 pl-3.5 text-sm transition-colors duration-150 ${
+              active
                 ? "bg-sage font-bold text-white"
                 : "text-text-s hover:bg-surf2 hover:text-charcoal"
             }`}
           >
-            {p.name}
+            <span className="truncate">{p.name}</span>
+            {p.status === "new-launch" && (
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] ${
+                  active
+                    ? "bg-white/20 text-white"
+                    : "bg-saffron/15 text-saffron"
+                }`}
+              >
+                New Launch
+              </span>
+            )}
           </Link>
         );
       })}

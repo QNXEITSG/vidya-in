@@ -25,6 +25,7 @@
   --hl-teal: #a9c8c3;
   --hl-peach: #e3c0a0;
   --hl-sand: #d6c7ae;
+  --hl-lavender: #e9d9ec;
   /* error card (calculator) */
   --err-text: #a05252;
   --err-bg: #f7ecec;
@@ -52,6 +53,7 @@
   --hl-teal: #4e6b66;
   --hl-peach: #8a6f52;
   --hl-sand: #7a705f;
+  --hl-lavender: #4e4154;
   /* error card (calculator) */
   --err-text: #e8a9a9;
   --err-bg: #33221f;
@@ -163,6 +165,23 @@ body {
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+/* TYPE.IN stamped emoji filter */
+.ink-emoji {
+  display: inline;
+  line-height: inherit;
+  font-size: inherit;
+  filter: grayscale(0.55) contrast(1.1) opacity(0.85);
+}
+
+/* Hide scrollbars cleanly for horizontal app feature rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Reduced motion — disable everything decorative */
