@@ -3,8 +3,9 @@
  * client-IP extraction. Used by every AI-backed endpoint.
  */
 
-const PRODUCTION_HOST = "vidya-frontend-red.vercel.app";
-const PRODUCTION_URL = "https://vidya-frontend-red.vercel.app";
+const PRODUCTION_HOST = "vidyainc.vercel.app";
+const LEGACY_HOSTS = new Set(["vidya-frontend-red.vercel.app"]);
+const PRODUCTION_URL = "https://vidyainc.vercel.app";
 
 /**
  * Dev-mode helper: when running locally (not on Vercel) without a local
@@ -60,7 +61,7 @@ export function isAllowedOrigin(req: Request): boolean {
   }
   // hostname only — any local port is still the developer's own machine
   const { hostname } = url;
-  if (hostname === PRODUCTION_HOST) return true;
+  if (hostname === PRODUCTION_HOST || LEGACY_HOSTS.has(hostname)) return true;
   if (hostname === "localhost" || hostname === "127.0.0.1") return true;
   // Strict preview allowlist: Vercel injects VERCEL_URL (deployment host)
   // and VERCEL_BRANCH_URL (branch alias) per deployment — no wildcards.

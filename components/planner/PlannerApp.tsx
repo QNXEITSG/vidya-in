@@ -15,7 +15,7 @@ type SavedState = {
 };
 
 const STORAGE_KEY = "vidya-planner-v1";
-const MAIN_SITE = "https://vidya-frontend-red.vercel.app";
+const MAIN_SITE = "https://vidyainc.vercel.app";
 
 function isoInDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
