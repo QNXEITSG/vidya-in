@@ -36,10 +36,13 @@ export default function LabPage() {
         <div className="mx-auto max-w-prose">
           <Reveal>
             <div id="philosophy" className="scroll-mt-6">
-              <h1 className="text-3xl font-bold leading-tight text-charcoal md:text-4xl">
-                VIDYA Lab — Intelligence Research &amp; Architecture
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">
+                VIDYA Lab · Architecture
+              </p>
+              <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-charcoal md:text-4xl">
+                Intelligence Research &amp; Architecture
               </h1>
-              <p className="mt-5 leading-relaxed text-text-s">
+              <p className="mt-4 leading-relaxed text-text-s">
                 This page documents how VIDYA&apos;s AI thinks. It is written
                 for curious visitors who want to understand the architecture
                 behind GINI, VIDYA&apos;s AI assistant — the capabilities it
@@ -48,24 +51,32 @@ export default function LabPage() {
               </p>
             </div>
 
-            {/* Capability diagram — responsive grid, no broken words */}
+            {/* Capability diagram — hairline matrix */}
             <div
               id="architecture"
               aria-label="Diagram: the twelve capabilities describing how VIDYA's AI thinks"
-              className="mt-10 scroll-mt-6 rounded-xl border border-brdr bg-cream p-5 md:p-6"
+              className="mt-10 scroll-mt-6 overflow-hidden rounded-xl border border-brdr bg-card"
             >
-              <div className="rounded-lg bg-sage px-4 py-3 text-center">
-                <span className="text-xs font-bold uppercase tracking-[0.14em] text-white">
+              <div className="flex items-center justify-between border-b border-brdr bg-cream px-4 py-2.5">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-text-s">
                   How VIDYA&apos;s AI thinks
                 </span>
+                <span className="font-mono text-[10px] text-text-s">
+                  12 Modules
+                </span>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                {CAPABILITIES.map((c) => (
+              <div className="grid grid-cols-2 gap-px bg-brdr sm:grid-cols-3 lg:grid-cols-4">
+                {CAPABILITIES.map((c, idx) => (
                   <div
                     key={c.label}
-                    className="rounded-lg border border-brdr bg-card px-3 py-2.5 text-center text-xs font-bold uppercase tracking-[0.06em] text-charcoal"
+                    className="flex flex-col justify-between bg-card px-3.5 py-3 transition-colors duration-150 hover:bg-cream"
                   >
-                    {c.label}
+                    <span className="font-mono text-[10px] text-text-s">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="mt-1.5 text-xs font-semibold tracking-tight text-charcoal">
+                      {c.label}
+                    </span>
                   </div>
                 ))}
               </div>

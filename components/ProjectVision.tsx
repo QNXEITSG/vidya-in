@@ -20,35 +20,36 @@ export default function ProjectVision({
   const launchLabel = project.appUrl ? `Open ${project.name} →` : null;
   return (
     <>
-      <div className={`relative h-40 w-full ${project.header}`}>
-        <span
-          className={`absolute left-6 top-6 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
-            project.status === "new-launch"
-              ? "bg-saffron text-white shadow-sm"
-              : "bg-cream text-charcoal"
-          }`}
-        >
-          {project.status === "new-launch"
-            ? "NEW LAUNCH"
-            : project.status === "beta"
-              ? "BETA"
-              : project.status === "live"
-                ? "LIVE"
-                : "IN DEVELOPMENT"}
-        </span>
-      </div>
-      <section className="px-6 py-14 md:px-12">
+      <div className={`h-1.5 w-full ${project.header}`} />
+      <section className="px-6 py-14 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
-          <Link
-            href="/space"
-            className="text-sm text-text-s transition-colors duration-150 hover:text-sage"
-          >
-            ← All projects
-          </Link>
-          <h1 className="mt-6 text-3xl font-bold text-charcoal md:text-4xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="font-mono text-xs text-text-s transition-colors duration-150 hover:text-charcoal"
+            >
+              ← Back to VIDYA
+            </Link>
+            <span
+              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                project.status === "new-launch"
+                  ? "border border-saffron bg-hl-sand text-saffron"
+                  : "border border-brdr bg-cream text-text-s"
+              }`}
+            >
+              {project.status === "new-launch"
+                ? "NEW LAUNCH"
+                : project.status === "beta"
+                  ? "BETA"
+                  : project.status === "live"
+                    ? "LIVE"
+                    : "IN DEVELOPMENT"}
+            </span>
+          </div>
+          <h1 className="mt-8 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
             {project.name}
           </h1>
-          <p className="mt-2 text-sm font-semibold uppercase tracking-[0.08em] text-sage">
+          <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-sage-dk">
             {project.tagline}
           </p>
           {project.vision.map((para, i) => (

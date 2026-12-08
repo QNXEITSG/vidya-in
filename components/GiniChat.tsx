@@ -227,10 +227,15 @@ export default function GiniChat() {
       {/* Header */}
       <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-8">
         <div>
-          <div className="text-lg font-bold tracking-[0.2em] text-sage">
-            GINI
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
+              GINI
+            </span>
+            <span className="rounded-full border border-brdr bg-surf2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-sage">
+              Local
+            </span>
           </div>
-          <div className="text-xs text-text-s">
+          <div className="font-mono text-[11px] text-text-s">
             VIDYA Local Intelligence Interface
           </div>
         </div>
@@ -240,18 +245,18 @@ export default function GiniChat() {
             <button
               type="button"
               onClick={resetChat}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-brdr px-3 text-xs font-semibold text-text-s transition-colors hover:bg-surf2 hover:text-charcoal"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-brdr px-3 font-mono text-[11px] text-text-s transition-colors hover:border-text-s hover:text-charcoal"
               title="Start a new chat"
             >
-              <RotateCcw size={13} />
+              <RotateCcw size={12} />
               <span className="hidden sm:inline">New chat</span>
             </button>
           )}
-          <div className="inline-flex items-center gap-2 rounded-full border border-brdr bg-surf2 px-3 py-1 text-[11px] text-text-s">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brdr bg-surf2 px-3 py-1 font-mono text-[10px] text-text-s">
             <span
               aria-hidden
-              className={`h-2 w-2 rounded-full ${
-                health?.status === "healthy" ? "bg-[#7CB98A]" : "bg-saffron"
+              className={`h-1.5 w-1.5 rounded-full ${
+                health?.status === "healthy" ? "bg-sage" : "bg-saffron"
               }`}
             />
             <span className="max-w-[160px] truncate">{statusLabel}</span>

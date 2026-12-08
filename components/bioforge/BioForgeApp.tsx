@@ -75,10 +75,13 @@ export default function BioForgeApp() {
   return (
     <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-[0.08em] text-charcoal md:text-4xl">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">
+          Bioinformatics · Offline Analysis
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
           BIO FORGE
         </h1>
-        <div aria-hidden className="mt-3 h-[3px] w-16 bg-saffron" />
+        <div aria-hidden className="mt-3 h-px w-16 bg-saffron" />
 
         {/* Sequence input */}
         <form
@@ -152,8 +155,8 @@ export default function BioForgeApp() {
         )}
 
         {/* Ask Bio Forge */}
-        <div className="mt-14 rounded-2xl border border-brdr bg-cream p-5 md:p-6">
-          <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-charcoal">
+        <div className="mt-14 rounded-xl border border-brdr bg-card p-5 md:p-6">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-charcoal">
             Ask Bio Forge
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-text-s">

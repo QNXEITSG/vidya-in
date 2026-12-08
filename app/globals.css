@@ -86,16 +86,24 @@ body {
 }
 
 @layer components {
-  /* Buttons — 44px touch target on mobile, 40px on desktop */
+  /* Buttons — minimal pill controls with crisp tactile response */
   .btn-primary {
-    @apply inline-flex h-11 items-center justify-center rounded-full bg-sage px-4 text-sm font-semibold text-white transition-all duration-150 hover:bg-sage-dk active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed md:h-10;
+    @apply inline-flex h-11 items-center justify-center rounded-full bg-charcoal px-5 text-[13px] font-semibold tracking-[0.01em] text-bg transition-all duration-150 hover:opacity-85 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed md:h-10;
   }
   .btn-secondary {
-    @apply inline-flex h-11 items-center justify-center rounded-full border border-sage px-4 text-sm font-semibold text-charcoal transition-all duration-150 hover:bg-sage hover:text-white active:scale-[0.97] md:h-10;
+    @apply inline-flex h-11 items-center justify-center rounded-full border border-brdr bg-card px-5 text-[13px] font-semibold tracking-[0.01em] text-charcoal transition-all duration-150 hover:border-text-s hover:bg-cream active:scale-[0.98] md:h-10;
   }
   .btn-ghost {
-    @apply inline-flex h-11 items-center justify-center rounded-full border border-brdr bg-cream px-4 text-sm font-semibold text-charcoal transition-all duration-150 hover:bg-surf2 active:scale-[0.97] md:h-10;
+    @apply inline-flex h-11 items-center justify-center rounded-full px-4 text-[13px] font-medium text-text-s transition-colors duration-150 hover:bg-cream hover:text-charcoal active:scale-[0.98] md:h-10;
   }
+}
+
+/* Subtle architectural grid background for hero / showcase surfaces */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 /* ── Animations ──────────────────────────────────────────────────── */
