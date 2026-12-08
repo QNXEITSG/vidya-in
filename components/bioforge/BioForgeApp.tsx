@@ -174,7 +174,7 @@ export default function BioForgeApp() {
               value={ask}
               onChange={(e) => setAsk(e.target.value)}
               maxLength={300}
-              placeholder="e.g. What does the ribosome do?"
+              placeholder="Ask a biology question…"
               aria-label="Ask Bio Forge"
               className="h-11 min-w-0 flex-1 rounded-full border border-brdr bg-card px-4 text-[15px] text-charcoal outline-none transition-colors duration-150 placeholder:text-text-s focus:border-sage md:h-10"
             />

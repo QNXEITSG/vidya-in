@@ -76,12 +76,12 @@ export default function TypeInLaunchBanner() {
             <div className="grid items-center gap-10 p-6 md:p-10 lg:grid-cols-12">
               {/* Left editorial specification */}
               <div className="lg:col-span-7">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-saffron bg-hl-sand px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-saffron">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-charcoal px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-bg">
                     <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
                     New Launch
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-s">
+                  <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-text-s">
                     01 · Writing Instrument
                   </span>
                 </div>
@@ -142,12 +142,14 @@ export default function TypeInLaunchBanner() {
                     </button>
                   </div>
 
-                  <p
-                    className={`relative mt-5 min-h-[58px] text-[15px] leading-relaxed ${font.className}`}
-                  >
-                    &ldquo;Everything begins with knowledge — and a quiet page
-                    to shape it.&rdquo;
-                  </p>
+                  <div className="relative mt-5 flex min-h-[78px] items-center">
+                    <p
+                      className={`text-[15px] leading-relaxed ${font.className}`}
+                    >
+                      &ldquo;Everything begins with knowledge — and a quiet page
+                      to shape it.&rdquo;
+                    </p>
+                  </div>
 
                   {/* Mechanical rail & spring carriage */}
                   <div className="relative my-5 h-5 w-full">
@@ -168,33 +170,33 @@ export default function TypeInLaunchBanner() {
                   </div>
 
                   {/* Interactive paper & font controls */}
-                  <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-current/10 pt-3">
-                    <div className="flex items-center gap-1.5">
+                  <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-current/15 pt-3.5">
+                    <div className="flex items-center gap-2">
                       {PREVIEW_PAPERS.map((p, idx) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => setPaperIdx(idx)}
                           aria-label={`Preview ${p.label} paper`}
-                          className={`h-4 w-4 rounded-full border transition-transform ${
+                          className={`h-6 w-6 rounded-full border transition-transform ${
                             paperIdx === idx
-                              ? "scale-110 border-current ring-1 ring-current/40 ring-offset-1 ring-offset-transparent"
-                              : "border-current/30 opacity-70 hover:opacity-100"
+                              ? "scale-105 border-current ring-2 ring-current/40 ring-offset-1 ring-offset-transparent"
+                              : "border-current/40 opacity-85 hover:opacity-100"
                           }`}
                           style={{ backgroundColor: lampOn ? p.darkBg : p.bg }}
                         />
                       ))}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {PREVIEW_FONTS.map((f, idx) => (
                         <button
                           key={f.id}
                           type="button"
                           onClick={() => setFontIdx(idx)}
-                          className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
+                          className={`min-h-[30px] rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
                             fontIdx === idx
-                              ? "bg-current/15 font-semibold"
-                              : "opacity-60 hover:opacity-100"
+                              ? "border-current/35 bg-current/15 font-semibold"
+                              : "border-transparent opacity-75 hover:opacity-100"
                           }`}
                         >
                           {f.label}

@@ -12,7 +12,7 @@ export default function BrainModule({
   index?: number;
 }) {
   return (
-    <div className="group flex flex-col justify-between bg-card p-5 transition-colors duration-150 hover:bg-cream">
+    <div className="group flex flex-col justify-start bg-card p-5 transition-colors duration-150 hover:bg-cream">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-charcoal">
           {label}

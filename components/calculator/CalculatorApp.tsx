@@ -9,6 +9,13 @@ type Entry = { problem: string; outcome: MathOutcome };
 
 const LAST_KEY = "vidya-calculator-last";
 
+const EXAMPLE_PROBLEMS = [
+  "(128 * 45) / 12 + 37",
+  "2x + 7 = 19",
+  "d/dx (x^3 + 4x)",
+  "sqrt(144) + 3^4",
+];
+
 function saveLast(problem: string, outcome: MathOutcome) {
   try {
     if (outcome.ok) {
@@ -96,6 +103,25 @@ export default function CalculatorApp() {
       {/* Solved problems */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          {entries.length === 0 && (
+            <>
+              <div className="msg-in max-w-[85%] rounded-2xl border border-brdr bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal">
+                Enter an expression, algebraic equation, or derivative — or snap a photo for offline step-by-step math reasoning.
+              </div>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {EXAMPLE_PROBLEMS.map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => solve(sample)}
+                    className="rounded-full border border-brdr bg-surf2 px-3.5 py-2 font-mono text-xs text-charcoal transition-colors duration-150 hover:border-sage hover:bg-bg"
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           {entries.map((e, i) => (
             <div key={i} className="flex flex-col gap-3">
               <div className="msg-in ml-auto max-w-[85%] rounded-2xl bg-sage px-4 py-3 text-[15px] leading-relaxed text-white">
@@ -161,6 +187,7 @@ export default function CalculatorApp() {
               const ta = e.target;
               ta.style.height = "auto";
               ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
+              ta.style.overflowY = ta.scrollHeight > 120 ? "auto" : "hidden";
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
@@ -168,10 +195,10 @@ export default function CalculatorApp() {
                 solve(input);
               }
             }}
-            placeholder="Type a problem or tap the camera"
+            placeholder="Solve math or snap a photo…"
             aria-label="Math problem"
             maxLength={300}
-            className="max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
+            className="max-h-[120px] min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
           />
           <button
             onClick={() => solve(input)}

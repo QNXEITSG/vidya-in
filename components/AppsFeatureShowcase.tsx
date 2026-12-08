@@ -50,7 +50,7 @@ const APP_ITEMS: AppShowcaseItem[] = [
     href: "/gini",
     accentClass: "bg-sage",
     features: [
-      "Local d:\\vidya\\gini & Ollama runtime",
+      "Private local server & Ollama runtime",
       "Instant offline fast-path & RPN math",
       "Remember & recall user memory",
       "Local document context retrieval",
@@ -151,6 +151,7 @@ export default function AppsFeatureShowcase() {
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; scrollLeft: number } | null>(null);
   const programmaticUntilRef = useRef<number>(0);
+  const scrollRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -162,22 +163,27 @@ export default function AppsFeatureShowcase() {
           io.disconnect();
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0.06 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
   }, []);
 
   const scrollToCard = (index: number) => {
     const rail = railRef.current;
     if (!rail) return;
     const clamped = Math.max(0, Math.min(APP_ITEMS.length - 1, index));
-    programmaticUntilRef.current = Date.now() + 550;
+    programmaticUntilRef.current = Date.now() + 900;
     setActiveIndex(clamped);
     const card = rail.children[clamped] as HTMLElement | undefined;
     if (card) {
       rail.scrollTo({
-        left: card.offsetLeft - rail.offsetLeft,
+        left: card.offsetLeft,
         behavior: "smooth",
       });
     }
@@ -185,33 +191,41 @@ export default function AppsFeatureShowcase() {
 
   const handleScrollSync = () => {
     if (Date.now() < programmaticUntilRef.current) return;
-    const rail = railRef.current;
-    if (!rail) return;
-    const children = Array.from(rail.children) as HTMLElement[];
-    if (children.length === 0) return;
-    if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) {
-      setActiveIndex(children.length - 1);
-      return;
-    }
-    const currentLeft = rail.scrollLeft + rail.offsetLeft;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    children.forEach((child, idx) => {
-      const dist = Math.abs(child.offsetLeft - currentLeft);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = idx;
-      }
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      if (Date.now() < programmaticUntilRef.current) return;
+      const rail = railRef.current;
+      if (!rail) return;
+      const children = Array.from(rail.children) as HTMLElement[];
+      if (children.length === 0) return;
+      const currentLeft = rail.scrollLeft;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      children.forEach((child, idx) => {
+        const dist = Math.abs(child.offsetLeft - currentLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
     });
-    setActiveIndex(bestIdx);
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
     if ((e.target as HTMLElement).closest("a, button")) return;
     const rail = railRef.current;
     if (!rail) return;
+    programmaticUntilRef.current = 0;
     setIsDragging(true);
     dragStartRef.current = { x: e.clientX, scrollLeft: rail.scrollLeft };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // pointer capture unsupported
+    }
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -220,9 +234,17 @@ export default function AppsFeatureShowcase() {
     railRef.current.scrollLeft = dragStartRef.current.scrollLeft - dx;
   };
 
-  const stopDragging = () => {
+  const stopDragging = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
     setIsDragging(false);
     dragStartRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore release errors
+    }
   };
 
   return (
@@ -253,7 +275,7 @@ export default function AppsFeatureShowcase() {
                 onClick={() => scrollToCard(activeIndex - 1)}
                 disabled={activeIndex === 0}
                 aria-label="Slide to previous app"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-brdr bg-card text-charcoal transition-colors duration-150 hover:bg-cream active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-brdr bg-card text-charcoal transition-colors duration-150 hover:border-text-s hover:bg-cream active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -262,7 +284,7 @@ export default function AppsFeatureShowcase() {
                 onClick={() => scrollToCard(activeIndex + 1)}
                 disabled={activeIndex === APP_ITEMS.length - 1}
                 aria-label="Slide to next app"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-brdr bg-card text-charcoal transition-colors duration-150 hover:bg-cream active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-brdr bg-card text-charcoal transition-colors duration-150 hover:border-text-s hover:bg-cream active:scale-95 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ChevronRight size={16} />
               </button>
@@ -284,119 +306,116 @@ export default function AppsFeatureShowcase() {
                       : "border-brdr bg-card text-text-s hover:border-text-s hover:text-charcoal"
                   }`}
                 >
-                  <span className="font-mono text-[10px] opacity-70">
+                  <span className="font-mono text-[10px] opacity-75">
                     {item.code}
                   </span>
                   <span>{item.name}</span>
                   {item.isNew && (
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        active ? "bg-saffron" : "bg-saffron"
-                      }`}
-                    />
+                    <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Horizontal sliding boxes — smooth one-by-one reveal on scroll */}
-          <div
-            ref={railRef}
-            onScroll={handleScrollSync}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={stopDragging}
-            onPointerLeave={stopDragging}
-            className={`no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-2 ${
-              isDragging ? "cursor-grabbing select-none" : "cursor-grab"
-            }`}
-          >
-            {APP_ITEMS.map((app, index) => (
-              <motion.article
-                key={app.id}
-                initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={
-                  inView
-                    ? { opacity: 1, y: 0, scale: 1 }
-                    : { opacity: 0, y: 24, scale: 0.97 }
-                }
-                transition={{
-                  duration: 0.45,
-                  delay: inView ? index * 0.08 : 0,
-                  ease: TACTILE_EASE,
-                }}
-                whileHover={{ y: -4 }}
-                onFocus={() => setActiveIndex(index)}
-                className="flex w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-brdr bg-card transition-colors duration-200 hover:border-text-s sm:w-[330px]"
-              >
-                {/* Minimal 2px top accent */}
-                <div className={`h-[2px] w-full ${app.accentClass}`} />
+          {/* Horizontal sliding rail with soft edge fades and uniform card heights */}
+          <div className="relative mt-6">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-6 bg-gradient-to-r from-bg to-transparent md:block"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-8 bg-gradient-to-l from-bg to-transparent md:block"
+            />
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] tracking-[0.14em] text-text-s">
-                      {app.code} · {app.tagline}
-                    </span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] ${
-                        app.isNew
-                          ? "border-saffron text-saffron"
-                          : "border-brdr text-text-s"
-                      }`}
-                    >
-                      {app.badge}
-                    </span>
-                  </div>
+            <div
+              ref={railRef}
+              onScroll={handleScrollSync}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={stopDragging}
+              onPointerCancel={stopDragging}
+              className={`no-scrollbar relative flex items-stretch gap-4 overflow-x-auto px-0.5 pb-4 pt-2 ${
+                isDragging
+                  ? "cursor-grabbing select-none"
+                  : "cursor-grab snap-x snap-proximity"
+              }`}
+            >
+              {APP_ITEMS.map((app, index) => (
+                <motion.article
+                  key={app.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={
+                    inView
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 16 }
+                  }
+                  transition={{
+                    duration: 0.36,
+                    delay: inView ? Math.min(index, 4) * 0.05 : 0,
+                    ease: TACTILE_EASE,
+                  }}
+                  onFocus={() => setActiveIndex(index)}
+                  className="group flex w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-brdr bg-card transition-all duration-200 hover:-translate-y-1 hover:border-text-s sm:w-[328px]"
+                >
+                  {/* Minimal 2px top accent */}
+                  <div className={`h-[2px] w-full ${app.accentClass}`} />
 
-                  <h3 className="mt-3 text-lg font-bold tracking-[-0.01em] text-charcoal">
-                    {app.name}
-                  </h3>
-
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-text-s">
-                    {app.summary}
-                  </p>
-
-                  <ul className="mt-5 divide-y divide-brdr border-y border-brdr">
-                    {app.features.map((feat, fIdx) => (
-                      <motion.li
-                        key={feat}
-                        initial={{ opacity: 0, x: -6 }}
-                        animate={
-                          inView
-                            ? { opacity: 1, x: 0 }
-                            : { opacity: 0, x: -6 }
-                        }
-                        transition={{
-                          duration: 0.32,
-                          delay: inView ? index * 0.08 + 0.12 + fIdx * 0.04 : 0,
-                          ease: TACTILE_EASE,
-                        }}
-                        className="flex items-center gap-2.5 py-2 text-[12px] text-charcoal"
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] tracking-[0.14em] text-text-s">
+                        {app.code} · {app.tagline}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] ${
+                          app.isNew
+                            ? "border-saffron bg-hl-sand text-charcoal"
+                            : "border-brdr text-text-s"
+                        }`}
                       >
-                        <span
-                          aria-hidden
-                          className="font-mono text-[10px] text-text-s"
-                        >
-                          —
-                        </span>
-                        <span>{feat}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
+                        {app.badge}
+                      </span>
+                    </div>
 
-                  <div className="mt-auto pt-5">
-                    <Link
-                      href={app.href}
-                      className="inline-flex h-9 w-full items-center justify-between rounded-full border border-brdr bg-bg px-4 text-[12px] font-semibold text-charcoal transition-colors duration-150 hover:border-charcoal hover:bg-charcoal hover:text-bg"
-                    >
-                      <span>Open {app.name}</span>
-                      <ArrowUpRight size={14} />
-                    </Link>
+                    <h3 className="mt-3 text-lg font-bold tracking-[-0.01em] text-charcoal">
+                      {app.name}
+                    </h3>
+
+                    <p className="mt-1.5 min-h-[60px] text-[13px] leading-relaxed text-text-s">
+                      {app.summary}
+                    </p>
+
+                    <ul className="mt-4 divide-y divide-brdr border-y border-brdr">
+                      {app.features.map((feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-center gap-2.5 py-2 text-[12px] text-charcoal"
+                        >
+                          <span
+                            aria-hidden
+                            className="font-mono text-[10px] text-text-s"
+                          >
+                            —
+                          </span>
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto pt-5">
+                      <Link
+                        href={app.href}
+                        className="inline-flex h-9 w-full items-center justify-between rounded-full border border-brdr bg-cream px-4 text-[12px] font-semibold text-charcoal transition-colors duration-150 hover:border-charcoal hover:bg-charcoal hover:text-bg"
+                      >
+                        <span>Open {app.name}</span>
+                        <ArrowUpRight size={14} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </motion.article>
-            ))}
+                </motion.article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

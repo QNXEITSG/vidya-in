@@ -45,7 +45,7 @@ export default function SideNav() {
             href={item.href}
             className={`group flex h-9 items-center justify-between rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
               active
-                ? "bg-cream font-semibold text-charcoal"
+                ? "border border-brdr bg-cream font-semibold text-charcoal"
                 : "text-text-s hover:bg-cream hover:text-charcoal"
             }`}
           >
@@ -74,7 +74,7 @@ export default function SideNav() {
             href={href}
             className={`flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
               active
-                ? "bg-cream font-semibold text-charcoal"
+                ? "border border-brdr bg-cream font-semibold text-charcoal"
                 : "text-text-s hover:bg-cream hover:text-charcoal"
             }`}
           >
@@ -116,12 +116,12 @@ export default function SideNav() {
       <button
         aria-label="Open navigation"
         onClick={() => setOpen(true)}
-        className="fixed left-4 top-4 z-40 grid h-10 w-10 place-items-center rounded-full border border-brdr bg-bg/90 text-charcoal backdrop-blur md:hidden"
+        className="fixed left-4 top-4 z-40 grid h-10 w-10 place-items-center rounded-full border border-brdr bg-card text-charcoal shadow-[0_2px_10px_rgba(0,0,0,0.14)] transition-transform active:scale-95 md:hidden"
       >
         <Menu size={18} />
       </button>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[200px] flex-col border-r border-brdr bg-bg/95 pt-6 backdrop-blur md:flex lg:w-[220px]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[200px] flex-col border-r border-brdr bg-bg pt-6 md:flex lg:w-[220px]">
         <div className="mb-7">{brandBlock}</div>
         {navList}
         <div className="mt-auto border-t border-brdr p-3">

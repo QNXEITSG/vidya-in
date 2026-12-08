@@ -1230,7 +1230,7 @@ export default function EchofyApp() {
 
       {/* FULL PLAYER BAR */}
       {hasPlayer && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-brdr bg-card/95 backdrop-blur md:left-[200px] lg:left-[220px]">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-brdr bg-card md:left-[200px] lg:left-[220px]">
           {player.lastError && (
             <p
               className="bg-[var(--err-bg)] px-4 py-1 text-center text-[11px] font-semibold"
