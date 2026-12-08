@@ -46,11 +46,11 @@ const APP_ITEMS: AppShowcaseItem[] = [
     badge: "Local AI",
     tagline: "Intelligence Interface",
     summary:
-      "VIDYA's local-first assistant powered by Ollama anna-1, persistent memory, RAG docs, and exact math.",
+      "VIDYA's local-first assistant powered by anna-1, persistent memory, RAG docs, and exact math.",
     href: "/gini",
     accentClass: "bg-sage",
     features: [
-      "Private local server & Ollama runtime",
+      "Private local server & anna-1 runtime",
       "Instant offline fast-path & RPN math",
       "Remember & recall user memory",
       "Local document context retrieval",

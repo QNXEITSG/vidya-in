@@ -358,9 +358,9 @@ export default function GiniChat() {
     ? health.backend === "gini-server"
       ? `Local GINI Server · ${health.model || "anna-1"}`
       : health.backend === "ollama"
-        ? `Local Ollama · ${health.model || "anna-1"}`
+        ? `Local GINI Engine · ${health.model || "anna-1"}`
         : health.backend === "llamacpp"
-          ? `Local llama.cpp · ${health.model || "local"}`
+          ? `Local Engine · ${health.model || "local"}`
           : "VIDYA Built-In · Offline"
     : "Connecting…";
 
@@ -446,7 +446,14 @@ export default function GiniChat() {
                 <div className="whitespace-pre-wrap">{m.text}</div>
                 {(m.model || m.source) && (
                   <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-text-s">
-                    {m.model ? `${m.model} · ${m.source}` : m.source}
+                    {(() => {
+                      const cleanSource = m.source
+                        ?.replace(/ollama/gi, "local-ai")
+                        .replace(/llamacpp/gi, "local-ai");
+                      return m.model
+                        ? `${m.model}${cleanSource ? ` · ${cleanSource}` : ""}`
+                        : cleanSource;
+                    })()}
                   </p>
                 )}
               </div>

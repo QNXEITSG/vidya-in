@@ -81,7 +81,7 @@ export default function Home() {
                   {
                     idx: "01",
                     title: "GINI · Local AI",
-                    note: "Ollama anna-1, RAG & memory",
+                    note: "Anna-1 engine, RAG & memory",
                     href: "/gini",
                   },
                   {
@@ -218,11 +218,11 @@ export default function Home() {
               Meet GINI
             </h2>
             <p className="mt-4 max-w-prose text-[15px] leading-relaxed text-text-s">
-              GINI runs on VIDYA&apos;s local backend with Ollama (
+              GINI runs on VIDYA&apos;s local backend powered by{" "}
               <code className="font-mono text-[13px] text-charcoal">
                 anna-1
               </code>
-              ), persistent memory, local document search, and exact offline
+              , persistent memory, local document search, and exact offline
               arithmetic. No setup, no third-party key wall — open it and start
               asking.
             </p>
