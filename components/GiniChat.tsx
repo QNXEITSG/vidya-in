@@ -30,6 +30,67 @@ const WELCOME =
 
 const UID_KEY = "vidya-gini-uid-v1";
 const FACTS_KEY = "vidya-gini-facts-v1";
+const LOCAL_GINI_ORIGIN = "http://127.0.0.1:8000";
+const LOCAL_TOKEN_KEY = "vidya-gini-local-token-v1";
+
+async function probeLocalGiniServer(): Promise<{
+  model: string;
+  localDocsCount: number;
+} | null> {
+  try {
+    const res = await fetch(`${LOCAL_GINI_ORIGIN}/health`, {
+      method: "GET",
+      mode: "cors",
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json().catch(() => null)) as {
+      status?: string;
+      local_model?: string;
+      local_docs_count?: number;
+    } | null;
+    if (!data || data.status !== "healthy") return null;
+    return {
+      model: data.local_model || "anna-1",
+      localDocsCount: Number(data.local_docs_count ?? 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function getLocalBearerToken(): Promise<string | null> {
+  try {
+    const cached = window.sessionStorage.getItem(LOCAL_TOKEN_KEY);
+    if (cached) return cached;
+  } catch {
+    // ignore storage failures
+  }
+  try {
+    const res = await fetch(`${LOCAL_GINI_ORIGIN}/auth/guest`, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "VIDYA Web Visitor" }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json().catch(() => null)) as {
+      token?: string;
+    } | null;
+    if (data?.token) {
+      try {
+        window.sessionStorage.setItem(LOCAL_TOKEN_KEY, data.token);
+      } catch {
+        // ignore storage failures
+      }
+      return data.token;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function getOrCreateUserId(): string {
   try {
@@ -75,6 +136,7 @@ export default function GiniChat() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<BackendHealth | null>(null);
+  const [localConnected, setLocalConnected] = useState(false);
   const [userId, setUserId] = useState("web_visitor");
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [memoryFacts, setMemoryFacts] = useState<MemoryFact[]>([]);
@@ -88,11 +150,31 @@ export default function GiniChat() {
     void (async () => {
       try {
         const res = await fetch("/api/chat", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as BackendHealth;
-        if (active) setHealth(data);
+        const data = res.ok ? ((await res.json()) as BackendHealth) : null;
+        if (active && data) setHealth(data);
+        if (!data || data.backend === "offline-fastpath") {
+          const direct = await probeLocalGiniServer();
+          if (active && direct) {
+            setLocalConnected(true);
+            setHealth({
+              status: "healthy",
+              backend: "gini-server",
+              model: direct.model,
+              localDocsCount: direct.localDocsCount,
+            });
+          }
+        }
       } catch {
-        // ignore status check error
+        const direct = await probeLocalGiniServer();
+        if (active && direct) {
+          setLocalConnected(true);
+          setHealth({
+            status: "healthy",
+            backend: "gini-server",
+            model: direct.model,
+            localDocsCount: direct.localDocsCount,
+          });
+        }
       }
     })();
     return () => {
@@ -123,6 +205,68 @@ export default function GiniChat() {
     setLoading(true);
     setError(null);
     try {
+      // Try visitor's running d:\vidya\gini local server (:8000) directly if connected
+      if (localConnected) {
+        try {
+          let token = await getLocalBearerToken();
+          const callLocal = async (tok: string | null) => {
+            const headers: Record<string, string> = {
+              "Content-Type": "application/json",
+            };
+            if (tok) headers.Authorization = `Bearer ${tok}`;
+            return fetch(`${LOCAL_GINI_ORIGIN}/chat`, {
+              method: "POST",
+              mode: "cors",
+              headers,
+              body: JSON.stringify({
+                message: q,
+                messages: history.map((m) => ({
+                  role: m.role === "ai" ? "assistant" : "user",
+                  content: m.text,
+                })),
+                user_id: userId,
+                session_id: sessionId,
+              }),
+              signal: AbortSignal.timeout(90_000),
+            });
+          };
+          let localRes = await callLocal(token);
+          if (localRes.status === 401) {
+            try {
+              window.sessionStorage.removeItem(LOCAL_TOKEN_KEY);
+            } catch {
+              // ignore
+            }
+            token = await getLocalBearerToken();
+            localRes = await callLocal(token);
+          }
+          if (localRes.ok) {
+            const localData = (await localRes.json().catch(() => null)) as {
+              response?: string;
+              source?: string;
+              model?: string | null;
+              session_id?: string;
+            } | null;
+            if (typeof localData?.response === "string") {
+              if (localData.session_id) setSessionId(localData.session_id);
+              setMessages((m) => [
+                ...m,
+                {
+                  role: "ai",
+                  text: localData.response as string,
+                  source: localData.source ?? "gini-server",
+                  model: localData.model ?? health?.model ?? "anna-1",
+                },
+              ]);
+              setLoading(false);
+              return;
+            }
+          }
+        } catch {
+          setLocalConnected(false);
+        }
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -217,7 +361,7 @@ export default function GiniChat() {
         ? `Local Ollama · ${health.model || "anna-1"}`
         : health.backend === "llamacpp"
           ? `Local llama.cpp · ${health.model || "local"}`
-          : "Offline Fast-Path"
+          : "VIDYA Built-In · Offline"
     : "Connecting…";
 
   return (

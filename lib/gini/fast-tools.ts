@@ -54,12 +54,40 @@ const FASTPATH_RULES: Array<[RegExp, () => string]> = [
     /\b(what can you do|kya kar sakte ho|kya kar sakti ho|your features)\b/i,
     () =>
       [
-        "I run on VIDYA's local GINI backend with:",
-        "- **Local AI chat**: powered by Ollama (`anna-1` / `qwen2.5:1.5b`) or `d:\\vidya\\gini\\server`",
-        "- **Persistent Memory**: say `remember my favorite editor is Neovim` or `what is my ...`",
-        "- **Local Docs RAG**: searches local VIDYA & project documents automatically",
-        "- **Exact Math & Fast-path**: instant offline arithmetic like `(128 * 45) / 12 + 37`",
+        "I am GINI, VIDYA's local-first AI assistant. Here is what I can do right here:",
+        "- **Local AI Chat**: connects directly to VIDYA's local GINI server & Ollama (`anna-1`) when active",
+        "- **VIDYA & Apps Guide**: ask me about VIDYA, `TYPE.IN`, `Sangeet` (including Start a Jam), `BIO FORGE`, `PLANNER`, `CALCULATOR`, or `VIDYA × SPACE`",
+        "- **Persistent Memory**: say `remember my favorite editor is Neovim` and ask `what is my favorite editor?`",
+        "- **Exact Math**: instant step-free offline evaluation like `Calculate (128 * 45) / 12 + 37`",
       ].join("\n"),
+  ],
+  [
+    /\b(what is vidya|about vidya|tell me about vidya|who is vidya|vidya kya hai)\b/i,
+    () =>
+      [
+        "**VIDYA** is an Indian technology company building independent, long-term intelligence and software — made in India, made affordable, made to last.",
+        "",
+        "Our workspace spans **GINI** (local AI), **TYPE.IN** (New Launch tactile writing studio), **Sangeet** (music streaming + 6-digit Start a Jam rooms), **BIO FORGE**, **PLANNER**, **CALCULATOR**, and **VIDYA × SPACE**.",
+      ].join("\n"),
+  ],
+  [
+    /\b(type\.?in|projects|apps on vidya|website apps|tell me about the projects|what apps)\b/i,
+    () =>
+      [
+        "VIDYA includes seven integrated tools:",
+        "- **TYPE.IN (New Launch)**: tactile typewriter studio with spring carriage rail, Desk Lamp dark mode, 4 paper tints, 3 fonts, and 2x JPG export (`/type-in`)",
+        "- **GINI**: local-first AI interface powered by Ollama `anna-1`, memory, local docs, and exact RPN math (`/gini`)",
+        "- **Sangeet**: music streaming with 6-digit **Start a Jam** live rooms (max 4 listeners) (`/sangeet`)",
+        "- **BIO FORGE**: on-device DNA/RNA/protein sequence analyzer (`/bio-forge`)",
+        "- **PLANNER**: milestone & schedule builder (`/planner`)",
+        "- **CALCULATOR**: symbolic algebra, calculus & camera OCR (`/calculator`)",
+        "- **VIDYA × SPACE**: interactive solar system, black holes, galaxies & rocket explorer (`/space`)",
+      ].join("\n"),
+  ],
+  [
+    /\b(sangeet|start a jam|jam session|echofy)\b/i,
+    () =>
+      "**Sangeet** (`/sangeet`) is VIDYA's audio intelligence player. You can search and play music across pages with the persistent mini-player, or tap **Start a Jam** to generate a 6-digit code where up to 4 people listen in sync under the host's playback controls.",
   ],
 ];
 
