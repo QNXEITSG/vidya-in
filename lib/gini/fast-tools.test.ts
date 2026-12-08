@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { tryFastpath, tryMath, tryMemoryIntent } from "./fast-tools";
 
 describe("GINI fast_tools", () => {
-  it("handles greetings via fastpath", () => {
+  it("handles greetings and VIDYA overview queries via fastpath", () => {
     const reply = tryFastpath("Hello!");
     expect(reply).toContain("GINI here");
+
+    expect(tryFastpath("What is VIDYA?")).toContain("VIDYA");
+    expect(tryFastpath("Tell me about TYPE.IN and the projects")).toContain("TYPE.IN");
+    expect(tryFastpath("How does Sangeet Jam work?")).toContain("Sangeet");
   });
 
   it("evaluates exact arithmetic without eval", () => {

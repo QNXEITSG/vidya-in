@@ -368,9 +368,28 @@ export async function generateReply(
 
   const ollama = await resolveOllamaModel();
   if (!ollama.reachable) {
-    throw new LLMConfigError(
-      "Local GINI backend (d:\\vidya\\gini\\server\\app.py or Ollama) is not running.",
-    );
+    if (docHits.length > 0) {
+      const summary = docHits
+        .map((h) => `[${h.source}] ${h.text}`)
+        .join("\n\n");
+      return {
+        reply: `From GINI's knowledge documents:\n\n${summary}`,
+        source: "local-docs",
+        model: null,
+      };
+    }
+
+    return {
+      reply: [
+        "GINI's full local neural model (`anna-1` / Ollama) runs inside `d:\\vidya\\gini` and is not currently reachable from this cloud host.",
+        "",
+        "Right now, you can ask about **VIDYA**, **TYPE.IN**, **Sangeet / Start a Jam**, **BIO FORGE**, **PLANNER**, **CALCULATOR**, **VIDYA × SPACE**, solve math expressions, or save/recall personal memory (`remember ...`).",
+        "",
+        "To connect full open-ended `anna-1` inference on this PC, run `d:\\vidya\\gini\\start_gini.bat` — this page automatically detects `http://127.0.0.1:8000` when active (or expose it via `GINI_SERVER_URL`).",
+      ].join("\n"),
+      source: "offline-fastpath",
+      model: null,
+    };
   }
 
   let res: Response;
