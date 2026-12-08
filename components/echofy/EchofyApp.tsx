@@ -503,7 +503,7 @@ export default function EchofyApp() {
   const isListener = player.jamRole === "listener";
 
   return (
-    <div className="px-6 pb-48 pt-20 md:px-12 md:pt-10">
+    <div className="px-6 pb-48 pt-20 md:px-12 md:pt-16">
       <div className="mx-auto w-full max-w-content">
         {/* Header aligned with site max-w-content proportions */}
         <header className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -1230,7 +1230,7 @@ export default function EchofyApp() {
 
       {/* FULL PLAYER BAR */}
       {hasPlayer && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-brdr bg-card md:left-[200px] lg:left-[220px]">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-brdr bg-card">
           {player.lastError && (
             <p
               className="bg-[var(--err-bg)] px-4 py-1 text-center text-[11px] font-semibold"

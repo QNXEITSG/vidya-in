@@ -23,6 +23,15 @@ export default function SideNav() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -43,6 +52,7 @@ export default function SideNav() {
           <Link
             key={item.href}
             href={item.href}
+            onClick={() => setOpen(false)}
             className={`group flex h-9 items-center justify-between rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
               active
                 ? "border border-brdr bg-cream font-semibold text-charcoal"
@@ -72,6 +82,7 @@ export default function SideNav() {
           <Link
             key={p.slug}
             href={href}
+            onClick={() => setOpen(false)}
             className={`flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] transition-colors duration-150 ${
               active
                 ? "border border-brdr bg-cream font-semibold text-charcoal"
@@ -100,7 +111,8 @@ export default function SideNav() {
   const brandBlock = (
     <Link
       href="/"
-      className="group flex items-baseline justify-between px-5"
+      onClick={() => setOpen(false)}
+      className="group flex flex-1 items-baseline justify-between px-5"
     >
       <span className="text-[15px] font-bold tracking-[0.22em] text-charcoal">
         VIDYA
@@ -114,41 +126,36 @@ export default function SideNav() {
   return (
     <>
       <button
+        type="button"
         aria-label="Open navigation"
-        onClick={() => setOpen(true)}
-        className="fixed left-4 top-4 z-40 grid h-10 w-10 place-items-center rounded-full border border-brdr bg-card text-charcoal shadow-[0_2px_10px_rgba(0,0,0,0.14)] transition-transform active:scale-95 md:hidden"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="fixed left-4 top-4 z-40 grid h-10 w-10 place-items-center rounded-full border border-brdr bg-card text-charcoal shadow-[0_2px_10px_rgba(0,0,0,0.14)] transition-all duration-150 hover:border-text-s hover:bg-cream active:scale-95"
       >
         <Menu size={18} />
       </button>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[200px] flex-col border-r border-brdr bg-bg pt-6 md:flex lg:w-[220px]">
-        <div className="mb-7">{brandBlock}</div>
-        {navList}
-        <div className="mt-auto border-t border-brdr p-3">
-          <ThemeToggle />
-        </div>
-      </aside>
-
       <div
         aria-hidden={!open}
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 md:hidden ${
+        className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
 
       <aside
-        aria-label="Mobile navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r border-brdr bg-bg pt-6 transition-transform duration-[250ms] ease-out md:hidden ${
-          open ? "translate-x-0" : "-translate-x-full"
+        aria-label="Navigation sidebar"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[268px] flex-col border-r border-brdr bg-bg pt-6 shadow-[0_12px_36px_rgba(0,0,0,0.18)] transition-transform duration-200 ease-out ${
+          open ? "translate-x-0" : "-translate-x-full pointer-events-none"
         }`}
       >
         <div className="mb-7 flex items-center justify-between pr-3">
           {brandBlock}
           <button
+            type="button"
             aria-label="Close navigation"
             onClick={() => setOpen(false)}
-            className="grid h-9 w-9 place-items-center rounded-full text-charcoal hover:bg-cream"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-charcoal transition-colors hover:bg-cream"
           >
             <X size={18} />
           </button>

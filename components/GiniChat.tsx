@@ -370,7 +370,7 @@ export default function GiniChat() {
       className="h-safe-screen flex flex-col bg-bg text-charcoal"
     >
       {/* Header */}
-      <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-8">
+      <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-20">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">

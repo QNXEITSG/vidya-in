@@ -111,7 +111,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         grain={settings.grain}
         className="flex flex-1 flex-col"
       >
-        <header className="relative z-10 pl-[72px] pr-6 pt-5 md:px-6 md:pt-7">
+        <header className="relative z-10 pl-[72px] pr-6 pt-5 md:pl-20 md:pr-6 md:pt-5">
           <h1
             className="text-[22px] font-bold uppercase tracking-[0.24em]"
             style={{ color: inkHex }}

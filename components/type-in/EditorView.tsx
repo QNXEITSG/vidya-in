@@ -365,7 +365,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
       }}
     >
       <header
-        className="relative z-40 flex shrink-0 items-center justify-between pl-16 pr-4 md:px-4"
+        className="relative z-40 flex shrink-0 items-center justify-between pl-16 pr-4 md:pl-20 md:pr-6"
         style={{
           height: `${TOP_BAR_HEIGHT}px`,
           color: topChromeColor,

@@ -69,7 +69,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
       className="flex h-full w-full flex-col"
     >
       <div className="relative z-10 flex-1 overflow-y-auto px-6 pb-8 pt-5 md:pt-7">
-        <header className="mb-6 pl-12 md:pl-0">
+        <header className="mb-6 pl-14">
           <h1
             className="text-[22px] font-bold uppercase tracking-[0.24em]"
             style={{ color: inkHex }}
