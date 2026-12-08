@@ -126,7 +126,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Local GINI backend is not running — start Ollama (`anna-1`) or `d:\\vidya\\gini\\start_gini.bat`. Instant math & greetings still work offline.",
+            "Local GINI backend is not running. Built-in VIDYA knowledge, memory & exact math still work offline.",
         },
         { status: 503 },
       );

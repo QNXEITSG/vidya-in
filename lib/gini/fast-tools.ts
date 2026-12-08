@@ -55,7 +55,7 @@ const FASTPATH_RULES: Array<[RegExp, () => string]> = [
     () =>
       [
         "I am GINI, VIDYA's local-first AI assistant. Here is what I can do right here:",
-        "- **Local AI Chat**: connects directly to VIDYA's local GINI server & Ollama (`anna-1`) when active",
+        "- **Local AI Chat**: connects directly to VIDYA's local GINI server & `anna-1` engine when active",
         "- **VIDYA & Apps Guide**: ask me about VIDYA, `TYPE.IN`, `Sangeet` (including Start a Jam), `BIO FORGE`, `PLANNER`, `CALCULATOR`, or `VIDYA × SPACE`",
         "- **Persistent Memory**: say `remember my favorite editor is Neovim` and ask `what is my favorite editor?`",
         "- **Exact Math**: instant step-free offline evaluation like `Calculate (128 * 45) / 12 + 37`",
@@ -76,7 +76,7 @@ const FASTPATH_RULES: Array<[RegExp, () => string]> = [
       [
         "VIDYA includes seven integrated tools:",
         "- **TYPE.IN (New Launch)**: tactile typewriter studio with spring carriage rail, Desk Lamp dark mode, 4 paper tints, 3 fonts, and 2x JPG export (`/type-in`)",
-        "- **GINI**: local-first AI interface powered by Ollama `anna-1`, memory, local docs, and exact RPN math (`/gini`)",
+        "- **GINI**: local-first AI interface powered by `anna-1`, memory, local docs, and exact RPN math (`/gini`)",
         "- **Sangeet**: music streaming with 6-digit **Start a Jam** live rooms (max 4 listeners) (`/sangeet`)",
         "- **BIO FORGE**: on-device DNA/RNA/protein sequence analyzer (`/bio-forge`)",
         "- **PLANNER**: milestone & schedule builder (`/planner`)",

@@ -5,7 +5,7 @@ VIDYA is an Indian technology company building independent, long-term software a
 Website tagline: "Everything begins with knowledge."
 
 Core products and apps built by VIDYA:
-- **GINI**: VIDYA's local-first AI assistant running on Ollama (`anna-1`), persistent memory, local document search (RAG), and exact offline arithmetic.
+- **GINI**: VIDYA's local-first AI assistant powered by `anna-1`, persistent memory, local document search (RAG), and exact offline arithmetic.
 - **TYPE.IN** (New Launch): A tactile typewriter and poetry studio on textured paper with spring-rail carriage motion, WebAudio mechanical sounds, Desk Lamp dark mode, 3 fonts (Typewriter, Normal, Calligraphy), 4 paper tints, 4 ink colors, saved box, and 2x JPG card export.
 - **Sangeet**: Audio intelligence and YouTube Music streaming player integrated across VIDYA with a persistent mini-player, queue, and **Start a Jam** live listening rooms (6-digit code, max 4 participants, host-controlled playback synced to the second).
 - **BIO FORGE**: On-device DNA, RNA, and protein sequence analysis tools (GC content, reverse complement, transcription, codon translation) paired with a learning-only biology Q&A assistant.

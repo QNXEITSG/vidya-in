@@ -260,7 +260,7 @@ export async function getGiniBackendStatus(): Promise<GiniHealthStatus> {
     model: null,
     localDocsCount: docsCount,
     detail:
-      "Local GINI server & Ollama are offline. Fast-path replies and exact math remain active.",
+      "Local GINI backend is offline. Built-in knowledge, local docs, memory, and exact math remain active.",
   };
 }
 
@@ -381,11 +381,11 @@ export async function generateReply(
 
     return {
       reply: [
-        "GINI's full local neural model (`anna-1` / Ollama) runs inside `d:\\vidya\\gini` and is not currently reachable from this cloud host.",
+        "GINI's full local neural model (`anna-1`) runs inside VIDYA's local GINI backend and is not currently reachable from this cloud host.",
         "",
         "Right now, you can ask about **VIDYA**, **TYPE.IN**, **Sangeet / Start a Jam**, **BIO FORGE**, **PLANNER**, **CALCULATOR**, **VIDYA × SPACE**, solve math expressions, or save/recall personal memory (`remember ...`).",
         "",
-        "To connect full open-ended `anna-1` inference on this PC, run `d:\\vidya\\gini\\start_gini.bat` — this page automatically detects `http://127.0.0.1:8000` when active (or expose it via `GINI_SERVER_URL`).",
+        "To connect full open-ended `anna-1` inference on your PC, start the local GINI server — this page automatically detects `http://127.0.0.1:8000` when active (or expose it via `GINI_SERVER_URL`).",
       ].join("\n"),
       source: "offline-fastpath",
       model: null,
@@ -435,7 +435,7 @@ export async function generateReply(
 
   return {
     reply,
-    source: docHits.length > 0 ? "ollama+local-docs" : "ollama",
+    source: docHits.length > 0 ? "local-ai+local-docs" : "local-ai",
     model: ollama.model,
   };
 }
