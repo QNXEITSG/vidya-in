@@ -19,11 +19,11 @@ const isRateLimited = createRateLimiter(30, 60_000);
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
-    return NextResponse.json({ error: "Echofy is unavailable right now." }, { status: 403 });
+    return NextResponse.json({ error: "Sangeet is unavailable right now." }, { status: 403 });
   }
   if (isRateLimited(clientIp(req))) {
     return NextResponse.json(
-      { error: "Echofy is a little busy right now. Please try again in a moment." },
+      { error: "Sangeet is a little busy right now. Please try again in a moment." },
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }

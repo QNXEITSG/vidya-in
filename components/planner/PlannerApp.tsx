@@ -188,7 +188,7 @@ export default function PlannerApp() {
   }, [plan, done]);
 
   return (
-    <section className="px-6 py-16 md:px-12 md:py-20">
+    <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-3xl font-bold tracking-[0.08em] text-charcoal md:text-4xl">
           PLANNER

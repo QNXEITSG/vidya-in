@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import BrainModule from "@/components/BrainModule";
-import ProjectCard from "@/components/ProjectCard";
 import GiniPreview from "@/components/GiniPreview";
 import Reveal from "@/components/Reveal";
-import { PROJECTS } from "@/lib/projects";
+import TypeInLaunchBanner from "@/components/TypeInLaunchBanner";
+import AppsFeatureShowcase from "@/components/AppsFeatureShowcase";
 import { CAPABILITIES } from "@/lib/capabilities";
 
 export default function Home() {
@@ -47,6 +47,12 @@ export default function Home() {
                 Open GINI →
               </Link>
             </div>
+            <Link href="/type-in" className="btn-secondary gap-2">
+              <span className="rounded-full bg-saffron px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
+                New
+              </span>
+              <span>Try TYPE.IN →</span>
+            </Link>
             <a href="#about" className="btn-ghost">
               Explore VIDYA
             </a>
@@ -57,6 +63,9 @@ export default function Home() {
           scroll to explore ↓
         </div>
       </section>
+
+      {/* ── NEW LAUNCH: TYPE.IN BANNER & FEATURES ────────────── */}
+      <TypeInLaunchBanner />
 
       {/* ── ABOUT VIDYA ───────────────────────────────────────── */}
       <section id="about" className="px-6 py-24 md:px-12">
@@ -108,24 +117,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* ── PROJECTS PREVIEW ──────────────────────────────────── */}
-      <section className="px-6 py-24 md:px-12">
-        <Reveal className="mx-auto max-w-content">
-          <h2 className="text-3xl font-bold text-charcoal md:text-4xl">
-            Our Projects
-          </h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PROJECTS.map((p) => (
-              <ProjectCard key={p.slug} project={p} />
-            ))}
-          </div>
-          <div className="mt-12 text-center">
-            <Link href="/space" className="btn-secondary inline-flex">
-              Explore all projects →
-            </Link>
-          </div>
-        </Reveal>
-      </section>
+      {/* ── ALL WEBSITE APPS — HORIZONTAL SLIDING FEATURES ───── */}
+      <AppsFeatureShowcase />
 
       <Footer />
     </>

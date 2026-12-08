@@ -32,7 +32,7 @@ const SECTIONS = [
 export default function LabPage() {
   return (
     <>
-      <section className="px-6 py-16 md:px-12 md:py-20">
+      <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <Reveal>
             <div id="philosophy" className="scroll-mt-6">

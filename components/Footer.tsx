@@ -22,7 +22,8 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Projects",
     links: [
-      { label: "Echofy", url: "/projects/echofy" },
+      { label: "TYPE.IN", url: "/projects/type-in" },
+      { label: "Sangeet", url: "/projects/sangeet" },
       { label: "BIO FORGE", url: "/projects/bio-forge" },
       { label: "PLANNER", url: "/projects/planner" },
       { label: "CALCULATOR", url: "/projects/calculator" },
@@ -31,7 +32,6 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Build",
     links: [
-      { label: "Philosophy", url: "/lab#philosophy" },
       { label: "Architecture", url: "/lab#architecture" },
       // TODO: Roadmap and Open Source have no real destination yet —
       // re-add them here only when real pages exist.
@@ -43,7 +43,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       // TODO: add { label: "Twitter / X", url: "https://x.com/…" } when the
       // real account exists — the handle was not found anywhere and was
       // never invented.
-      { label: "GitHub", url: "https://github.com/Anmollabs-presents" },
+      { label: "GitHub", url: "https://github.com/Vidya-Inc/vidya-frontend" },
       { label: "Instagram", url: "https://www.instagram.com/qnxeitsg/" },
       { label: "Contact", url: "mailto:anmolsrivastav93@gmail.com" },
     ],
