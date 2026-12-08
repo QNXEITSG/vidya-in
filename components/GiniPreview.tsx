@@ -14,11 +14,11 @@ export default function GiniPreview() {
           <span className="text-[13px] font-bold tracking-[0.22em] text-sage">
             GINI
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-s">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A59B]">
             Local Intelligence
           </span>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-2.5 py-0.5 font-mono text-[10px] text-[#8A887E]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-2.5 py-0.5 font-mono text-[10px] text-[#C8C5BC]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#7CB98A]" />
           anna-1
         </span>
@@ -33,14 +33,14 @@ export default function GiniPreview() {
         </div>
         <div className="max-w-[85%] rounded-xl border border-[#282822] bg-[#1E1E1A] px-4 py-3 text-[13px] leading-relaxed text-[#EDEBE4]">
           The result is 517.
-          <span className="mt-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#8A887E]">
+          <span className="mt-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#A8A59B]">
             math · exact offline rpn
           </span>
         </div>
       </div>
 
       <div className="border-t border-[#282822] px-5 py-3">
-        <div className="flex items-center justify-between rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-4 py-2 text-[12px] text-[#8A887E]">
+        <div className="flex items-center justify-between rounded-full border border-[#2C2C26] bg-[#1E1E1A] px-4 py-2 text-[12px] text-[#A8A59B]">
           <span>Ask GINI anything…</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
             Enter

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Courier_Prime, Dancing_Script, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -54,10 +53,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className={`${inter.variable} ${courierPrime.variable} ${dancingScript.variable} font-sans antialiased`}>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInit}
-        </Script>
         <ThemeProvider>
           {/* ECHOFY: the hidden player lives at the root so music keeps
               playing across every client-side navigation */}

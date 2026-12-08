@@ -20,8 +20,7 @@ export default function ProjectVision({
   const launchLabel = project.appUrl ? `Open ${project.name} →` : null;
   return (
     <>
-      <div className={`h-1.5 w-full ${project.header}`} />
-      <section className="px-6 py-14 md:px-12 md:py-20">
+      <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -33,7 +32,7 @@ export default function ProjectVision({
             <span
               className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
                 project.status === "new-launch"
-                  ? "border border-saffron bg-hl-sand text-saffron"
+                  ? "border border-saffron bg-hl-sand text-charcoal"
                   : "border border-brdr bg-cream text-text-s"
               }`}
             >
@@ -46,7 +45,8 @@ export default function ProjectVision({
                     : "IN DEVELOPMENT"}
             </span>
           </div>
-          <h1 className="mt-8 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
+          <div aria-hidden className={`mt-8 h-1 w-14 rounded-full ${project.header}`} />
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
             {project.name}
           </h1>
           <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-sage-dk">

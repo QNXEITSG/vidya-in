@@ -207,6 +207,7 @@ export default function GiniChat() {
     if (!ta) return;
     ta.style.height = "auto";
     ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
+    ta.style.overflowY = ta.scrollHeight > 120 ? "auto" : "hidden";
   }
 
   const statusLabel = health
@@ -226,7 +227,7 @@ export default function GiniChat() {
     >
       {/* Header */}
       <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-8">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
               GINI
@@ -235,8 +236,8 @@ export default function GiniChat() {
               Local
             </span>
           </div>
-          <div className="font-mono text-[11px] text-text-s">
-            VIDYA Local Intelligence Interface
+          <div className="truncate font-mono text-[11px] text-text-s">
+            Local Intelligence
           </div>
         </div>
 
@@ -351,7 +352,7 @@ export default function GiniChat() {
                 send(input);
               }
             }}
-            className="max-h-[120px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
+            className="max-h-[120px] min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
           />
           <button
             onClick={() => send(input)}

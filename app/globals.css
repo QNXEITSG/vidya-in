@@ -4,20 +4,21 @@
 
 /* ── VIDYA tokens: Light theme (default) ─────────────────────────── */
 :root {
+  color-scheme: light;
   --bg: #fafaf8;
   --cream: #f2efe8;
   --surf2: #e8e4dc;
   --card: #ffffff;
-  --sage: #8b9e7d;
+  --sage: #7c906d;
   --sage-lt: #c4d6bb;
-  --sage-dk: #75876a;
+  --sage-dk: #617354;
   --peach: #d4a882;
   --teal: #7ba8a0;
   --sand: #c9b79c;
-  --saffron: #c8955a;
+  --saffron: #b87f3d;
   --charcoal: #1c1c18;
-  --text-s: #6b6860;
-  --disabled: #9a9890;
+  --text-s: #5b5850;
+  --disabled: #76746c;
   --border: #ddd8ce;
   --white: #ffffff;
   /* pastel project-card header blocks */
@@ -33,21 +34,22 @@
 
 /* ── Dark theme ──────────────────────────────────────────────────── */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #141412;
   --cream: #1e1e1a;
   --surf2: #282822;
   --card: #1e1e1a;
-  --sage: #6b8060;
+  --sage: #8ca37e;
   --sage-lt: #3e4a38;
-  --sage-dk: #5a6c50;
+  --sage-dk: #738866;
   --peach: #b08860;
   --teal: #5a8880;
   --sand: #8f8270;
-  --saffron: #c8955a;
+  --saffron: #d49e5c;
   --charcoal: #edebe4;
-  --text-s: #8a887e;
-  --disabled: #6e6c64;
-  --border: #33332c;
+  --text-s: #a8a59b;
+  --disabled: #858379;
+  --border: #32322b;
   --white: #edebe4;
   --hl-sage: #4a5a42;
   --hl-teal: #4e6b66;
@@ -109,20 +111,20 @@ body {
 /* ── Animations ──────────────────────────────────────────────────── */
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0.4; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Hero stagger: wordmark → underline → tagline → description → buttons */
+/* Hero stagger: rapid crisp entrance without blank initial flash */
 .stagger > * {
-  animation: rise 600ms ease-out both;
+  animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.stagger > *:nth-child(1) { animation-delay: 80ms; }
-.stagger > *:nth-child(2) { animation-delay: 180ms; }
-.stagger > *:nth-child(3) { animation-delay: 280ms; }
-.stagger > *:nth-child(4) { animation-delay: 380ms; }
-.stagger > *:nth-child(5) { animation-delay: 480ms; }
-.stagger > *:nth-child(6) { animation-delay: 580ms; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 110ms; }
+.stagger > *:nth-child(5) { animation-delay: 140ms; }
+.stagger > *:nth-child(6) { animation-delay: 170ms; }
 
 @keyframes msg-in {
   from { opacity: 0; transform: scale(0.98); }
@@ -167,8 +169,8 @@ body {
 /* Scroll reveal (IntersectionObserver adds .is-visible) */
 .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 500ms ease-out, transform 500ms ease-out;
+  transform: translateY(10px);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal.is-visible {
   opacity: 1;

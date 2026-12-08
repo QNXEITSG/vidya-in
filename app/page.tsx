@@ -18,45 +18,122 @@ export default function Home() {
   return (
     <>
       {/* ── ARCHITECTURAL HERO ────────────────────────────────── */}
-      <section className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden px-6 pb-8 pt-24 md:min-h-screen md:px-12 md:pb-10 md:pt-20 lg:px-16">
+      <section className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden px-6 pb-8 pt-20 md:min-h-screen md:px-12 md:pb-10 md:pt-16 lg:px-16">
         {/* Precision hairline grid fading quietly toward edges */}
         <div
           aria-hidden
-          className="bg-arch-grid pointer-events-none absolute inset-0 opacity-[0.42] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,#000_25%,transparent_80%)]"
+          className="bg-arch-grid pointer-events-none absolute inset-0 opacity-[0.38] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,#000_25%,transparent_80%)]"
         />
 
-        <div className="stagger relative mx-auto my-auto w-full max-w-content py-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-text-s">
-            Independent Intelligence · Made in India
-          </p>
+        <div className="relative mx-auto my-auto grid w-full max-w-content items-center gap-10 py-8 lg:grid-cols-12 lg:gap-12">
+          <div className="stagger lg:col-span-7">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-s sm:text-[11px] sm:tracking-[0.22em]">
+              Independent Intelligence · Made in India
+            </p>
 
-          <h1 className="mt-4 text-[clamp(48px,9vw,92px)] font-bold leading-[0.98] tracking-[-0.03em] text-charcoal">
-            VIDYA
-          </h1>
+            <h1 className="mt-4 text-[clamp(52px,9vw,96px)] font-bold leading-[0.96] tracking-[-0.035em] text-charcoal">
+              VIDYA
+            </h1>
 
-          {/* Thin saffron marker */}
-          <div aria-hidden className="mt-5 h-[2px] w-12 bg-saffron" />
+            {/* Thin saffron marker */}
+            <div aria-hidden className="mt-5 h-[2px] w-12 bg-saffron" />
 
-          <p className="mt-6 max-w-[540px] text-lg leading-relaxed text-charcoal md:text-xl">
-            Everything begins with knowledge.
-          </p>
-          <p className="mt-2 max-w-[540px] text-[15px] leading-relaxed text-text-s">
-            Built in India. Built to last — an independent suite spanning local
-            AI, tactile writing, music rooms, biology, planning, and symbolic
-            math.
-          </p>
+            <p className="mt-6 max-w-[520px] text-lg leading-relaxed text-charcoal md:text-xl">
+              Everything begins with knowledge.
+            </p>
+            <p className="mt-2 max-w-[520px] text-[15px] leading-relaxed text-text-s">
+              Built in India. Built to last — an independent suite spanning
+              local AI, tactile writing, music rooms, biology, planning, and
+              symbolic math.
+            </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/gini" className="btn-primary">
-              Open GINI →
-            </Link>
-            <Link href="/type-in" className="btn-secondary gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
-              <span>Try TYPE.IN</span>
-            </Link>
-            <a href="#about" className="btn-ghost">
-              Architecture
-            </a>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/gini" className="btn-primary">
+                Open GINI →
+              </Link>
+              <Link href="/type-in" className="btn-secondary gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
+                <span>Try TYPE.IN</span>
+              </Link>
+              <a
+                href="#about"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-brdr px-4 text-[13px] font-medium text-charcoal transition-colors duration-150 hover:border-text-s hover:bg-cream md:h-10"
+              >
+                Architecture ↓
+              </a>
+            </div>
+          </div>
+
+          {/* Right editorial system overview card (desktop architectural balance) */}
+          <div className="hidden lg:col-span-5 lg:block">
+            <div className="overflow-hidden rounded-xl border border-brdr bg-card">
+              <div className="flex items-center justify-between border-b border-brdr bg-cream px-5 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-text-s">
+                  VIDYA Workspace · 07 Instruments
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-sage-dk">
+                  <span className="h-1.5 w-1.5 rounded-full bg-sage" />
+                  Ready
+                </span>
+              </div>
+              <div className="divide-y divide-brdr">
+                {[
+                  {
+                    idx: "01",
+                    title: "GINI · Local AI",
+                    note: "Ollama anna-1, RAG & memory",
+                    href: "/gini",
+                  },
+                  {
+                    idx: "02",
+                    title: "TYPE.IN · Typewriter",
+                    note: "Carriage rail & 2x JPG export",
+                    href: "/type-in",
+                    highlight: true,
+                  },
+                  {
+                    idx: "03",
+                    title: "Sangeet · Audio & Jam",
+                    note: "6-digit room host sync",
+                    href: "/sangeet",
+                  },
+                  {
+                    idx: "04",
+                    title: "Bio, Planner & Calc",
+                    note: "On-device tools & camera OCR",
+                    href: "/calculator",
+                  },
+                ].map((row) => (
+                  <Link
+                    key={row.idx}
+                    href={row.href}
+                    className="group flex items-center justify-between gap-4 px-5 py-3.5 transition-colors duration-150 hover:bg-cream"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-[10px] tabular-nums text-text-s">
+                        {row.idx}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[13px] font-semibold text-charcoal">
+                            {row.title}
+                          </span>
+                          {row.highlight && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
+                          )}
+                        </div>
+                        <span className="block truncate text-[12px] text-text-s">
+                          {row.note}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="font-mono text-[11px] text-text-s transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-charcoal">
+                      →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -67,19 +144,24 @@ export default function Home() {
               <Link
                 key={item.code}
                 href={item.href}
-                className="group flex items-center justify-between gap-3 bg-bg px-4 py-3 transition-colors duration-150 hover:bg-cream"
+                className="group flex flex-col justify-between gap-2 bg-bg px-4 py-3.5 transition-colors duration-150 hover:bg-cream"
               >
-                <div className="min-w-0">
-                  <span className="block font-mono text-[10px] tracking-[0.14em] text-text-s">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-text-s">
                     {item.code}
                   </span>
-                  <span className="block truncate whitespace-nowrap text-[13px] font-semibold text-charcoal">
-                    {item.label}
+                  <span className="font-mono text-[11px] text-text-s transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-charcoal">
+                    →
                   </span>
                 </div>
-                <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-text-s transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-charcoal">
-                  {item.meta} →
-                </span>
+                <div>
+                  <span className="block text-[13px] font-semibold text-charcoal">
+                    {item.label}
+                  </span>
+                  <span className="mt-0.5 block font-mono text-[10px] text-text-s">
+                    {item.meta}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>

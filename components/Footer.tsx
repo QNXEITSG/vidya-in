@@ -11,21 +11,18 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: "GINI", url: "/gini" },
       { label: "VIDYA × SPACE", url: "/space" },
       { label: "VIDYA Lab", url: "/lab" },
+      { label: "Architecture", url: "/lab#architecture" },
     ],
   },
   {
     title: "Apps",
     links: [
-      { label: "TYPE.IN", url: "/projects/type-in" },
-      { label: "Sangeet", url: "/projects/sangeet" },
-      { label: "BIO FORGE", url: "/projects/bio-forge" },
-      { label: "PLANNER", url: "/projects/planner" },
-      { label: "CALCULATOR", url: "/projects/calculator" },
+      { label: "TYPE.IN", url: "/type-in" },
+      { label: "Sangeet", url: "/sangeet" },
+      { label: "BIO FORGE", url: "/bio-forge" },
+      { label: "PLANNER", url: "/planner" },
+      { label: "CALCULATOR", url: "/calculator" },
     ],
-  },
-  {
-    title: "System",
-    links: [{ label: "Architecture", url: "/lab#architecture" }],
   },
   {
     title: "Connect",
@@ -41,11 +38,11 @@ export default function Footer() {
   return (
     <footer className="border-t border-brdr bg-[#141412] text-[#EDEBE4]">
       <div className="mx-auto max-w-content px-6 py-12 md:px-12 md:py-14">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {COLS.map((col) =>
             col.links.length > 0 ? (
               <div key={col.title}>
-                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A887E]">
+                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8A59B]">
                   {col.title}
                 </h4>
                 <ul className="mt-4 space-y-2.5">
@@ -79,10 +76,10 @@ export default function Footer() {
           )}
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-[#282822] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8A887E]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A8A59B]">
             © <FooterYear /> VIDYA · Built in India
           </p>
-          <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#8A887E]">
+          <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#A8A59B]">
             EVERYTHING BEGINS WITH KNOWLEDGE
           </p>
         </div>
