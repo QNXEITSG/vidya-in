@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import BrainModule from "@/components/BrainModule";
 import GiniPreview from "@/components/GiniPreview";
-import Reveal from "@/components/Reveal";
-import TypeInLaunchBanner from "@/components/TypeInLaunchBanner";
-import AppsFeatureShowcase from "@/components/AppsFeatureShowcase";
-import { CAPABILITIES } from "@/lib/capabilities";
-import { buildPageMetadata } from "@/lib/metadata";
+import LazyTypeInSpecimen from "@/components/LazyTypeInSpecimen";
+import StatusBadge from "@/components/StatusBadge";
+import { APPS, getAppCounts } from "@/data/apps";
+import { CAPABILITIES_DATA } from "@/data/capabilities";
+import { CHANGELOG_ENTRIES } from "@/data/changelog";
+import { COPY } from "@/data/copy";
+import { REPO_URL } from "@/data/footer";
+import { buildPageMetadata, SITE_URL } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "VIDYA — Independent Software & Local AI",
@@ -18,235 +20,287 @@ export const metadata: Metadata = buildPageMetadata({
   ogAlt: "VIDYA — Everything begins with knowledge, architectural preview card",
 });
 
-const HERO_INDEX = [
-  { code: "01", label: "GINI", meta: "Local Intelligence", href: "/gini" },
-  { code: "02", label: "TYPE.IN", meta: "New Launch", href: "/type-in" },
-  { code: "03", label: "Sangeet", meta: "Music & Jam", href: "/sangeet" },
-  { code: "04", label: "VIDYA × SPACE", meta: "Cosmos", href: "/space" },
-];
+const ORGANIZATION_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "VIDYA",
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/icon-512.png`,
+  sameAs: [REPO_URL, "https://www.instagram.com/qnxeitsg/"],
+};
 
 export default function Home() {
+  const counts = getAppCounts();
+  const recentUpdates = CHANGELOG_ENTRIES.slice(0, 3);
+
   return (
     <>
-      {/* ── ARCHITECTURAL HERO ────────────────────────────────── */}
-      <section className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden px-6 pb-8 pt-20 md:min-h-screen md:px-12 md:pb-10 md:pt-16 lg:px-16">
-        {/* Precision hairline grid fading quietly toward edges */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_LD) }}
+      />
+
+      {/* ── COMPACT FIRST-SCREEN HERO (fits cleanly inside 360x640) ── */}
+      <section className="relative flex min-h-[calc(100dvh-64px)] flex-col justify-center overflow-hidden px-6 py-10 md:px-12 lg:px-16">
         <div
           aria-hidden
-          className="bg-arch-grid pointer-events-none absolute inset-0 opacity-[0.38] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,#000_25%,transparent_80%)]"
+          className="bg-arch-grid pointer-events-none absolute inset-0 opacity-[0.34] [mask-image:radial-gradient(ellipse_75%_65%_at_60%_40%,#000_25%,transparent_80%)]"
         />
 
-        <div className="relative mx-auto my-auto grid w-full max-w-content items-center gap-10 py-8 lg:grid-cols-12 lg:gap-12">
-          <div className="stagger lg:col-span-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-s sm:text-[11px] sm:tracking-[0.22em]">
-              Independent Intelligence · Made in India
-            </p>
+        <div className="stagger relative mx-auto w-full max-w-content">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-text-s">
+            Independent Intelligence · Made in India
+          </p>
 
-            <h1 className="mt-4 text-[clamp(52px,9vw,96px)] font-bold leading-[0.96] tracking-[-0.035em] text-charcoal">
-              VIDYA
-            </h1>
+          <h1 className="fluid-h1 mt-3 font-bold text-charcoal">VIDYA</h1>
 
-            {/* Thin saffron marker */}
-            <div aria-hidden className="mt-5 h-[2px] w-12 bg-saffron" />
+          <div aria-hidden className="mt-4 h-[2px] w-12 bg-saffron" />
 
-            <p className="mt-6 max-w-[520px] text-lg leading-relaxed text-charcoal md:text-xl">
-              Everything begins with knowledge.
-            </p>
-            <p className="mt-2 max-w-[520px] text-[15px] leading-relaxed text-text-s">
-              Built in India. Built to last — an independent suite spanning
-              local AI, tactile writing, music rooms, biology, planning, and
-              symbolic math.
-            </p>
+          <p className="mt-5 max-w-prose text-lg leading-relaxed text-charcoal md:text-xl">
+            {COPY.brand.tagline}
+          </p>
+          <p className="mt-2 max-w-prose text-base leading-relaxed text-text-s">
+            Built in India. Built to last — an independent software suite
+            spanning local AI, tactile writing, music rooms, biology, planning,
+            mathematics, and cosmos exploration.
+          </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/gini" className="btn-primary">
-                Open GINI →
-              </Link>
-              <Link href="/type-in" className="btn-secondary gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
-                <span>Try TYPE.IN</span>
-              </Link>
-              <a
-                href="#about"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-brdr px-4 text-[13px] font-medium text-charcoal transition-colors duration-150 hover:border-text-s hover:bg-cream md:h-10"
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link href="/gini" prefetch={false} className="btn-primary">
+              Open GINI →
+            </Link>
+            <Link href="/type-in" prefetch={false} className="btn-secondary">
+              Try TYPE.IN
+            </Link>
+            <a
+              href="#about"
+              className="text-sm font-medium text-charcoal underline underline-offset-4 transition-colors duration-fast hover:text-accent"
+            >
+              Architecture ↓
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── DATA-DRIVEN 7-APP RESPONSIVE GRID (single location, zero repeats) ── */}
+      <section
+        aria-labelledby="apps-grid-heading"
+        className="border-t border-brdr bg-bg px-6 py-14 md:px-12 md:py-16"
+      >
+        <div className="mx-auto max-w-content">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-text-s">
+                01 · Workspace Suite
+              </p>
+              <h2
+                id="apps-grid-heading"
+                className="fluid-h2 mt-2 font-bold text-charcoal"
               >
-                Architecture ↓
+                Seven focused instruments
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-text-s">
+              Every tool below runs in your browser today with transparent
+              local storage and honest status labels.
+            </p>
+          </div>
+
+          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {APPS.map((app) => (
+              <li
+                key={app.slug}
+                className="flex flex-col justify-between overflow-hidden rounded-xl border border-brdr bg-card transition-colors duration-fast hover:border-text-s"
+              >
+                <div aria-hidden className={`h-1 w-full ${app.headerClass}`} />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-base font-bold tracking-tight text-charcoal">
+                      {app.name}
+                    </h3>
+                    <StatusBadge kind={app.badge} />
+                  </div>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-text-s">
+                    {app.summary}
+                  </p>
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-brdr pt-3.5">
+                    <Link
+                      href={app.href}
+                      prefetch={false}
+                      className="text-sm font-semibold text-charcoal underline underline-offset-4 transition-colors hover:text-accent"
+                    >
+                      Open {app.name} →
+                    </Link>
+                    {app.projectHref && (
+                      <Link
+                        href={app.projectHref}
+                        prefetch={false}
+                        className="font-mono text-xs text-text-s hover:text-charcoal"
+                      >
+                        Notes
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── LAZY TYPE.IN SPECIMEN ──────────────────────────────────────── */}
+      <LazyTypeInSpecimen />
+
+      {/* ── CAPABILITIES AIMS (12 modules, accessible grid) ───────────── */}
+      <section
+        id="about"
+        aria-labelledby="capabilities-heading"
+        className="border-t border-brdr px-6 py-14 md:px-12 md:py-16"
+      >
+        <div className="mx-auto max-w-content">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-text-s">
+                02 · Cognitive Architecture
+              </p>
+              <h2
+                id="capabilities-heading"
+                className="fluid-h2 mt-2 font-bold text-charcoal"
+              >
+                Architecture design goals
+              </h2>
+            </div>
+            <Link
+              href="/lab"
+              prefetch={false}
+              className="text-sm font-semibold text-charcoal underline underline-offset-4 hover:text-accent"
+            >
+              Read VIDYA Lab &amp; Ships-today roadmap →
+            </Link>
+          </div>
+
+          <ul className="mt-8 grid gap-px overflow-hidden rounded-xl border border-brdr bg-brdr sm:grid-cols-2 lg:grid-cols-4">
+            {CAPABILITIES_DATA.map((c, idx) => (
+              <li key={c.id} className="flex flex-col bg-card p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.1em] text-charcoal">
+                    {c.label}
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums text-text-s">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-text-s">
+                  {c.aim}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── GINI STATIC EXAMPLE + REAL TRY IT CTA ──────────────────────── */}
+      <section
+        aria-labelledby="gini-example-heading"
+        className="border-t border-brdr bg-cream px-6 py-14 md:px-12 md:py-16"
+      >
+        <div className="mx-auto grid max-w-content items-center gap-10 md:grid-cols-2">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-text-s">
+              Local Intelligence Interface
+            </p>
+            <h2
+              id="gini-example-heading"
+              className="fluid-h2 mt-2 font-bold text-charcoal"
+            >
+              Meet GINI
+            </h2>
+            <p className="mt-3 max-w-prose text-base leading-relaxed text-text-s">
+              GINI runs on your own machine via{" "}
+              <code className="font-mono text-sm text-charcoal">anna-1</code>{" "}
+              with local memory and document search, and includes browser
+              arithmetic and starter answers when disconnected.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/gini" prefetch={false} className="btn-primary">
+                Try it →
+              </Link>
+              <Link href="/lab#roadmap-heading" prefetch={false} className="btn-secondary">
+                Capabilities status
+              </Link>
+            </div>
+          </div>
+          <GiniPreview />
+        </div>
+      </section>
+
+      {/* ── PROOF SECTION (live/beta counts, GitHub, recent changelog) ─── */}
+      <section
+        aria-labelledby="proof-heading"
+        className="border-t border-brdr bg-bg px-6 py-14 md:px-12 md:py-16"
+      >
+        <div className="mx-auto max-w-content">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-text-s">
+                03 · Release Proof &amp; Updates
+              </p>
+              <h2
+                id="proof-heading"
+                className="fluid-h2 mt-2 font-bold text-charcoal"
+              >
+                Open build log
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-text-s">
+              <span>{counts.live} Live / New</span>
+              <span aria-hidden>·</span>
+              <span>{counts.beta} Beta</span>
+              <span aria-hidden>·</span>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-charcoal underline underline-offset-4 hover:text-accent"
+              >
+                GitHub Source ↗
               </a>
             </div>
           </div>
 
-          {/* Right editorial system overview card (desktop architectural balance) */}
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="overflow-hidden rounded-xl border border-brdr bg-card">
-              <div className="flex items-center justify-between border-b border-brdr bg-cream px-5 py-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-text-s">
-                  VIDYA Workspace · 07 Instruments
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-sage-dk">
-                  <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-                  Ready
-                </span>
-              </div>
-              <div className="divide-y divide-brdr">
-                {[
-                  {
-                    idx: "01",
-                    title: "GINI · Local AI",
-                    note: "Anna-1 engine, RAG & memory",
-                    href: "/gini",
-                  },
-                  {
-                    idx: "02",
-                    title: "TYPE.IN · Typewriter",
-                    note: "Carriage rail & 2x JPG export",
-                    href: "/type-in",
-                    highlight: true,
-                  },
-                  {
-                    idx: "03",
-                    title: "Sangeet · Audio & Jam",
-                    note: "6-digit room host sync",
-                    href: "/sangeet",
-                  },
-                  {
-                    idx: "04",
-                    title: "Bio, Planner & Calc",
-                    note: "On-device tools & camera OCR",
-                    href: "/calculator",
-                  },
-                ].map((row) => (
-                  <Link
-                    key={row.idx}
-                    href={row.href}
-                    className="group flex items-center justify-between gap-4 px-5 py-3.5 transition-colors duration-150 hover:bg-cream"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-[10px] tabular-nums text-text-s">
-                        {row.idx}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[13px] font-semibold text-charcoal">
-                            {row.title}
-                          </span>
-                          {row.highlight && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
-                          )}
-                        </div>
-                        <span className="block truncate text-[12px] text-text-s">
-                          {row.note}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[11px] text-text-s transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-charcoal">
-                      →
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom system index strip */}
-        <div className="relative mx-auto w-full max-w-content">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-brdr bg-brdr lg:grid-cols-4">
-            {HERO_INDEX.map((item) => (
-              <Link
-                key={item.code}
-                href={item.href}
-                className="group flex flex-col justify-between gap-2 bg-bg px-4 py-3.5 transition-colors duration-150 hover:bg-cream"
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {recentUpdates.map((entry) => (
+              <li
+                key={entry.version}
+                className="flex flex-col justify-between rounded-xl border border-brdr bg-card p-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-text-s">
-                    {item.code}
-                  </span>
-                  <span className="font-mono text-[11px] text-text-s transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-charcoal">
-                    →
-                  </span>
-                </div>
                 <div>
-                  <span className="block text-[13px] font-semibold text-charcoal">
-                    {item.label}
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[10px] text-text-s">
-                    {item.meta}
-                  </span>
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs text-text-s">
+                    <span>v{entry.version}</span>
+                    <time dateTime={entry.date}>{entry.date}</time>
+                  </div>
+                  <h3 className="mt-2 text-base font-semibold text-charcoal">
+                    {entry.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-s">
+                    {entry.summary}
+                  </p>
                 </div>
-              </Link>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
 
-      {/* ── NEW LAUNCH: TYPE.IN ───────────────────────────────── */}
-      <TypeInLaunchBanner />
-
-      {/* ── ABOUT / COGNITIVE MATRIX ──────────────────────────── */}
-      <section
-        id="about"
-        className="border-t border-brdr px-6 py-20 md:px-12 md:py-24"
-      >
-        <Reveal className="mx-auto max-w-content">
-          <div className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-6">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">
-                02 · Cognitive Architecture
-              </p>
-              <h2 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.02em] text-charcoal md:text-4xl">
-                Everything begins with knowledge.
-              </h2>
-            </div>
-            <p className="self-end text-[15px] leading-relaxed text-text-s md:col-span-6">
-              VIDYA builds independent software and intelligence — from a
-              local-first AI assistant to focused tools for writing, music,
-              biology, planning, and mathematics. Made in India, made
-              affordable, made to last.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-px overflow-hidden rounded-xl border border-brdr bg-brdr sm:grid-cols-2 lg:grid-cols-4">
-            {CAPABILITIES.map((m, idx) => (
-              <BrainModule
-                key={m.label}
-                index={idx}
-                label={m.label}
-                description={m.description}
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── GINI SHOWCASE ─────────────────────────────────────── */}
-      <section className="border-t border-brdr bg-cream px-6 py-20 md:px-12 md:py-24">
-        <Reveal className="mx-auto grid max-w-content items-center gap-12 md:grid-cols-2">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">
-              Local Intelligence Interface
-            </p>
-            <h2 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.02em] text-charcoal md:text-4xl">
-              Meet GINI
-            </h2>
-            <p className="mt-4 max-w-prose text-[15px] leading-relaxed text-text-s">
-              GINI runs on VIDYA&apos;s local backend powered by{" "}
-              <code className="font-mono text-[13px] text-charcoal">
-                anna-1
-              </code>
-              , persistent memory, local document search, and exact offline
-              arithmetic. No setup, no third-party key wall — open it and start
-              asking.
-            </p>
-            <Link href="/gini" className="btn-primary mt-8 inline-flex">
-              Open GINI →
+          <div className="mt-6">
+            <Link
+              href="/changelog"
+              prefetch={false}
+              className="text-sm font-semibold text-charcoal underline underline-offset-4 hover:text-accent"
+            >
+              Read full changelog →
             </Link>
           </div>
-          <GiniPreview />
-        </Reveal>
+        </div>
       </section>
-
-      {/* ── WEBSITE APPS — HORIZONTAL SLIDING FEATURE BOXES ───── */}
-      <AppsFeatureShowcase />
 
       <Footer />
     </>
