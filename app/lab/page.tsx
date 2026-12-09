@@ -112,7 +112,12 @@ export default function LabPage() {
             >
               Cognitive Loop
             </h2>
-            <div className="mt-4 overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Cognitive loop flow diagram"
+              className="mt-4 overflow-x-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+            >
               <svg
                 role="img"
                 aria-labelledby="cognitive-loop-svg-title cognitive-loop-svg-desc"

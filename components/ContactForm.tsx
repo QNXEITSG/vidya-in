@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { validateContactInput } from "@/lib/contact-validation";
 
@@ -14,6 +14,7 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState<string>("");
+  const summaryRef = useRef<HTMLDivElement>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -23,7 +24,8 @@ export default function ContactForm() {
     if (!check.ok) {
       setErrors(check.errors);
       setStatus("error");
-      setFeedback("Please review the highlighted fields before submitting.");
+      setFeedback("Please fix the highlighted fields below before submitting.");
+      window.setTimeout(() => summaryRef.current?.focus(), 0);
       return;
     }
 
@@ -97,6 +99,7 @@ export default function ContactForm() {
           id="contact-name"
           name="name"
           type="text"
+          autoComplete="name"
           required
           maxLength={80}
           value={name}
@@ -106,10 +109,13 @@ export default function ContactForm() {
           }}
           placeholder="Your full name"
           aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? "contact-name-error" : undefined}
           className="mt-2 h-11 w-full rounded-lg border border-brdr bg-bg px-3.5 text-[14px] text-charcoal outline-none transition-colors focus:border-sage"
         />
         {errors.name && (
-          <p className="mt-1.5 text-[12px] text-[#B85C5C]">{errors.name}</p>
+          <p id="contact-name-error" className="mt-1.5 text-[12px] text-[var(--err-text)]">
+            {errors.name}
+          </p>
         )}
       </div>
 
@@ -124,6 +130,7 @@ export default function ContactForm() {
           id="contact-email"
           name="email"
           type="email"
+          autoComplete="email"
           required
           maxLength={160}
           value={email}
@@ -133,10 +140,13 @@ export default function ContactForm() {
           }}
           placeholder="you@example.com"
           aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "contact-email-error" : undefined}
           className="mt-2 h-11 w-full rounded-lg border border-brdr bg-bg px-3.5 text-[14px] text-charcoal outline-none transition-colors focus:border-sage"
         />
         {errors.email && (
-          <p className="mt-1.5 text-[12px] text-[#B85C5C]">{errors.email}</p>
+          <p id="contact-email-error" className="mt-1.5 text-[12px] text-[var(--err-text)]">
+            {errors.email}
+          </p>
         )}
       </div>
 
@@ -160,10 +170,13 @@ export default function ContactForm() {
           }}
           placeholder="Feedback, bug report, privacy request, or question..."
           aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "contact-message-error" : undefined}
           className="mt-2 w-full rounded-lg border border-brdr bg-bg p-3.5 text-[14px] leading-relaxed text-charcoal outline-none transition-colors focus:border-sage"
         />
         {errors.message && (
-          <p className="mt-1.5 text-[12px] text-[#B85C5C]">{errors.message}</p>
+          <p id="contact-message-error" className="mt-1.5 text-[12px] text-[var(--err-text)]">
+            {errors.message}
+          </p>
         )}
       </div>
 
@@ -179,10 +192,37 @@ export default function ContactForm() {
 
       {status === "error" && feedback && (
         <div
+          ref={summaryRef}
+          tabIndex={-1}
           role="alert"
-          className="rounded-lg border border-[#B85C5C]/45 bg-[#F7ECEC] p-3.5 text-[13px] text-[#8E3F3F] dark:bg-[#33221F] dark:text-[#E8A9A9]"
+          className="rounded-lg border border-danger bg-[var(--err-bg)] p-3.5 text-[13px] text-[var(--err-text)]"
         >
-          {feedback}
+          <p className="font-semibold">{feedback}</p>
+          {(errors.name || errors.email || errors.message) && (
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs">
+              {errors.name && (
+                <li>
+                  <a href="#contact-name" className="underline">
+                    Name: {errors.name}
+                  </a>
+                </li>
+              )}
+              {errors.email && (
+                <li>
+                  <a href="#contact-email" className="underline">
+                    Email: {errors.email}
+                  </a>
+                </li>
+              )}
+              {errors.message && (
+                <li>
+                  <a href="#contact-message" className="underline">
+                    Message: {errors.message}
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
         </div>
       )}
 

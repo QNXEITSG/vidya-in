@@ -129,9 +129,9 @@ export default function CalculatorApp() {
       className="h-safe-screen flex flex-col bg-bg text-charcoal"
     >
       {/* Header */}
-      <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-20">
-        <div>
-          <div className="flex items-center gap-2.5">
+      <header className="flex flex-wrap items-center gap-2 border-b border-brdr py-3 pl-16 pr-4 md:pl-20 md:pr-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
               CALCULATOR
             </h1>

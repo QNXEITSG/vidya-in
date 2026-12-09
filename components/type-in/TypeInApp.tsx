@@ -239,7 +239,8 @@ export default function TypeInApp() {
                 aria-current={screen === "home" ? "page" : undefined}
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-opacity"
                 style={{
-                  color: screen === "home" ? inkHex : hintColor,
+                  color: inkHex,
+                  opacity: screen === "home" ? 1 : 0.8,
                 }}
               >
                 <TrayIcon size={20} strokeWidth={screen === "home" ? 2 : 1.65} />
@@ -254,7 +255,8 @@ export default function TypeInApp() {
                 aria-current={screen === "studio" ? "page" : undefined}
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-opacity"
                 style={{
-                  color: screen === "studio" ? inkHex : hintColor,
+                  color: inkHex,
+                  opacity: screen === "studio" ? 1 : 0.8,
                 }}
               >
                 <CompassIcon
