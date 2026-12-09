@@ -25,6 +25,7 @@ import {
   RotateCcw,
   RotateCw,
   Search,
+  Share2,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -35,6 +36,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { COPY } from "@/data/copy";
 import type {
   EchofyBrowseResult,
   EchofyCollection,
@@ -52,11 +54,16 @@ const fmt = (s: number) => {
   return `${m}:${sec.toString().padStart(2, "0")}`;
 };
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
+async function postJson<T>(
+  url: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as {
@@ -326,6 +333,17 @@ export default function EchofyApp() {
   const [jamName, setJamName] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [codeCopied, setCodeCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const jamParam = params.get("jam")?.replace(/\D/g, "").slice(0, 6);
+    if (jamParam && jamParam.length === 6) {
+      setJoinCode(jamParam);
+      setJamPanelOpen(true);
+    }
+  }, []);
 
   const loadHome = useCallback(async () => {
     const id = ++requestId.current;
@@ -359,6 +377,7 @@ export default function EchofyApp() {
       return;
     }
     const id = ++requestId.current;
+    const ac = new AbortController();
     setLoading(true);
     setError(null);
     const timer = window.setTimeout(async () => {
@@ -366,9 +385,11 @@ export default function EchofyApp() {
         const data = await postJson<EchofySearchResults>(
           "/api/echofy/search",
           { query: q },
+          ac.signal,
         );
         if (id === requestId.current) setResults(data);
       } catch (err) {
+        if ((err as Error).name === "AbortError") return;
         if (id === requestId.current) {
           setError((err as Error).message);
           setResults(null);
@@ -377,7 +398,10 @@ export default function EchofyApp() {
         if (id === requestId.current) setLoading(false);
       }
     }, 450);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      ac.abort();
+    };
   }, [query, view.type, searchNonce]);
 
   useEffect(() => {
@@ -494,6 +518,30 @@ export default function EchofyApp() {
       await navigator.clipboard.writeText(player.jam.code);
       setCodeCopied(true);
       window.setTimeout(() => setCodeCopied(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const shareJam = async () => {
+    if (!player.jam?.code || typeof window === "undefined") return;
+    const url = `${window.location.origin}/sangeet?jam=${player.jam.code}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Join my Sangeet Jam (${player.jam.code})`,
+          text: `Listen together on Sangeet with Jam code ${player.jam.code}`,
+          url,
+        });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 1800);
     } catch {
       // clipboard unavailable
     }
@@ -746,10 +794,45 @@ export default function EchofyApp() {
                   )}
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => void shareJam()}
+                  aria-label="Share Jam invite link"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-brdr bg-card px-3 py-1.5 text-xs font-semibold text-charcoal transition-colors hover:bg-surf2"
+                >
+                  <Share2 size={13} />
+                  <span>{shareCopied ? "Link copied" : "Share"}</span>
+                </button>
+
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-brdr bg-card px-3 py-1 text-xs font-semibold text-charcoal">
                   <Users size={13} className="text-sage" />
                   {player.jam.members.length} / {player.jam.maxMembers} in Jam
                 </span>
+
+                {player.jamConnectionState === "reconnecting" && (
+                  <span
+                    role="status"
+                    className="inline-flex items-center gap-1 rounded-full border border-saffron bg-hl-sand px-2.5 py-1 text-xs font-semibold text-charcoal"
+                  >
+                    Reconnecting…
+                  </span>
+                )}
+                {player.jamConnectionState === "offline" && (
+                  <span
+                    role="status"
+                    className="inline-flex items-center gap-1 rounded-full border border-danger bg-[var(--err-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--err-text)]"
+                  >
+                    Offline
+                  </span>
+                )}
+                {player.jamSyncing && (
+                  <span
+                    role="status"
+                    className="inline-flex items-center gap-1 rounded-full border border-sage bg-hl-sage px-2.5 py-1 text-xs font-semibold text-charcoal"
+                  >
+                    Syncing…
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1240,6 +1323,14 @@ export default function EchofyApp() {
             )}
           </div>
         )}
+
+        <aside
+          aria-label="Audio source and Jam privacy note"
+          className="mt-10 rounded-2xl border border-brdr bg-card p-4 text-xs leading-relaxed text-text-s"
+        >
+          <p>{COPY.sangeet.sourceNotice}</p>
+          <p className="mt-1.5">{COPY.sangeet.jamPrivacyNotice}</p>
+        </aside>
       </div>
 
       {/* FULL PLAYER BAR */}

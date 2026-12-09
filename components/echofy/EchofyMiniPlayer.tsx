@@ -5,11 +5,13 @@
  * which has the full player) while a track is loaded.
  */
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChevronUp,
   Heart,
+  ListMusic,
   Music2,
   Pause,
   Play,
@@ -33,6 +35,7 @@ const fmt = (s: number) => {
 export default function EchofyMiniPlayer() {
   const {
     current,
+    queue,
     isPlaying,
     position,
     duration,
@@ -40,17 +43,22 @@ export default function EchofyMiniPlayer() {
     volume,
     jam,
     jamRole,
+    jamNeedsTapSync,
     canControlPlayback,
+    playTrack,
     toggle,
     next,
     prev,
     seek,
+    setVolume,
     toggleMute,
     isLiked,
     toggleLike,
+    resyncJamAudio,
     close,
   } = useEchofyPlayer();
   const pathname = usePathname();
+  const [showQueue, setShowQueue] = useState(false);
 
   if (!current || pathname === "/sangeet" || pathname === "/echofy") return null;
 
@@ -70,9 +78,20 @@ export default function EchofyMiniPlayer() {
             <Radio size={11} />
             Jam {jam.code} · {jam.members.length}/{jam.maxMembers}
           </span>
-          <span className="text-text-s">
-            {jamRole === "host" ? "You are host" : "Synced to host"}
-          </span>
+          <div className="flex items-center gap-2">
+            {jamNeedsTapSync && (
+              <button
+                type="button"
+                onClick={resyncJamAudio}
+                className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-white"
+              >
+                Tap to play
+              </button>
+            )}
+            <span className="text-text-s">
+              {jamRole === "host" ? "You are host" : "Synced to host"}
+            </span>
+          </div>
         </div>
       )}
 
@@ -102,6 +121,18 @@ export default function EchofyMiniPlayer() {
 
         <div className="flex shrink-0 items-center gap-0.5">
           <button
+            type="button"
+            onClick={() => setShowQueue((v) => !v)}
+            aria-label={showQueue ? "Hide queue" : "Show queue"}
+            aria-expanded={showQueue}
+            className={`rounded-full p-1.5 transition-colors hover:bg-surf2 ${
+              showQueue ? "text-sage" : "text-text-s"
+            }`}
+          >
+            <ListMusic size={15} />
+          </button>
+          <button
+            type="button"
             onClick={() => toggleLike(current)}
             aria-label={liked ? "Unlike" : "Like"}
             className={`rounded-full p-1.5 transition-colors hover:bg-surf2 ${
@@ -194,7 +225,39 @@ export default function EchofyMiniPlayer() {
         <span className="w-8 shrink-0 text-[10px] tabular-nums text-text-s">
           {fmt(duration)}
         </span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={muted ? 0 : volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+          aria-label="Volume"
+          className="hidden h-1 w-14 cursor-pointer accent-[var(--sage)] sm:block"
+        />
       </div>
+
+      {showQueue && queue.length > 0 && (
+        <div className="max-h-36 overflow-y-auto border-t border-brdr bg-surf2 px-3 py-2 text-xs">
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-text-s">
+            Up next ({queue.length})
+          </p>
+          <ul className="space-y-1">
+            {queue.slice(0, 8).map((item) => (
+              <li key={item.videoId}>
+                <button
+                  type="button"
+                  disabled={!canControlPlayback}
+                  onClick={() => playTrack(item, queue)}
+                  className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-charcoal hover:bg-card disabled:opacity-55"
+                >
+                  <span className="truncate">{item.title}</span>
+                  <span className="shrink-0 text-[10px] text-text-s">{item.artist}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

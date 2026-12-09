@@ -6,6 +6,7 @@ import type { EchofyTrack } from "@/lib/echofy/types";
 export const dynamic = "force-dynamic";
 
 const isRateLimited = createRateLimiter(30, 60_000);
+const isJoinRateLimited = createRateLimiter(12, 60_000);
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
@@ -47,6 +48,12 @@ export async function POST(req: Request) {
     }
 
     if (action === "join") {
+      if (isJoinRateLimited(clientIp(req))) {
+        return NextResponse.json(
+          { error: "Too many Jam join attempts. Please wait a minute and try again." },
+          { status: 429, headers: { "Retry-After": "60" } },
+        );
+      }
       const code = typeof body.code === "string" ? body.code : "";
       const result = joinJam({
         code,

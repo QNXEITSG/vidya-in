@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import type { EchofyTrack } from "@/lib/echofy/types";
 import {
   computeJamPosition,
@@ -95,6 +96,7 @@ function saveJson(key: string, value: unknown) {
 
 export type RepeatMode = "off" | "all" | "one";
 export type JamRole = "host" | "listener" | null;
+export type JamConnectionState = "idle" | "connected" | "reconnecting" | "offline";
 
 type EchofyPlayerContext = {
   current: EchofyTrack | null;
@@ -117,6 +119,8 @@ type EchofyPlayerContext = {
   jamError: string | null;
   jamBusy: boolean;
   jamNeedsTapSync: boolean;
+  jamConnectionState: JamConnectionState;
+  jamSyncing: boolean;
   canControlPlayback: boolean;
   // Playback actions
   playTrack: (track: EchofyTrack, queue?: EchofyTrack[]) => void;
@@ -156,9 +160,11 @@ export default function EchofyPlayerProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const playerRef = useRef<YTPlayer | null>(null);
   const readyRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [playerRequested, setPlayerRequested] = useState(false);
 
   const [current, setCurrent] = useState<EchofyTrack | null>(null);
   const [queue, setQueue] = useState<EchofyTrack[]>([]);
@@ -181,6 +187,9 @@ export default function EchofyPlayerProvider({
   const [jamError, setJamError] = useState<string | null>(null);
   const [jamBusy, setJamBusy] = useState(false);
   const [jamNeedsTapSync, setJamNeedsTapSync] = useState(false);
+  const [jamConnectionState, setJamConnectionState] =
+    useState<JamConnectionState>("idle");
+  const [jamSyncing, setJamSyncing] = useState(false);
   const hostTokenRef = useRef<string | null>(null);
   const lastJamSnapshotRef = useRef<{
     jam: JamPublicState;
@@ -254,6 +263,31 @@ export default function EchofyPlayerProvider({
       setVolumeState(Math.max(0, Math.min(100, Math.round(savedVol))));
     }
   }, []);
+
+  // Lazy-load the YouTube IFrame API only when Sangeet is visited or playback/Jam starts.
+  useEffect(() => {
+    if (
+      pathname.startsWith("/sangeet") ||
+      pathname.startsWith("/echofy") ||
+      Boolean(current) ||
+      Boolean(jam)
+    ) {
+      setPlayerRequested(true);
+    }
+  }, [pathname, current, jam]);
+
+  // Preload ONLY the next track thumbnail image.
+  useEffect(() => {
+    if (typeof window === "undefined" || index < 0 || index + 1 >= queue.length) {
+      return;
+    }
+    const nextTrack = queue[index + 1];
+    if (nextTrack?.thumbnail) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = nextTrack.thumbnail;
+    }
+  }, [index, queue]);
 
   const canControlPlayback = jamRole !== "listener";
 
@@ -569,6 +603,10 @@ export default function EchofyPlayerProvider({
       });
     };
 
+    if (!playerRequested) {
+      return;
+    }
+
     if (window.YT?.Player) {
       createPlayer();
     } else {
@@ -609,29 +647,77 @@ export default function EchofyPlayerProvider({
     return () => {
       window.clearInterval(timer);
     };
-  }, [advance, applyListenerSnapshot, pushHostJamSync]);
+  }, [playerRequested, advance, applyListenerSnapshot, pushHostJamSync]);
 
-  // Jam SSE subscription + heartbeats + listener timestamp drift guard
+  // Jam SSE subscription with reconnect backoff + heartbeats + listener timestamp drift guard
   useEffect(() => {
-    if (!jam?.code || !jamRole || jam.ended) return;
+    if (!jam?.code || !jamRole || jam.ended) {
+      setJamConnectionState("idle");
+      setJamSyncing(false);
+      return;
+    }
     const code = jam.code;
     let closed = false;
+    let es: EventSource | null = null;
+    let reconnectTimer: number | null = null;
+    let syncingTimer: number | null = null;
+    let attempt = 0;
 
-    const es = new EventSource(`/api/echofy/jam/${code}?stream=1`);
-    es.addEventListener("state", (ev) => {
+    const connectSse = () => {
       if (closed) return;
-      try {
-        const snapshot = JSON.parse((ev as MessageEvent).data) as JamPublicState;
-        const now = Date.now();
-        if (stateRef.current.jamRole === "listener") {
-          applyListenerSnapshot(snapshot, now);
-        } else {
-          setJam(snapshot);
-        }
-      } catch {
-        // ignore malformed frame
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setJamConnectionState("offline");
+        return;
       }
-    });
+      es?.close();
+      es = new EventSource(`/api/echofy/jam/${code}?stream=1`);
+      es.onopen = () => {
+        if (closed) return;
+        attempt = 0;
+        setJamConnectionState("connected");
+      };
+      es.addEventListener("state", (ev) => {
+        if (closed) return;
+        setJamConnectionState("connected");
+        try {
+          const snapshot = JSON.parse((ev as MessageEvent).data) as JamPublicState;
+          const now = Date.now();
+          if (stateRef.current.jamRole === "listener") {
+            applyListenerSnapshot(snapshot, now);
+          } else {
+            setJam(snapshot);
+          }
+        } catch {
+          // ignore malformed frame
+        }
+      });
+      es.onerror = () => {
+        if (closed) return;
+        es?.close();
+        es = null;
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          setJamConnectionState("offline");
+          return;
+        }
+        setJamConnectionState("reconnecting");
+        const delay = Math.min(8000, 1000 * Math.pow(2, attempt));
+        attempt += 1;
+        if (reconnectTimer) window.clearTimeout(reconnectTimer);
+        reconnectTimer = window.setTimeout(connectSse, delay);
+      };
+    };
+
+    const handleOnline = () => {
+      attempt = 0;
+      connectSse();
+    };
+    const handleOffline = () => {
+      setJamConnectionState("offline");
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    connectSse();
 
     // Heartbeat & timestamp sync loop
     const hbInterval = window.setInterval(async () => {
@@ -702,14 +788,21 @@ export default function EchofyPlayerProvider({
           ? player.getCurrentTime()
           : st.position;
       if (Math.abs(actual - expected) > 2.2) {
+        setJamSyncing(true);
         player.seekTo?.(expected, true);
         setPosition(expected);
+        if (syncingTimer) window.clearTimeout(syncingTimer);
+        syncingTimer = window.setTimeout(() => setJamSyncing(false), 1200);
       }
     }, 1500);
 
     return () => {
       closed = true;
-      es.close();
+      es?.close();
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      if (syncingTimer) window.clearTimeout(syncingTimer);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
       window.clearInterval(hbInterval);
       window.clearInterval(driftTimer);
     };
@@ -721,6 +814,7 @@ export default function EchofyPlayerProvider({
         setJamError("Only the Jam creator can change or play tracks.");
         return;
       }
+      setPlayerRequested(true);
       if (!ready && !readyRef.current) {
         pendingPlayRef.current = { track, queue: withQueue };
         return;
@@ -934,6 +1028,11 @@ export default function EchofyPlayerProvider({
     if (stateRef.current.jamRole === "listener") return;
     if (readyRef.current) {
       playerRef.current?.stopVideo?.();
+      playerRef.current?.destroy?.();
+      playerRef.current = null;
+      readyRef.current = false;
+      setReady(false);
+      setPlayerRequested(false);
     }
     setCurrent(null);
     setQueue([]);
@@ -950,9 +1049,54 @@ export default function EchofyPlayerProvider({
     });
   }, [pushHostJamSync]);
 
+  /* ── Media Session API (lock-screen & hardware controls) ───── */
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    if (!current) {
+      ms.metadata = null;
+      ms.playbackState = "none";
+      return;
+    }
+    if (typeof MediaMetadata !== "undefined") {
+      ms.metadata = new MediaMetadata({
+        title: current.title,
+        artist: current.artist,
+        album: "Sangeet · VIDYA",
+        artwork: current.thumbnail
+          ? [
+              { src: current.thumbnail, sizes: "120x90", type: "image/jpeg" },
+              { src: current.thumbnail, sizes: "480x360", type: "image/jpeg" },
+            ]
+          : [],
+      });
+    }
+    ms.playbackState = isPlaying ? "playing" : "paused";
+    try {
+      ms.setActionHandler("play", () => {
+        if (stateRef.current.jamRole !== "listener" && !stateRef.current.isPlaying) {
+          playerRef.current?.playVideo?.();
+        }
+      });
+      ms.setActionHandler("pause", () => {
+        if (stateRef.current.jamRole !== "listener" && stateRef.current.isPlaying) {
+          playerRef.current?.pauseVideo?.();
+        }
+      });
+      ms.setActionHandler("previoustrack", () => prev());
+      ms.setActionHandler("nexttrack", () => next());
+    } catch {
+      // ignore unsupported Media Session handlers
+    }
+  }, [current, isPlaying, next, prev]);
+
   /* ── Jam lifecycle actions ──────────────────────────────────── */
 
   const startJam = useCallback(async (hostName?: string): Promise<string | null> => {
+    setPlayerRequested(true);
     setJamBusy(true);
     setJamError(null);
     try {
@@ -1002,6 +1146,7 @@ export default function EchofyPlayerProvider({
         setJamError("Please enter a 6-digit Jam code.");
         return false;
       }
+      setPlayerRequested(true);
       setJamBusy(true);
       setJamError(null);
       try {
@@ -1112,6 +1257,8 @@ export default function EchofyPlayerProvider({
       jamError,
       jamBusy,
       jamNeedsTapSync,
+      jamConnectionState,
+      jamSyncing,
       canControlPlayback,
       playTrack,
       toggle,
@@ -1154,6 +1301,8 @@ export default function EchofyPlayerProvider({
       jamError,
       jamBusy,
       jamNeedsTapSync,
+      jamConnectionState,
+      jamSyncing,
       canControlPlayback,
       playTrack,
       toggle,
