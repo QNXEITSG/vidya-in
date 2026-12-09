@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  annotateMilestones,
   daysUntil,
+  explainPlanValidation,
   fallbackPlan,
+  planToIcs,
   planTotalHours,
   validatePlan,
   validatePlanInput,
@@ -114,5 +117,32 @@ describe("daysUntil", () => {
 
   it("returns 0 for malformed dates", () => {
     expect(daysUntil("not-a-date")).toBe(0);
+  });
+});
+
+describe("explainPlanValidation & planToIcs", () => {
+  it("explains impossible schedules cleanly", () => {
+    expect(
+      explainPlanValidation({ goal: "Ship site", deadline: futureDate(-2), hoursPerDay: 2 }),
+    ).toMatch(/past/i);
+    expect(
+      explainPlanValidation({ goal: "Ship site", deadline: futureDate(0), hoursPerDay: 0.5 }),
+    ).toMatch(/fewer than 1 total hour/i);
+    expect(explainPlanValidation(goodInput)).toBeNull();
+  });
+
+  it("annotates dependencies and target dates and generates valid RFC5545 ICS", () => {
+    const plan = annotateMilestones(fallbackPlan(goodInput));
+    expect(plan.milestones[0].dependsOn).toBeNull();
+    expect(plan.milestones[1].dependsOn).toBe(plan.milestones[0].name);
+    expect(plan.milestones[4].targetDate).toBe(goodInput.deadline);
+
+    const ics = planToIcs(plan, "Asia/Kolkata");
+    expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(ics).toContain("X-WR-TIMEZONE:Asia/Kolkata");
+    expect(ics).toContain("DTSTART;TZID=Asia/Kolkata:");
+    expect((ics.match(/BEGIN:VEVENT/g) || []).length).toBe(5);
+    expect((ics.match(/END:VEVENT/g) || []).length).toBe(5);
   });
 });
