@@ -1,20 +1,30 @@
 import type { Config } from "tailwindcss";
 
 /**
- * VIDYA design tokens — every color is a CSS custom property reference
- * so the light/dark theme switch (data-theme on <html>) flows through
- * Tailwind classes with no JS re-render.
+ * VIDYA design tokens — single tailwind theme bridge for colors, spacing scale,
+ * radii, typography scale, z-index layers, and responsive breakpoints.
  */
 const config: Config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
     "./lib/**/*.ts",
+    "./data/**/*.ts",
   ],
   theme: {
+    screens: {
+      xs: "360px",
+      sm: "480px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+    },
     extend: {
       colors: {
         bg: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-raised": "var(--surface-raised)",
         cream: "var(--cream)",
         surf2: "var(--surf2)",
         card: "var(--card)",
@@ -25,6 +35,15 @@ const config: Config = {
         teal: "var(--teal)",
         sand: "var(--sand)",
         saffron: "var(--saffron)",
+        accent: "var(--accent)",
+        "accent-hover": "var(--accent-hover)",
+        "accent-soft": "var(--accent-soft)",
+        "accent-fg": "var(--accent-fg)",
+        success: "var(--success)",
+        warning: "var(--warning)",
+        danger: "var(--danger)",
+        "danger-bg": "var(--danger-bg)",
+        "focus-ring": "var(--focus-ring)",
         charcoal: "var(--charcoal)",
         "text-s": "var(--text-s)",
         disabled: "var(--disabled)",
@@ -42,12 +61,60 @@ const config: Config = {
         typewriter: ["var(--font-courier-prime)", '"Courier Prime"', "monospace"],
         calligraphy: ["var(--font-dancing-script)", '"Dancing Script"', "cursive"],
       },
+      spacing: {
+        1: "var(--space-1)",
+        2: "var(--space-2)",
+        3: "var(--space-3)",
+        4: "var(--space-4)",
+        6: "var(--space-6)",
+        8: "var(--space-8)",
+        12: "var(--space-12)",
+        16: "var(--space-16)",
+        24: "var(--space-24)",
+      },
+      fontSize: {
+        xs: ["12px", { lineHeight: "1.5" }],
+        sm: ["14px", { lineHeight: "1.5" }],
+        base: ["16px", { lineHeight: "1.6" }],
+        lg: ["18px", { lineHeight: "1.6" }],
+        xl: ["20px", { lineHeight: "1.35" }],
+        "2xl": ["24px", { lineHeight: "1.2" }],
+        "3xl": ["32px", { lineHeight: "1.2" }],
+        "4xl": ["40px", { lineHeight: "1.15" }],
+        "5xl": ["56px", { lineHeight: "1.08" }],
+        "6xl": ["72px", { lineHeight: "1.02" }],
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        full: "var(--radius-pill)",
+      },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+      },
+      zIndex: {
+        base: "var(--z-base)",
+        sticky: "var(--z-sticky)",
+        overlay: "var(--z-overlay)",
+        modal: "var(--z-modal)",
+        toast: "var(--z-toast)",
+        skip: "var(--z-skip)",
+      },
+      transitionDuration: {
+        fast: "var(--dur-fast)",
+        base: "var(--dur-base)",
+        slow: "var(--dur-slow)",
+      },
       transitionTimingFunction: {
-        tactile: "cubic-bezier(0.22, 1, 0.36, 1)",
+        tactile: "var(--ease-standard)",
       },
       maxWidth: {
         content: "1200px",
-        prose: "680px",
+        prose: "68ch",
       },
     },
   },
