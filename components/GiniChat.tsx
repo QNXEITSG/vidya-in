@@ -22,6 +22,7 @@ import {
   resolveOfflineFallback,
   sanitizeGiniText,
 } from "@/lib/gini/offline-fallback";
+import StatusBadge from "@/components/StatusBadge";
 
 type MemoryFact = { category: string; topic: string; value: string };
 type Msg = {
@@ -651,9 +652,7 @@ export default function GiniChat() {
             <h1 className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
               GINI
             </h1>
-            <span className="rounded-full border border-brdr bg-surf2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-sage">
-              Local
-            </span>
+            <StatusBadge kind="local" />
           </div>
           <div className="truncate font-mono text-[11px] text-text-s">
             Local Intelligence

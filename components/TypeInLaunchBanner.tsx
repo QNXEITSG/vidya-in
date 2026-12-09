@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import StatusBadge from "@/components/StatusBadge";
 
 const TACTILE_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -77,10 +78,7 @@ export default function TypeInLaunchBanner() {
               {/* Left editorial specification */}
               <div className="lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-charcoal px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-bg">
-                    <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
-                    New Launch
-                  </span>
+                  <StatusBadge kind="new" />
                   <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-text-s">
                     01 · Writing Instrument
                   </span>

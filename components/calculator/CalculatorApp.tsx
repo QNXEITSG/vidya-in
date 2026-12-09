@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Camera, ClipboardCopy } from "lucide-react";
 import { solveMath, type MathOutcome } from "@/lib/calculator/engine";
 import CameraCapture from "@/components/calculator/CameraCapture";
+import StatusBadge from "@/components/StatusBadge";
 
 type Entry = { problem: string; outcome: MathOutcome };
 
@@ -83,12 +84,10 @@ export default function CalculatorApp() {
       <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-20">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
+            <h1 className="font-mono text-base font-bold tracking-[0.18em] text-charcoal">
               CALCULATOR
-            </span>
-            <span className="rounded-full border border-brdr bg-surf2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-sage">
-              Offline
-            </span>
+            </h1>
+            <StatusBadge kind="local" />
           </div>
           <div className="font-mono text-[11px] text-text-s">
             Symbolic &amp; Numeric Math Reasoning

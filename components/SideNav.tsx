@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import StatusBadge from "./StatusBadge";
 import { PROJECTS } from "@/lib/projects";
 
 const NAV_ITEMS = [
@@ -130,9 +131,7 @@ export default function SideNav() {
               >
                 <span className="truncate">{p.name}</span>
                 {p.status === "new-launch" ? (
-                  <span className="shrink-0 rounded-full border border-saffron px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-saffron">
-                    New
-                  </span>
+                  <StatusBadge kind="new" />
                 ) : (
                   active && (
                     <span

@@ -1,7 +1,16 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import StatusBadge from "@/components/StatusBadge";
 import type { Project } from "@/lib/projects";
+import type { BadgeKey } from "@/data/badges";
 import type { ReactNode } from "react";
+
+const STATUS_TO_BADGE: Record<Project["status"], BadgeKey> = {
+  "new-launch": "new",
+  beta: "beta",
+  live: "live",
+  "in-development": "beta",
+};
 
 /**
  * Shared layout for the individual project landing pages
@@ -29,21 +38,7 @@ export default function ProjectVision({
             >
               ← Back to VIDYA
             </Link>
-            <span
-              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                project.status === "new-launch"
-                  ? "border border-saffron bg-hl-sand text-charcoal"
-                  : "border border-brdr bg-cream text-text-s"
-              }`}
-            >
-              {project.status === "new-launch"
-                ? "NEW LAUNCH"
-                : project.status === "beta"
-                  ? "BETA"
-                  : project.status === "live"
-                    ? "LIVE"
-                    : "IN DEVELOPMENT"}
-            </span>
+            <StatusBadge kind={STATUS_TO_BADGE[project.status]} />
           </div>
           <div aria-hidden className={`mt-8 h-1 w-14 rounded-full ${project.header}`} />
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-charcoal md:text-4xl">
