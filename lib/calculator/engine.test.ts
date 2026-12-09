@@ -202,10 +202,68 @@ describe("invalid input", () => {
   });
 
   it("rejects dangling operators", () => {
-    expect(err(solveMath("2 +")).error).toMatch(/couldn't understand/i);
+    const r = err(solveMath("2 +"));
+    expect(r.error).toMatch(/couldn't understand/i);
+    expect(r.position).toBe(3);
   });
 
   it("rejects unsupported characters", () => {
-    expect(err(solveMath("2 + <script>")).error).toMatch(/unsupported characters/i);
+    const r = err(solveMath("2 + <script>"));
+    expect(r.error).toMatch(/unsupported characters/i);
+    expect(r.position).toBe(5);
+  });
+});
+
+describe("extended coverage (Stage 2 C7)", () => {
+  it("solves the 4 showcase sample expressions accurately", () => {
+    expect(ok(solveMath("(128 * 45) / 12 + 37")).answer).toBe("517");
+    expect(ok(solveMath("2x + 7 = 19")).answer.replace(/\s/g, "")).toMatch(/x=6/);
+    const deriv = ok(solveMath("d/dx (x^3 + 4x)"));
+    expect(parse(deriv.answer).evaluate({ x: 3 })).toBe(31);
+    expect(ok(solveMath("sqrt(144) + 3^4")).answer).toBe("93");
+  });
+
+  it("handles nested arithmetic and functions", () => {
+    const cases: Array<[string, string]> = [
+      ["((2 + 3) * (4 + 5)) / 9", "5"],
+      ["sqrt(abs(-16) + 9)", "5"],
+      ["pow(2, 3) + max(4, 9, 2)", "17"],
+      ["floor(7.9) + ceil(1.1)", "9"],
+      ["round(3.6) * 2", "8"],
+      ["log10(1000) + log2(8)", "6"],
+      ["gcd(24, 36)", "12"],
+      ["lcm(4, 6)", "12"],
+      ["25% of 240", "60"],
+      ["0% of 999", "0"],
+      ["12.5% of 80", "10"],
+      ["10 choose 0", "1"],
+      ["10 choose 10", "1"],
+      ["3! + 4!", "30"],
+    ];
+    for (const [expr, expected] of cases) {
+      expect(ok(solveMath(expr)).answer).toBe(expected);
+    }
+  });
+
+  it("handles equations, derivatives, integrals, complex values and overflows", () => {
+    expect(ok(solveMath("5x - 10 = 15")).answer.replace(/\s/g, "")).toMatch(/x=5/);
+    expect(ok(solveMath("solve x^2 - 9 = 0")).answer.replace(/\s/g, "")).toMatch(/3/);
+    expect(ok(solveMath("derivative of cos(x)")).kind).toBe("Derivative");
+    expect(ok(solveMath("derivative of x^4 - 2x^2")).steps.length).toBeGreaterThanOrEqual(3);
+    expect(ok(solveMath("integrate 2x")).kind).toBe("Integral");
+    expect(ok(solveMath("integrate sin(x) dx")).answer).toMatch(/\+\s*C$/);
+    expect(ok(solveMath("sqrt(-1)")).answer).toContain("i");
+    expect(err(solveMath("0 / 0")).error).toMatch(/undefined/i);
+    expect(err(solveMath("10 ^ 400")).error).toMatch(/overflow/i);
+    expect(err(solveMath("(2 + 3")).error).toMatch(/parenthesis/i);
+    expect(err(solveMath("2 + 3)")).error).toMatch(/parenthesis/i);
+  });
+
+  it("handles trigonometric identities numerically at multiples of pi", () => {
+    expect(ok(solveMath("sin(0) + cos(0)")).answer).toBe("1");
+  });
+
+  it("handles mixed percent and parentheses expressions", () => {
+    expect(ok(solveMath("(200 * 15) / 100 + 25")).answer).toBe("55");
   });
 });

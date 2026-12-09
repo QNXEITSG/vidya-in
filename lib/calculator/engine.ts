@@ -28,9 +28,11 @@ import "nerdamer/Algebra.js";
 import "nerdamer/Calculus.js";
 import "nerdamer/Solve.js";
 
+import { validateMathSyntax } from "./syntax";
+
 export type MathOutcome =
   | { ok: true; kind: string; answer: string; steps: string[] }
-  | { ok: false; error: string };
+  | { ok: false; error: string; position?: number };
 
 const MAX_INPUT = 300;
 
@@ -71,7 +73,7 @@ const parseError = (): MathOutcome => ({
 
 /* ── normalization ─────────────────────────────────────────────── */
 
-function normalize(raw: string): { text: string } | { error: string } {
+function normalize(raw: string): { text: string } | { error: string; position?: number } {
   let t = raw.trim();
   if (!t) return { error: `Enter a math problem. ${HINT}` };
   if (t.length > MAX_INPUT) {
@@ -90,10 +92,18 @@ function normalize(raw: string): { text: string } | { error: string } {
     .replace(/\u2079/g, "^9");
   // thousands separators: 1,000 → 1000 (four-digit lookahead keeps choose(5,2) intact)
   t = t.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
-  if (/[<>{}$;\\|`~@#&_'"]/.test(t)) {
+  const badMatch = t.match(/[<>{}$;\\|`~@#&_'"]/);
+  if (badMatch && typeof badMatch.index === "number") {
     return {
-      error:
-        "Unsupported characters. Use numbers, letters, + - * / ^ ( ) = % and !.",
+      error: `Unsupported characters at position ${badMatch.index + 1}. Use numbers, letters, + - * / ^ ( ) = % and !.`,
+      position: badMatch.index + 1,
+    };
+  }
+  const syntax = validateMathSyntax(t);
+  if (syntax) {
+    return {
+      error: `Couldn't understand that (${syntax.message}). ${HINT}`,
+      position: syntax.position,
     };
   }
   return { text: t };
@@ -212,8 +222,26 @@ function stepwise(expr: string, finalValue: string): string[] {
 function doArithmetic(expr: string, kind = "Arithmetic"): MathOutcome {
   try {
     const value = parse(expr).evaluate();
+    if (typeof value === "object" && value !== null && "im" in (value as Record<string, unknown>)) {
+      const rendered = fmt(value);
+      return {
+        ok: true,
+        kind: "Complex arithmetic",
+        answer: rendered,
+        steps: [
+          `Evaluate over complex numbers (i² = -1)`,
+          `${expr} = ${rendered}`,
+        ],
+      };
+    }
     if (typeof value === "number" && !Number.isFinite(value)) {
-      return { ok: false, error: "Division by zero is undefined." };
+      if (Number.isNaN(value)) {
+        return { ok: false, error: "Result is undefined (indeterminate form such as 0/0)." };
+      }
+      if (/\/\s*0(?:\D|$)/.test(expr)) {
+        return { ok: false, error: "Division by zero is undefined." };
+      }
+      return { ok: false, error: "Result overflows finite IEEE-754 floating-point range." };
     }
     return { ok: true, kind, answer: fmt(value), steps: stepwise(expr, fmt(value)) };
   } catch {
@@ -444,7 +472,7 @@ function doSimplify(expr: string): MathOutcome {
 
 export function solveMath(raw: string): MathOutcome {
   const norm = normalize(raw);
-  if ("error" in norm) return { ok: false, error: norm.error };
+  if ("error" in norm) return { ok: false, error: norm.error, position: norm.position };
   let t = norm.text;
 
   // explicit task keywords

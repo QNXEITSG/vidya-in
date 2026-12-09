@@ -1,14 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Camera, ClipboardCopy } from "lucide-react";
-import { solveMath, type MathOutcome } from "@/lib/calculator/engine";
-import CameraCapture from "@/components/calculator/CameraCapture";
+import dynamic from "next/dynamic";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, Camera, Check, ClipboardCopy, History, RotateCcw, Trash2 } from "lucide-react";
+import type { MathOutcome } from "@/lib/calculator/engine";
+import { validateMathSyntax } from "@/lib/calculator/syntax";
 import StatusBadge from "@/components/StatusBadge";
+import { readVersionedStorage, safeJsonParse, safeLocalGet, safeLocalRemove, writeVersionedStorage } from "@/lib/storage";
+
+const CameraCapture = dynamic(() => import("@/components/calculator/CameraCapture"), {
+  ssr: false,
+});
 
 type Entry = { problem: string; outcome: MathOutcome };
+type HistoryItem = { problem: string; answer: string; kind: string; at: number };
 
-const LAST_KEY = "vidya-calculator-last";
+const HISTORY_KEY_V2 = "vidya-calculator-history-v2";
+const LEGACY_KEY_V1 = "vidya-calculator-last";
+const MAX_HISTORY = 20;
 
 const EXAMPLE_PROBLEMS = [
   "(128 * 45) / 12 + 37",
@@ -17,49 +26,86 @@ const EXAMPLE_PROBLEMS = [
   "sqrt(144) + 3^4",
 ];
 
-function saveLast(problem: string, outcome: MathOutcome) {
-  try {
-    if (outcome.ok) {
-      localStorage.setItem(
-        LAST_KEY,
-        JSON.stringify({ problem, answer: outcome.answer, at: Date.now() }),
-      );
-    }
-  } catch {
-    // persistence is best-effort
-  }
-}
-
 /**
- * CALCULATOR — GINI-style app page: dark, full-height, problem in /
- * worked answer out, composer docked at the bottom. No marketing copy.
+ * CALCULATOR — deterministic on-device symbolic & numeric math reasoning.
+ * Loads mathjs / nerdamer / OCR lazily so initial page load stays fast.
  */
 export default function CalculatorApp() {
   const [input, setInput] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [showCamera, setShowCamera] = useState(false);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const saved = readVersionedStorage<HistoryItem[]>({
+      key: HISTORY_KEY_V2,
+      currentVersion: 2,
+      fallback: [],
+      legacyKeys: [
+        () => {
+          const v1 = safeJsonParse<{ problem?: string; answer?: string; at?: number }>(
+            safeLocalGet(LEGACY_KEY_V1),
+          );
+          if (v1?.problem && v1?.answer) {
+            return [{ problem: v1.problem, answer: v1.answer, kind: "Saved", at: v1.at || Date.now() }];
+          }
+          return null;
+        },
+      ],
+    });
+    setHistory(saved.slice(0, MAX_HISTORY));
+  }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [entries, loading]);
 
-  function solve(text: string) {
+  const syntaxIssue = useMemo(() => validateMathSyntax(input), [input]);
+
+  function pushHistory(problem: string, outcome: MathOutcome) {
+    if (!outcome.ok) return;
+    setHistory((prev) => {
+      const next = [
+        { problem, answer: outcome.answer, kind: outcome.kind, at: Date.now() },
+        ...prev.filter((h) => h.problem !== problem),
+      ].slice(0, MAX_HISTORY);
+      writeVersionedStorage(HISTORY_KEY_V2, 2, next);
+      return next;
+    });
+  }
+
+  function clearHistory() {
+    setHistory([]);
+    safeLocalRemove(HISTORY_KEY_V2);
+    safeLocalRemove(LEGACY_KEY_V1);
+  }
+
+  async function solve(text: string) {
     const q = text.trim();
     if (!q || loading) return;
     setLoading(true);
-    const outcome = solveMath(q);
-    setEntries((prev) => [...prev, { problem: q, outcome }]);
-    saveLast(q, outcome);
-    setInput("");
-    if (inputRef.current) inputRef.current.style.height = "auto";
-    setLoading(false);
+    try {
+      const { solveMath } = await import("@/lib/calculator/engine");
+      const outcome = solveMath(q);
+      setEntries((prev) => [...prev, { problem: q, outcome }]);
+      pushHistory(q, outcome);
+      if (outcome.ok) {
+        setInput("");
+        if (inputRef.current) inputRef.current.style.height = "auto";
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
-  async function copyEntry(e: Entry) {
+  async function copyEntry(e: Entry, idx: number) {
     if (!e.outcome.ok) return;
     const text = [
       `Problem: ${e.problem}`,
@@ -70,6 +116,8 @@ export default function CalculatorApp() {
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
+      setCopiedIdx(idx);
+      window.setTimeout(() => setCopiedIdx(null), 1800);
     } catch {
       // clipboard unavailable
     }
@@ -80,7 +128,7 @@ export default function CalculatorApp() {
       data-theme="dark"
       className="h-safe-screen flex flex-col bg-bg text-charcoal"
     >
-      {/* Header — mirrors GINI */}
+      {/* Header */}
       <header className="flex items-center gap-3 border-b border-brdr py-4 pl-16 pr-5 md:pl-20">
         <div>
           <div className="flex items-center gap-2.5">
@@ -93,11 +141,76 @@ export default function CalculatorApp() {
             Symbolic &amp; Numeric Math Reasoning
           </div>
         </div>
-        <div className="ml-auto inline-flex items-center gap-2 rounded-full border border-brdr bg-surf2 px-3 py-1 font-mono text-[10px] text-text-s">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage" />
-          <span>Ready</span>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowHistory((v) => !v)}
+            aria-expanded={showHistory}
+            aria-label="Toggle calculation history"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brdr bg-surf2 px-3 font-mono text-xs text-charcoal hover:border-sage"
+          >
+            <History size={13} />
+            <span>History ({history.length})</span>
+          </button>
+          <div className="hidden items-center gap-2 rounded-full border border-brdr bg-surf2 px-3 py-1 font-mono text-[10px] text-text-s sm:inline-flex">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage" />
+            <span>{loading ? "Solving…" : "Ready"}</span>
+          </div>
         </div>
       </header>
+
+      {/* Collapsible history */}
+      {showHistory && (
+        <section
+          aria-label="Calculation history"
+          className="border-b border-brdr bg-surf2 px-4 py-3 md:px-8"
+        >
+          <div className="mx-auto max-w-3xl">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-s">
+                Recent calculations (last {MAX_HISTORY})
+              </p>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearHistory}
+                  className="inline-flex items-center gap-1 rounded-full border border-brdr px-2.5 py-1 text-xs text-text-s hover:bg-bg hover:text-charcoal"
+                >
+                  <Trash2 size={12} /> Clear history
+                </button>
+              )}
+            </div>
+            {history.length === 0 ? (
+              <p className="text-xs text-text-s">No solved expressions saved yet.</p>
+            ) : (
+              <ul className="grid max-h-48 gap-1.5 overflow-y-auto sm:grid-cols-2">
+                {history.map((item) => (
+                  <li
+                    key={`${item.problem}-${item.at}`}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-brdr bg-bg px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-mono text-charcoal">{item.problem}</p>
+                      <p className="truncate font-mono text-[11px] text-sage">= {item.answer}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowHistory(false);
+                        void solve(item.problem);
+                      }}
+                      aria-label={`Re-run ${item.problem}`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brdr px-2.5 py-1 text-[11px] text-charcoal hover:bg-surf2"
+                    >
+                      <RotateCcw size={11} /> Re-run
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Solved problems */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
@@ -105,15 +218,15 @@ export default function CalculatorApp() {
           {entries.length === 0 && (
             <>
               <div className="msg-in max-w-[85%] rounded-2xl border border-brdr bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal">
-                Enter an expression, algebraic equation, or derivative — or snap a photo for offline step-by-step math reasoning.
+                Enter an expression, algebraic equation, derivative, or integral — or scan a printed problem cleanly on your device.
               </div>
               <div className="mt-1 flex flex-wrap gap-2">
                 {EXAMPLE_PROBLEMS.map((sample) => (
                   <button
                     key={sample}
                     type="button"
-                    onClick={() => solve(sample)}
-                    className="rounded-full border border-brdr bg-surf2 px-3.5 py-2 font-mono text-xs text-charcoal transition-colors duration-150 hover:border-sage hover:bg-bg"
+                    onClick={() => void solve(sample)}
+                    className="min-h-[44px] rounded-full border border-brdr bg-surf2 px-3.5 py-2 font-mono text-xs text-charcoal transition-colors duration-150 hover:border-sage hover:bg-bg"
                   >
                     {sample}
                   </button>
@@ -133,15 +246,21 @@ export default function CalculatorApp() {
                       {e.outcome.kind}
                     </span>
                     <button
-                      onClick={() => copyEntry(e)}
+                      type="button"
+                      onClick={() => void copyEntry(e, i)}
                       aria-label="Copy solution"
-                      className="grid h-8 w-8 place-items-center rounded-full border border-brdr text-charcoal transition-colors hover:bg-bg"
+                      className="inline-flex h-9 items-center gap-1 rounded-full border border-brdr px-3 text-xs text-charcoal transition-colors hover:bg-bg"
                     >
-                      <ClipboardCopy size={14} />
+                      {copiedIdx === i ? <Check size={13} /> : <ClipboardCopy size={13} />}
+                      <span>{copiedIdx === i ? "Copied" : "Copy"}</span>
                     </button>
                   </div>
                   <p className="mt-2 break-words font-mono text-xl font-bold text-charcoal">
-                    {e.outcome.answer}
+                    {createElement(
+                      "math",
+                      { "aria-label": `Result: ${e.outcome.answer}` },
+                      createElement("mtext", null, e.outcome.answer),
+                    )}
                   </p>
                   <ol className="mt-3 space-y-1.5">
                     {e.outcome.steps.map((s, si) => (
@@ -158,7 +277,10 @@ export default function CalculatorApp() {
                   </ol>
                 </div>
               ) : (
-                <div className="msg-in max-w-[92%] rounded-2xl border border-[#5A3333] bg-[#33221F] px-4 py-3 text-[15px] text-[#E8A9A9]">
+                <div
+                  role="alert"
+                  className="msg-in max-w-[92%] rounded-2xl border border-[#5A3333] bg-[#33221F] px-4 py-3 text-[15px] text-[#E8A9A9]"
+                >
                   {e.outcome.error}
                 </div>
               )}
@@ -167,13 +289,23 @@ export default function CalculatorApp() {
         </div>
       </div>
 
-      {/* Composer — mirrors GINI */}
+      {/* Composer */}
       <div className="border-t border-brdr px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-8">
+        {syntaxIssue && (
+          <p
+            id="calc-syntax-hint"
+            role="status"
+            className="mx-auto mb-2 max-w-3xl px-2 font-mono text-xs text-[#E8A9A9]"
+          >
+            {syntaxIssue.message}
+          </p>
+        )}
         <div className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-3xl border border-brdr bg-surf2 px-3 py-2 transition-all duration-150 focus-within:border-sage focus-within:shadow-[0_0_0_3px_rgba(139,158,125,0.25)]">
           <button
+            type="button"
             onClick={() => setShowCamera(true)}
-            aria-label="Solve from a photo"
-            className="mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full text-text-s transition-colors duration-150 hover:bg-bg hover:text-charcoal"
+            aria-label="Scan math problem from camera or image"
+            className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-s transition-colors duration-150 hover:bg-bg hover:text-charcoal"
           >
             <Camera size={19} />
           </button>
@@ -181,6 +313,9 @@ export default function CalculatorApp() {
             ref={inputRef}
             rows={1}
             value={input}
+            onFocus={() => {
+              void import("@/lib/calculator/engine");
+            }}
             onChange={(e) => {
               setInput(e.target.value);
               const ta = e.target;
@@ -191,19 +326,21 @@ export default function CalculatorApp() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                solve(input);
+                void solve(input);
               }
             }}
-            placeholder="Solve math or snap a photo…"
+            placeholder="Solve math or scan a photo…"
             aria-label="Math problem"
+            aria-describedby={syntaxIssue ? "calc-syntax-hint" : undefined}
             maxLength={300}
             className="max-h-[120px] min-w-0 flex-1 resize-none overflow-hidden bg-transparent py-2 text-[15px] leading-relaxed text-charcoal outline-none placeholder:text-text-s"
           />
           <button
-            onClick={() => solve(input)}
-            disabled={!input.trim()}
+            type="button"
+            onClick={() => void solve(input)}
+            disabled={!input.trim() || loading}
             aria-label="Solve"
-            className="mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage text-white transition-all duration-150 hover:bg-sage-dk active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sage text-white transition-all duration-150 hover:bg-sage-dk active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowUp size={18} />
           </button>
@@ -215,7 +352,7 @@ export default function CalculatorApp() {
           onClose={() => setShowCamera(false)}
           onConfirm={(text) => {
             setShowCamera(false);
-            solve(text);
+            void solve(text);
           }}
           onEdit={(text) => {
             setShowCamera(false);
