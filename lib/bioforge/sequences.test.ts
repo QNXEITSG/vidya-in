@@ -111,4 +111,51 @@ describe("analyzeSequence", () => {
     expect(analyzeSequence("")).toMatchObject({ error: expect.stringContaining("Enter a sequence") });
     expect(analyzeSequence("AT")).toMatchObject({ error: expect.stringContaining("at least 3") });
   });
+
+  it("parses FASTA headers and lowercase bases", () => {
+    const a = analyzeSequence(">My_gene\natg gcc 123\ntaa");
+    expect("error" in a).toBe(false);
+    if (!("error" in a)) {
+      expect(a.header).toBe("My_gene");
+      expect(a.clean).toBe("ATGGCCTAA");
+      expect(a.translated).toBe("MA*");
+      expect(a.stopCodons).toBe(1);
+    }
+  });
+
+  it("supports N ambiguous bases and reading frames 2 and 3", () => {
+    const a = analyzeSequence("AATGGCC", { frame: 2 });
+    expect("error" in a).toBe(false);
+    if (!("error" in a)) {
+      expect(a.translated).toBe("MA");
+      expect(a.incompleteBases).toBe(0);
+    }
+    const withN = analyzeSequence("ATGNCC");
+    expect("error" in withN).toBe(false);
+    if (!("error" in withN)) {
+      expect(withN.type).toBe("DNA");
+      expect(withN.reverseComplement).toBe("GGNCAT");
+      expect(withN.translated).toBe("MX");
+    }
+  });
+
+  it("reports bad character position and rejects sequences over 1M letters", () => {
+    const bad = analyzeSequence("ATGZCC");
+    expect("error" in bad && bad.position === 4).toBe(true);
+    const over = analyzeSequence("A".repeat(1_000_001));
+    expect("error" in over && over.error.includes("limit")).toBe(true);
+  });
+
+  it("processes a 500 KB sequence quickly", () => {
+    const seq = "ATGC".repeat(125_000);
+    const start = performance.now();
+    const res = analyzeSequence(seq);
+    const ms = performance.now() - start;
+    expect("error" in res).toBe(false);
+    if (!("error" in res)) {
+      expect(res.length).toBe(500_000);
+      expect(res.gcPercent).toBe(50);
+    }
+    expect(ms).toBeLessThan(1500);
+  });
 });
