@@ -145,8 +145,10 @@ export default function SideNav() {
 
       <aside
         aria-label="Navigation sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[268px] flex-col border-r border-brdr bg-bg pt-6 shadow-[0_12px_36px_rgba(0,0,0,0.18)] transition-transform duration-200 ease-out ${
-          open ? "translate-x-0" : "-translate-x-full pointer-events-none"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[268px] flex-col border-r border-brdr bg-bg pt-6 transition-all duration-200 ease-out ${
+          open
+            ? "visible translate-x-0 opacity-100 shadow-[0_12px_36px_rgba(0,0,0,0.18)]"
+            : "invisible -translate-x-full opacity-0 pointer-events-none"
         }`}
       >
         <div className="mb-7 flex items-center justify-between pr-3">
