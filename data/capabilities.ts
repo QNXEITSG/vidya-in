@@ -30,7 +30,7 @@ export const CAPABILITIES_DATA: CapabilityEntry[] = [
     aim: "Aims to organize facts and relations so outputs stay consistent.",
     status: "Partial",
     evidence:
-      "Explicit browser fact memory (vidya-gini-facts-v1) & local docs reader exist; knowledge graph is Planned.",
+      "Explicit browser fact memory (vidya-gini-facts-v2) & local docs reader exist; knowledge graph is Planned.",
   },
   {
     id: "reasoning",
