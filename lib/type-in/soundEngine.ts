@@ -2,9 +2,24 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private enabled = true;
+  private volume = 0.7;
+  private masterGain: GainNode | null = null;
 
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+  }
+
+  public setVolume(volume: number): void {
+    this.volume = Math.max(0, Math.min(1, volume));
+    if (this.masterGain && this.ctx) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.masterGain.gain.setValueAtTime(
+        reduced ? this.volume * 0.25 : this.volume,
+        this.ctx.currentTime,
+      );
+    }
   }
 
   public isEnabled(): boolean {
@@ -22,6 +37,13 @@ class SoundEngine {
       if (!AudioCtx) return null;
       try {
         this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.masterGain.gain.setValueAtTime(
+          reduced ? this.volume * 0.25 : this.volume,
+          this.ctx.currentTime,
+        );
+        this.masterGain.connect(this.ctx.destination);
       } catch {
         return null;
       }
@@ -32,6 +54,21 @@ class SoundEngine {
     }
 
     return this.ctx;
+  }
+
+  private getOutputNode(ctx: AudioContext): AudioNode {
+    if (!this.masterGain) {
+      this.masterGain = ctx.createGain();
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.masterGain.gain.setValueAtTime(
+        reduced ? this.volume * 0.25 : this.volume,
+        ctx.currentTime,
+      );
+      this.masterGain.connect(ctx.destination);
+    }
+    return this.masterGain;
   }
 
   private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -77,7 +114,7 @@ class SoundEngine {
     noise.connect(hp);
     hp.connect(bp);
     bp.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    noiseGain.connect(this.getOutputNode(ctx));
     noise.start(now);
     noise.stop(now + 0.042);
 
@@ -91,7 +128,7 @@ class SoundEngine {
     oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
 
     osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
+    oscGain.connect(this.getOutputNode(ctx));
     osc.start(now);
     osc.stop(now + 0.022);
   }
@@ -113,7 +150,7 @@ class SoundEngine {
     oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
 
     osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
+    oscGain.connect(this.getOutputNode(ctx));
     osc.start(now);
     osc.stop(now + 0.06);
 
@@ -130,7 +167,7 @@ class SoundEngine {
 
     noise.connect(lp);
     lp.connect(nGain);
-    nGain.connect(ctx.destination);
+    nGain.connect(this.getOutputNode(ctx));
     noise.start(now);
     noise.stop(now + 0.038);
   }
@@ -157,7 +194,7 @@ class SoundEngine {
 
     slide.connect(bp);
     bp.connect(slideGain);
-    slideGain.connect(ctx.destination);
+    slideGain.connect(this.getOutputNode(ctx));
     slide.start(now);
     slide.stop(now + 0.155);
 
@@ -182,8 +219,8 @@ class SoundEngine {
 
     bellMain.connect(mainGain);
     bellOvertone.connect(overGain);
-    mainGain.connect(ctx.destination);
-    overGain.connect(ctx.destination);
+    mainGain.connect(this.getOutputNode(ctx));
+    overGain.connect(this.getOutputNode(ctx));
 
     bellMain.start(bellTime);
     bellOvertone.start(bellTime);
@@ -210,7 +247,7 @@ class SoundEngine {
 
     noise.connect(hp);
     hp.connect(nGain);
-    nGain.connect(ctx.destination);
+    nGain.connect(this.getOutputNode(ctx));
     noise.start(now);
     noise.stop(now + 0.02);
 
@@ -224,7 +261,7 @@ class SoundEngine {
     snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
 
     snap.connect(snapGain);
-    snapGain.connect(ctx.destination);
+    snapGain.connect(this.getOutputNode(ctx));
     snap.start(now);
     snap.stop(now + 0.018);
   }

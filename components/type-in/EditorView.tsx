@@ -43,7 +43,7 @@ interface EditorViewProps {
   note: Note;
   settings: Settings;
   onChangeNote: (note: Note) => void;
-  onSaveNote: (note: Note) => void;
+  onSaveNote: (note: Note) => boolean;
   onBackHome: (latestNote: Note) => void;
   onToggleLamp: () => void;
   onUpdateSettings: (patch: Partial<Settings>) => void;
@@ -82,6 +82,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const [toolbarCollapsed, setToolbarCollapsed] = useState<boolean>(false);
   const [fontTick, setFontTick] = useState<number>(0);
   const [busyExport, setBusyExport] = useState<boolean>(false);
+  const [exportPct, setExportPct] = useState<number>(0);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("saved");
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -153,15 +155,38 @@ export const EditorView: React.FC<EditorViewProps> = ({
   ]);
 
   useEffect(() => {
+    setSaveState("saving");
     const timer = window.setTimeout(() => {
-      onSaveNote(noteRef.current);
-    }, 220);
+      const ok = onSaveNote(noteRef.current);
+      setSaveState(ok ? "saved" : "error");
+    }, 2000);
     return () => window.clearTimeout(timer);
   }, [note.text, note.font, note.paper, note.ink, onSaveNote]);
 
   useEffect(() => {
+    if (saveState !== "error") return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [saveState]);
+
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.altKey || e.ctrlKey) && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        onToggleLamp();
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [onToggleLamp]);
+
+  useEffect(() => {
     const handleSaveNow = () => {
-      onSaveNote(noteRef.current);
+      const ok = onSaveNote(noteRef.current);
+      setSaveState(ok ? "saved" : "error");
     };
     const handleVisibility = () => {
       if (document.visibilityState === "hidden") {
@@ -282,28 +307,32 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const handleDownload = async () => {
     if (!hasText || busyExport) return;
     setBusyExport(true);
+    setExportPct(10);
     try {
-      await downloadNoteCard(note, settings);
-      showToast("Saved as JPG");
+      await downloadNoteCard(note, settings, setExportPct);
+      showToast("Saved 2x JPG");
     } catch {
-      showToast("Export failed");
+      showToast("Export failed — please retry");
     } finally {
       setBusyExport(false);
+      setExportPct(0);
     }
   };
 
   const handleShare = async () => {
     if (!hasText || busyExport) return;
     setBusyExport(true);
+    setExportPct(10);
     try {
-      const outcome = await shareNoteCard(note, settings);
+      const outcome = await shareNoteCard(note, settings, setExportPct);
       if (outcome === "downloaded") {
-        showToast("Saved as JPG");
+        showToast("Saved 2x JPG");
       }
     } catch {
-      showToast("Share failed");
+      showToast("Share failed — downloaded card instead");
     } finally {
       setBusyExport(false);
+      setExportPct(0);
     }
   };
 
@@ -351,8 +380,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const afterCaret = note.text.slice(safeStart);
 
   const topChromeColor = lamp || scrolledUp ? "#E8DCEB" : inkHex;
-  const topChromeMuted =
-    lamp || scrolledUp ? "rgba(232, 220, 235, 0.72)" : hintColor;
 
   return (
     <div
@@ -379,17 +406,29 @@ export const EditorView: React.FC<EditorViewProps> = ({
             onBackHome(noteRef.current);
           }}
           aria-label="Back to Home"
-          className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/10"
         >
           <ArrowLeftIcon size={20} />
         </button>
 
         <div
-          className="text-[12px] tracking-[0.06em]"
-          style={{ color: topChromeMuted }}
+          className="flex items-center gap-2 text-[11px] tracking-[0.06em]"
+          style={{ color: topChromeColor }}
           aria-live="polite"
         >
-          {note.text.length.toLocaleString("en-US")} / 3,000
+          <span>
+            {note.text.length.toLocaleString("en-US")} / {MAX_CHARS.toLocaleString("en-US")}
+          </span>
+          <span aria-hidden>·</span>
+          <span>
+            {busyExport
+              ? `Exporting ${exportPct}%`
+              : saveState === "saving"
+                ? "Saving…"
+                : saveState === "error"
+                  ? "Save failed"
+                  : "Saved"}
+          </span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -398,8 +437,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
             disabled={!hasText || busyExport}
             onClick={handleDownload}
             aria-label="Download JPG"
-            title="Download JPG"
-            className="flex h-9 w-9 items-center justify-center rounded-full transition-opacity hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-white/10"
+            title="Download 2x JPG"
+            className="flex h-11 w-11 items-center justify-center rounded-full transition-opacity hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-white/10"
           >
             <DownloadIcon size={18} />
           </button>
@@ -409,8 +448,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
             disabled={!hasText || busyExport}
             onClick={handleShare}
             aria-label="Share JPG"
-            title="Share"
-            className="flex h-9 w-9 items-center justify-center rounded-full transition-opacity hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-white/10"
+            title="Share 2x JPG"
+            className="flex h-11 w-11 items-center justify-center rounded-full transition-opacity hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:bg-white/10"
           >
             <ShareIcon size={18} />
           </button>
@@ -500,6 +539,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
               ref={textareaRef}
               value={note.text}
               onChange={handleTextChange}
+              onBlur={() => {
+                const ok = onSaveNote(noteRef.current);
+                setSaveState(ok ? "saved" : "error");
+              }}
               onKeyDown={handleKeyDown}
               onSelect={syncSelection}
               onClick={(e) => {

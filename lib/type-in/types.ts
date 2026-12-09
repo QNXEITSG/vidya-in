@@ -8,6 +8,7 @@ export type Screen = "home" | "studio" | "editor";
 
 export interface Note {
   id: string;
+  title?: string;
   text: string;
   font: FontStyle;
   paper: PaperTint;
@@ -19,6 +20,7 @@ export interface Note {
 export interface Settings {
   lamp: boolean;
   sound: boolean;
+  soundVolume?: number;
   grain: boolean;
   defaultFont: FontStyle;
   defaultPaper: PaperTint;

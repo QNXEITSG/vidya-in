@@ -22,6 +22,7 @@ interface HomeViewProps {
   settings: Settings;
   onNewPage: () => void;
   onOpenNote: (note: Note) => void;
+  onRenameNote: (id: string, title: string) => void;
   onDeleteNote: (id: string) => void;
 }
 
@@ -43,11 +44,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
   settings,
   onNewPage,
   onOpenNote,
+  onRenameNote,
   onDeleteNote,
 }) => {
   const [containerRef, size] = useSize<HTMLDivElement>();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftTitle, setDraftTitle] = useState("");
 
   const lamp = settings.lamp;
   const inkHex = getInkHex(settings.defaultInk, lamp, false);
@@ -58,15 +61,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const handleDeleteTap = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (confirmDeleteId === id) {
-      onDeleteNote(id);
-      setConfirmDeleteId(null);
-      if (notes.length <= 1) {
-        setDrawerOpen(false);
-      }
-    } else {
-      setConfirmDeleteId(id);
+    onDeleteNote(id);
+    if (notes.length <= 1) {
+      setDrawerOpen(false);
     }
+  };
+
+  const handleExportAll = () => {
+    if (notes.length === 0) return;
+    const content = notes
+      .map((n, i) => `# ${n.title || `Page ${i + 1}`}\n\n${n.text}\n`)
+      .join("\n---\n\n");
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "type-in-saved-pages.md";
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const renderPreviewText = (note: Note, maxLines = 3) => {
@@ -123,28 +135,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </p>
         </header>
 
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={onNewPage}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onNewPage();
-            }
-          }}
           aria-label="Open a blank page"
-          className="relative z-10 flex flex-1 cursor-pointer flex-col items-center justify-center focus:outline-none"
+          className="relative z-10 flex w-full flex-1 cursor-pointer flex-col items-center justify-center focus-visible:outline-none"
         >
           <div className="mb-2 flex flex-col items-center">
-            <motion.span
-              whileTap={{ scale: 0.92 }}
-              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+            <span
+              className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5"
               style={{ color: inkHex }}
               aria-hidden="true"
             >
               <PlusIcon size={22} strokeWidth={1.7} />
-            </motion.span>
+            </span>
           </div>
 
           <div className="w-full">
@@ -154,17 +158,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
               lamp={lamp}
             />
           </div>
-        </div>
+        </button>
 
-        {latestNote && (
+        {latestNote ? (
           <div className="relative z-10 px-6 pb-5">
             <button
               type="button"
               onClick={() => {
-                setConfirmDeleteId(null);
+                setEditingId(null);
                 setDrawerOpen(true);
               }}
-              className="group relative mx-auto block w-full max-w-[330px] text-left focus:outline-none"
+              className="group relative mx-auto block min-h-[44px] w-full max-w-[330px] text-left focus-visible:outline-none"
               aria-label={`Open saved pages (${notes.length})`}
             >
               {notes.length > 1 && (
@@ -212,6 +216,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </motion.div>
             </button>
           </div>
+        ) : (
+          <div className="relative z-10 px-6 pb-5 text-center">
+            <p className="text-xs" style={{ color: hintColor }}>
+              No saved pages yet — start typing above.
+            </p>
+          </div>
         )}
       </Paper>
 
@@ -223,7 +233,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => {
-              setConfirmDeleteId(null);
               setDrawerOpen(false);
             }}
             className="absolute inset-0 z-40 flex items-end bg-black/45 backdrop-blur-[2px]"
@@ -235,7 +244,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
               transition={{ duration: 0.32, ease: TACTILE_EASE }}
               onClick={(e) => {
                 e.stopPropagation();
-                setConfirmDeleteId(null);
               }}
               className="flex max-h-[78%] w-full flex-col rounded-t-[28px] px-5 pb-5 pt-4 shadow-2xl"
               style={{
@@ -248,7 +256,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="mx-auto mb-3 h-1 w-10 rounded-full opacity-25"
                 style={{ backgroundColor: "currentColor" }}
               />
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[14px] font-bold uppercase tracking-[0.18em]">
                     Saved Pages
@@ -257,71 +265,118 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     {notes.length} {notes.length === 1 ? "page" : "pages"} in box
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10"
-                  aria-label="Close drawer"
-                >
-                  <CloseIcon size={17} />
-                </button>
+                <div className="flex items-center gap-2">
+                  {notes.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleExportAll}
+                      className="min-h-[36px] rounded-full border px-3 text-[11px] font-bold uppercase tracking-[0.08em]"
+                      style={{ borderColor, color: inkHex }}
+                    >
+                      Export all
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+                    aria-label="Close drawer"
+                  >
+                    <CloseIcon size={17} />
+                  </button>
+                </div>
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto pr-0.5">
                 {notes.map((note) => {
-                  const isConfirming = confirmDeleteId === note.id;
                   const cardBg = getPaperBg(note.paper, lamp);
                   const cardHint = getHintColor(note.paper, lamp);
                   const cardBorder = getBorderColor(note.paper, lamp);
+                  const isEditing = editingId === note.id;
 
                   return (
                     <div
                       key={note.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        onOpenNote(note);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setDrawerOpen(false);
-                          onOpenNote(note);
-                        }
-                      }}
-                      className="cursor-pointer rounded-2xl p-4 transition-transform active:scale-[0.99]"
+                      className="rounded-2xl p-4"
                       style={{
                         backgroundColor: cardBg,
                         border: `1px solid ${cardBorder}`,
                       }}
                     >
-                      <div className="mb-2 flex items-center justify-between gap-2">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px]" style={{ color: cardHint }}>
+                          {note.title ? `${note.title} · ` : ""}
                           {formatNoteDate(note.updatedAt)} ·{" "}
                           {FONTS[note.font].label}
                         </span>
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteTap(e, note.id)}
-                          aria-label={
-                            isConfirming ? "Confirm delete page" : "Delete page"
-                          }
-                          className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors"
-                          style={{
-                            backgroundColor: isConfirming
-                              ? "#DC2626"
-                              : lamp
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingId(note.id);
+                              setDraftTitle(note.title || "");
+                            }}
+                            className="min-h-[34px] rounded-full border px-2.5 text-[10px] font-bold uppercase"
+                            style={{ borderColor: cardBorder, color: cardHint }}
+                          >
+                            Rename
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteTap(e, note.id)}
+                            aria-label="Delete page"
+                            className="flex min-h-[34px] items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em]"
+                            style={{
+                              backgroundColor: lamp
                                 ? "rgba(255, 255, 255, 0.08)"
                                 : "rgba(31, 27, 36, 0.07)",
-                            color: isConfirming ? "#FFFFFF" : cardHint,
-                          }}
-                        >
-                          <TrashIcon size={13} />
-                          {isConfirming && <span>Confirm</span>}
-                        </button>
+                              color: cardHint,
+                            }}
+                          >
+                            <TrashIcon size={13} />
+                          </button>
+                        </div>
                       </div>
-                      {renderPreviewText(note, 3)}
+
+                      {isEditing ? (
+                        <div className="mb-2 flex items-center gap-2">
+                          <input
+                            type="text"
+                            aria-label="Rename page"
+                            value={draftTitle}
+                            onChange={(e) => setDraftTitle(e.target.value)}
+                            placeholder="Page title"
+                            className="h-9 flex-1 rounded-lg border px-2.5 text-xs"
+                            style={{
+                              backgroundColor: lamp ? "#1A161D" : "#FFFFFF",
+                              borderColor: cardBorder,
+                              color: inkHex,
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onRenameNote(note.id, draftTitle);
+                              setEditingId(null);
+                            }}
+                            className="min-h-[36px] rounded-full border px-3 text-[11px] font-bold"
+                            style={{ borderColor: cardBorder, color: inkHex }}
+                          >
+                            Save
+                          </button>
+                        </div>
+                      ) : null}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDrawerOpen(false);
+                          onOpenNote(note);
+                        }}
+                        className="block w-full text-left"
+                      >
+                        {renderPreviewText(note, 3)}
+                      </button>
                     </div>
                   );
                 })}

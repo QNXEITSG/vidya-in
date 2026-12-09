@@ -99,7 +99,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   Desk Lamp
                 </div>
                 <div className="text-[12px]" style={{ color: hintColor }}>
-                  Spotlight dark mode
+                  Spotlight dark mode (Alt+L)
                 </div>
               </div>
               <Switch
@@ -111,23 +111,49 @@ export const StudioView: React.FC<StudioViewProps> = ({
             </div>
 
             <div
-              className="flex items-center justify-between py-3.5"
+              className="space-y-3 py-3.5"
               style={{ borderColor }}
             >
-              <div>
-                <div className="text-[14px] font-bold" style={{ color: inkHex }}>
-                  Sound
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-[14px] font-bold" style={{ color: inkHex }}>
+                    Sound
+                  </div>
+                  <div className="text-[12px]" style={{ color: hintColor }}>
+                    Synthesized keystrokes &amp; bell (quieter under reduced motion)
+                  </div>
                 </div>
-                <div className="text-[12px]" style={{ color: hintColor }}>
-                  Synthesized keystrokes &amp; bell
-                </div>
+                <Switch
+                  checked={settings.sound}
+                  onChange={(sound) => onUpdateSettings({ sound })}
+                  label="Sound"
+                  lamp={lamp}
+                />
               </div>
-              <Switch
-                checked={settings.sound}
-                onChange={(sound) => onUpdateSettings({ sound })}
-                label="Sound"
-                lamp={lamp}
-              />
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="typein-volume"
+                  className="text-[11px] font-bold uppercase tracking-[0.1em]"
+                  style={{ color: hintColor }}
+                >
+                  Volume
+                </label>
+                <input
+                  id="typein-volume"
+                  type="range"
+                  min={0}
+                  max={100}
+                  disabled={!settings.sound}
+                  value={Math.round((settings.soundVolume ?? 0.7) * 100)}
+                  onChange={(e) =>
+                    onUpdateSettings({ soundVolume: Number(e.target.value) / 100 })
+                  }
+                  className="flex-1 accent-current"
+                />
+                <span className="w-9 text-right font-mono text-[11px]" style={{ color: hintColor }}>
+                  {Math.round((settings.soundVolume ?? 0.7) * 100)}%
+                </span>
+              </div>
             </div>
 
             <div
@@ -158,7 +184,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             >
               Default Font
             </h2>
-            <div className="grid grid-cols-3 gap-2">
+            <div role="radiogroup" aria-label="Default Font" className="grid grid-cols-3 gap-2">
               {FONT_ORDER.map((id) => {
                 const spec = FONTS[id];
                 const active = settings.defaultFont === id;
@@ -166,6 +192,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={active}
                     onClick={() => onUpdateSettings({ defaultFont: id })}
                     className="flex flex-col items-center justify-center rounded-2xl px-2 py-3 transition-all"
                     style={{
@@ -206,7 +234,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             >
               Default Paper
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div role="radiogroup" aria-label="Default Paper" className="grid grid-cols-2 gap-2">
               {PAPER_ORDER.map((id) => {
                 const spec = PAPERS[id];
                 const active = settings.defaultPaper === id;
@@ -215,6 +243,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={active}
                     onClick={() => onUpdateSettings({ defaultPaper: id })}
                     className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-all"
                     style={{
@@ -250,7 +280,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             >
               Default Ink
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div role="radiogroup" aria-label="Default Ink" className="grid grid-cols-2 gap-2">
               {INK_ORDER.map((id) => {
                 const spec = INKS[id];
                 const active = settings.defaultInk === id;
@@ -259,6 +289,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={active}
                     onClick={() => onUpdateSettings({ defaultInk: id })}
                     className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-all"
                     style={{

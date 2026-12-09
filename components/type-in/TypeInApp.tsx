@@ -12,10 +12,13 @@ import {
   deleteNote,
   loadNotes,
   loadSettings,
+  renameNote,
   resetSettings,
+  restoreNote,
   saveSettings,
   upsertNote,
 } from "@/lib/type-in/storage";
+import { useToast } from "@/components/ui/Toast";
 import {
   CHROME,
   DEFAULT_SETTINGS,
@@ -42,6 +45,7 @@ function createFreshNote(settings: Settings): Note {
 }
 
 export default function TypeInApp() {
+  const { showToast } = useToast();
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [notes, setNotes] = useState<Note[]>([]);
   const [screen, setScreen] = useState<Screen>("home");
@@ -60,7 +64,8 @@ export default function TypeInApp() {
 
   useEffect(() => {
     soundEngine.setEnabled(settings.sound);
-  }, [settings.sound]);
+    soundEngine.setVolume(settings.soundVolume ?? 0.7);
+  }, [settings.sound, settings.soundVolume]);
 
   const handleUpdateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
@@ -94,15 +99,33 @@ export default function TypeInApp() {
     setScreen("editor");
   }, []);
 
-  const handleSaveNote = useCallback((note: Note) => {
-    const nextNotes = upsertNote(note);
-    setNotes(nextNotes);
+  const handleSaveNote = useCallback((note: Note): boolean => {
+    const res = upsertNote(note);
+    setNotes(res.notes);
+    return res.writeResult.ok;
   }, []);
 
-  const handleDeleteNote = useCallback((id: string) => {
-    const nextNotes = deleteNote(id);
-    setNotes(nextNotes);
+  const handleRenameNote = useCallback((id: string, title: string) => {
+    setNotes(renameNote(id, title));
   }, []);
+
+  const handleDeleteNote = useCallback(
+    (id: string) => {
+      const target = notes.find((n) => n.id === id);
+      const nextNotes = deleteNote(id);
+      setNotes(nextNotes);
+      if (target) {
+        showToast({
+          message: "Saved page deleted.",
+          actionLabel: "Undo",
+          onAction: () => {
+            setNotes(restoreNote(target));
+          },
+        });
+      }
+    },
+    [notes, showToast],
+  );
 
   const handleEraseAllNotes = useCallback(() => {
     const nextNotes = clearAllNotes();
@@ -146,6 +169,7 @@ export default function TypeInApp() {
                     settings={settings}
                     onNewPage={handleNewPage}
                     onOpenNote={handleOpenNote}
+                    onRenameNote={handleRenameNote}
                     onDeleteNote={handleDeleteNote}
                   />
                 </motion.div>
@@ -216,7 +240,6 @@ export default function TypeInApp() {
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-opacity"
                 style={{
                   color: screen === "home" ? inkHex : hintColor,
-                  opacity: screen === "home" ? 1 : 0.72,
                 }}
               >
                 <TrayIcon size={20} strokeWidth={screen === "home" ? 2 : 1.65} />
@@ -232,7 +255,6 @@ export default function TypeInApp() {
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-opacity"
                 style={{
                   color: screen === "studio" ? inkHex : hintColor,
-                  opacity: screen === "studio" ? 1 : 0.72,
                 }}
               >
                 <CompassIcon

@@ -6,6 +6,7 @@ import {
   MAX_CHARS,
   PAPER_ORDER,
 } from "./theme";
+import { safeLocalGet, safeLocalSet, type StorageWriteResult } from "@/lib/storage";
 
 const NOTES_KEY = "type-in:notes:v1";
 const SETTINGS_KEY = "type-in:settings:v1";
@@ -20,24 +21,6 @@ function isValidPaper(val: unknown): val is PaperTint {
 
 function isValidInk(val: unknown): val is InkColor {
   return typeof val === "string" && INK_ORDER.includes(val as InkColor);
-}
-
-function safeReadStorage(key: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeWriteStorage(key: string, value: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Ignore quota or privacy-mode storage errors safely
-  }
 }
 
 function normalizeNote(raw: unknown): Note | null {
@@ -61,6 +44,7 @@ function normalizeNote(raw: unknown): Note | null {
 
   return {
     id: obj.id,
+    title: typeof obj.title === "string" ? obj.title.trim().slice(0, 60) : undefined,
     text,
     font: isValidFont(obj.font) ? obj.font : DEFAULT_SETTINGS.defaultFont,
     paper: isValidPaper(obj.paper) ? obj.paper : DEFAULT_SETTINGS.defaultPaper,
@@ -71,7 +55,7 @@ function normalizeNote(raw: unknown): Note | null {
 }
 
 export function loadNotes(): Note[] {
-  const raw = safeReadStorage(NOTES_KEY);
+  const raw = safeLocalGet(NOTES_KEY);
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -85,27 +69,44 @@ export function loadNotes(): Note[] {
   }
 }
 
-export function saveNotes(notes: Note[]): void {
+export function saveNotes(notes: Note[]): StorageWriteResult {
   const clean = notes
     .filter((n) => n.text.trim().length > 0)
     .map((n) => ({ ...n, text: n.text.slice(0, MAX_CHARS) }))
     .sort((a, b) => b.updatedAt - a.updatedAt);
-  safeWriteStorage(NOTES_KEY, JSON.stringify(clean));
+  return safeLocalSet(NOTES_KEY, JSON.stringify(clean));
 }
 
-export function upsertNote(note: Note): Note[] {
+export function upsertNote(note: Note): {
+  notes: Note[];
+  writeResult: StorageWriteResult;
+} {
   const existing = loadNotes().filter((n) => n.id !== note.id);
   if (note.text.trim().length === 0) {
-    saveNotes(existing);
-    return existing;
+    const writeResult = saveNotes(existing);
+    return { notes: existing, writeResult };
   }
   const normalized: Note = {
     ...note,
     text: note.text.slice(0, MAX_CHARS),
   };
   const next = [normalized, ...existing].sort((a, b) => b.updatedAt - a.updatedAt);
+  const writeResult = saveNotes(next);
+  return { notes: next, writeResult };
+}
+
+export function renameNote(id: string, title: string): Note[] {
+  const cleanTitle = title.trim().slice(0, 60);
+  const next = loadNotes().map((n) =>
+    n.id === id ? { ...n, title: cleanTitle || undefined } : n,
+  );
   saveNotes(next);
   return next;
+}
+
+export function restoreNote(note: Note): Note[] {
+  const { notes } = upsertNote(note);
+  return notes;
 }
 
 export function deleteNote(id: string): Note[] {
@@ -120,7 +121,7 @@ export function clearAllNotes(): Note[] {
 }
 
 export function loadSettings(): Settings {
-  const raw = safeReadStorage(SETTINGS_KEY);
+  const raw = safeLocalGet(SETTINGS_KEY);
   if (!raw) return { ...DEFAULT_SETTINGS };
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -129,6 +130,13 @@ export function loadSettings(): Settings {
     return {
       lamp: typeof obj.lamp === "boolean" ? obj.lamp : DEFAULT_SETTINGS.lamp,
       sound: typeof obj.sound === "boolean" ? obj.sound : DEFAULT_SETTINGS.sound,
+      soundVolume:
+        typeof obj.soundVolume === "number" &&
+        Number.isFinite(obj.soundVolume) &&
+        obj.soundVolume >= 0 &&
+        obj.soundVolume <= 1
+          ? obj.soundVolume
+          : DEFAULT_SETTINGS.soundVolume,
       grain: typeof obj.grain === "boolean" ? obj.grain : DEFAULT_SETTINGS.grain,
       defaultFont: isValidFont(obj.defaultFont)
         ? obj.defaultFont
@@ -145,8 +153,8 @@ export function loadSettings(): Settings {
   }
 }
 
-export function saveSettings(settings: Settings): void {
-  safeWriteStorage(SETTINGS_KEY, JSON.stringify(settings));
+export function saveSettings(settings: Settings): StorageWriteResult {
+  return safeLocalSet(SETTINGS_KEY, JSON.stringify(settings));
 }
 
 export function resetSettings(): Settings {

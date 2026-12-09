@@ -342,20 +342,30 @@ function drawLampSpotlight(
   }
 }
 
-export function formatExportFilename(date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const yyyy = date.getFullYear();
-  const mm = pad(date.getMonth() + 1);
-  const dd = pad(date.getDate());
-  const hh = pad(date.getHours());
-  const min = pad(date.getMinutes());
-  return `type-in-${yyyy}${mm}${dd}-${hh}${min}.jpg`;
+export function sanitizeExportFilename(text: string): string {
+  const cleaned = (text || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 5)
+    .join("-")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return `${cleaned || "type-in-note"}.jpg`;
+}
+
+export function formatExportFilename(noteText = ""): string {
+  return sanitizeExportFilename(noteText);
 }
 
 export async function renderNoteCardBlob(
   note: Note,
   settings: Settings,
+  onProgress?: (pct: number) => void,
 ): Promise<Blob> {
+  onProgress?.(10);
   const fontSpec = FONTS[note.font];
   const resolvedFamily = resolveCanvasFontFamily(note.font);
   const fontStr = `${fontSpec.weight} ${fontSpec.sizePx}px ${resolvedFamily}`;
@@ -371,6 +381,7 @@ export async function renderNoteCardBlob(
     }
   }
 
+  onProgress?.(30);
   const measureCanvas = document.createElement("canvas");
   const mctx = measureCanvas.getContext("2d");
   if (!mctx) {
@@ -382,13 +393,17 @@ export async function renderNoteCardBlob(
   const paragraphs = note.text.split("\n");
   const wrappedLines: WrappedLine[] = [];
 
-  for (const para of paragraphs) {
-    const visualLines = wrapParagraph(mctx, para, maxTextWidth);
+  for (let pi = 0; pi < paragraphs.length; pi += 1) {
+    const visualLines = wrapParagraph(mctx, paragraphs[pi], maxTextWidth);
     for (const lineStr of visualLines) {
       wrappedLines.push({ segments: segmentInkText(lineStr) });
     }
+    if (pi > 0 && pi % 40 === 0) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
   }
 
+  onProgress?.(60);
   const contentHeight =
     TOP_PADDING + Math.max(1, wrappedLines.length) * LINE_HEIGHT_PX + BOTTOM_PADDING;
   const logicalHeight = Math.max(MIN_LOGICAL_HEIGHT, contentHeight);
@@ -428,9 +443,11 @@ export async function renderNoteCardBlob(
     drawPaperGrain(ctx, LOGICAL_WIDTH, logicalHeight);
   }
 
+  onProgress?.(85);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
+        onProgress?.(100);
         if (blob) resolve(blob);
         else reject(new Error("Failed to encode JPG"));
       },
@@ -455,9 +472,10 @@ function triggerBrowserDownload(blob: Blob, filename: string): void {
 export async function downloadNoteCard(
   note: Note,
   settings: Settings,
+  onProgress?: (pct: number) => void,
 ): Promise<string> {
-  const blob = await renderNoteCardBlob(note, settings);
-  const filename = formatExportFilename();
+  const blob = await renderNoteCardBlob(note, settings, onProgress);
+  const filename = formatExportFilename(note.title || note.text);
   triggerBrowserDownload(blob, filename);
   return filename;
 }
@@ -465,9 +483,10 @@ export async function downloadNoteCard(
 export async function shareNoteCard(
   note: Note,
   settings: Settings,
+  onProgress?: (pct: number) => void,
 ): Promise<"shared" | "downloaded" | "cancelled"> {
-  const blob = await renderNoteCardBlob(note, settings);
-  const filename = formatExportFilename();
+  const blob = await renderNoteCardBlob(note, settings, onProgress);
+  const filename = formatExportFilename(note.title || note.text);
   const file = new File([blob], filename, { type: "image/jpeg" });
 
   const nav = navigator as Navigator & {

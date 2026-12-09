@@ -8,7 +8,7 @@ import type {
   Settings,
 } from "./types";
 
-export const MAX_CHARS = 3000;
+export const MAX_CHARS = 40000;
 export const LINE_HEIGHT_PX = 30;
 export const PAGE_PADDING_X = 36;
 export const TACTILE_EASE = [0.22, 1, 0.36, 1] as const;
@@ -168,6 +168,7 @@ export const INK_ORDER: InkColor[] = ["charcoal", "sepia", "midnight", "plum"];
 export const DEFAULT_SETTINGS: Settings = {
   lamp: false,
   sound: true,
+  soundVolume: 0.7,
   grain: true,
   defaultFont: "typewriter",
   defaultPaper: "lavender",
