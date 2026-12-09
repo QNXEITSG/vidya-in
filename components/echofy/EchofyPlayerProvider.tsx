@@ -578,6 +578,12 @@ export default function EchofyPlayerProvider({
         const tag = document.createElement("script");
         tag.id = "echofy-yt-iframe-api";
         tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        tag.onerror = () => {
+          setLastError(
+            "The audio player script could not load. Check your network or content blocker and retry.",
+          );
+        };
         document.head.appendChild(tag);
       }
     }

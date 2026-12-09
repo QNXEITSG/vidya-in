@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import SideNav from "@/components/SideNav";
 import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
 import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
+import OfflineBanner from "@/components/OfflineBanner";
 import { buildPageMetadata } from "@/lib/metadata";
 
 const inter = Inter({
@@ -72,6 +73,7 @@ export default function RootLayout({
               playing across every client-side navigation */}
           <EchofyPlayerProvider>
             <SideNav />
+            <OfflineBanner />
             <main>{children}</main>
             <EchofyMiniPlayer />
           </EchofyPlayerProvider>

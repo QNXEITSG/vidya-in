@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import {
   ChevronUp,
   Heart,
+  Music2,
   Pause,
   Play,
   Radio,
@@ -20,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useEchofyPlayer } from "./EchofyPlayerProvider";
+import SafeImage from "@/components/SafeImage";
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
@@ -75,10 +77,15 @@ export default function EchofyMiniPlayer() {
 
       <div className="flex items-center gap-3 p-3">
         <div className="aspect-square h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-cream">
-          <img
+          <SafeImage
             src={current.thumbnail}
             alt=""
             className="h-full w-full object-cover"
+            fallback={
+              <div className="flex h-full w-full items-center justify-center text-sage">
+                <Music2 size={18} aria-hidden />
+              </div>
+            }
           />
         </div>
 
