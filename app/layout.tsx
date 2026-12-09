@@ -10,8 +10,11 @@ import { buildPageMetadata } from "@/lib/metadata";
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
+  adjustFontFallback: true,
+  preload: true,
 });
 
 const courierPrime = Courier_Prime({
@@ -19,6 +22,8 @@ const courierPrime = Courier_Prime({
   weight: ["400", "700"],
   variable: "--font-courier-prime",
   display: "swap",
+  adjustFontFallback: true,
+  preload: false,
 });
 
 const dancingScript = Dancing_Script({
@@ -26,6 +31,8 @@ const dancingScript = Dancing_Script({
   weight: ["500"],
   variable: "--font-dancing-script",
   display: "swap",
+  adjustFontFallback: true,
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -63,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
