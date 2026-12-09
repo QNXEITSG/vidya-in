@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import BrainModule from "@/components/BrainModule";
@@ -6,6 +7,16 @@ import Reveal from "@/components/Reveal";
 import TypeInLaunchBanner from "@/components/TypeInLaunchBanner";
 import AppsFeatureShowcase from "@/components/AppsFeatureShowcase";
 import { CAPABILITIES } from "@/lib/capabilities";
+import { buildPageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "VIDYA — Independent Software & Local AI",
+  description:
+    "Built in India. An independent software suite spanning GINI local AI, TYPE.IN writing studio, Sangeet music rooms, biology, planning, math & space.",
+  path: "/",
+  ogImage: "/og/home.png",
+  ogAlt: "VIDYA — Everything begins with knowledge, architectural preview card",
+});
 
 const HERO_INDEX = [
   { code: "01", label: "GINI", meta: "Local Intelligence", href: "/gini" },

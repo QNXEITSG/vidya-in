@@ -3,12 +3,16 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { CAPABILITIES } from "@/lib/capabilities";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "VIDYA Lab — Intelligence Research & Architecture",
+export const metadata: Metadata = buildPageMetadata({
+  title: "VIDYA Lab — Cognitive AI Architecture",
   description:
-    "How VIDYA's AI thinks: the twelve capabilities behind GINI, VIDYA's AI assistant — understanding, knowledge, reasoning, planning and more.",
-};
+    "Twelve cognitive capabilities behind GINI — understanding, structured knowledge, reasoning, planning, verification, and learning goals.",
+  path: "/lab",
+  ogImage: "/og/lab.png",
+  ogAlt: "VIDYA Lab twelve cognitive capabilities overview",
+});
 
 const SECTIONS = [
   {

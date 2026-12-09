@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Courier_Prime, Dancing_Script, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import SideNav from "@/components/SideNav";
 import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
 import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
+import { buildPageMetadata } from "@/lib/metadata";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -26,20 +27,29 @@ const dancingScript = Dancing_Script({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAFAF8" },
+    { media: "(prefers-color-scheme: dark)", color: "#141412" },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: {
-    default: "VIDYA — Built in India. Built to last.",
-    template: "%s — VIDYA",
-  },
-  description:
-    "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like TYPE.IN, Sangeet, BIO FORGE, PLANNER and CALCULATOR. Made in India, made affordable, made to last.",
-  openGraph: {
-    title: "VIDYA — Built in India. Built to last.",
+  ...buildPageMetadata({
+    title: "VIDYA — Independent Software & Local AI",
     description:
-      "VIDYA is an Indian technology company building independent intelligence — from its AI assistant GINI to standalone projects like TYPE.IN, Sangeet, BIO FORGE, PLANNER and CALCULATOR.",
-    type: "website",
-    locale: "en_IN",
-    siteName: "VIDYA",
+      "Built in India. An independent software suite spanning GINI local AI, TYPE.IN writing studio, Sangeet music rooms, biology, planning, math & space.",
+    path: "/",
+    ogImage: "/og/home.png",
+    ogAlt: "VIDYA — Everything begins with knowledge, architectural preview card",
+  }),
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
