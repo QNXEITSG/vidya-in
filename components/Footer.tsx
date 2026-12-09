@@ -27,9 +27,16 @@ const COLS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Connect",
     links: [
+      { label: "Contact", url: "/contact" },
       { label: "GitHub", url: "https://github.com/Vidya-Inc/vidya-in" },
       { label: "Instagram", url: "https://www.instagram.com/qnxeitsg/" },
-      { label: "Contact", url: "mailto:anmolsrivastav93@gmail.com" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", url: "/privacy" },
+      { label: "Terms", url: "/terms" },
     ],
   },
 ];
@@ -38,13 +45,13 @@ export default function Footer() {
   return (
     <footer className="border-t border-brdr bg-[#141412] text-[#EDEBE4]">
       <div className="mx-auto max-w-content px-6 py-12 md:px-12 md:py-14">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           {COLS.map((col) =>
             col.links.length > 0 ? (
               <div key={col.title}>
-                <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8A59B]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8A59B]">
                   {col.title}
-                </h4>
+                </p>
                 <ul className="mt-4 space-y-2.5">
                   {col.links.map((link) => {
                     const external = link.url.startsWith("http");
