@@ -6,6 +6,7 @@ import SideNav from "@/components/SideNav";
 import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
 import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 import OfflineBanner from "@/components/OfflineBanner";
+import NavigationFeedback from "@/components/NavigationFeedback";
 import { ToastProvider } from "@/components/ui/Toast";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -87,6 +88,7 @@ export default function RootLayout({
             {/* ECHOFY: the hidden player lives at the root so music keeps
                 playing across every client-side navigation */}
             <EchofyPlayerProvider>
+              <NavigationFeedback />
               <SideNav />
               <OfflineBanner />
               <main id="main-content" tabIndex={-1} className="outline-none">

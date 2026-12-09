@@ -59,7 +59,8 @@ export default function EchofyMiniPlayer() {
 
   return (
     <div
-      className="msg-in fixed bottom-4 left-4 right-4 z-50 overflow-hidden rounded-2xl border border-brdr bg-card shadow-[0_12px_32px_rgba(0,0,0,0.18)] md:left-auto md:w-[410px]"
+      data-no-print="true"
+      className="msg-in fixed bottom-4 left-4 right-4 z-toast overflow-hidden rounded-2xl border border-brdr bg-card shadow-lg md:left-auto md:w-[410px]"
       role="region"
       aria-label="Sangeet mini player"
     >

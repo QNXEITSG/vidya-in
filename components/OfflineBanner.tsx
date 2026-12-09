@@ -28,7 +28,8 @@ export default function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-saffron/60 bg-card px-4 py-2.5 text-[12px] text-charcoal shadow-lg"
+      data-no-print="true"
+      className="fixed bottom-4 left-1/2 z-toast flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-warning/60 bg-card px-4 py-2.5 text-xs text-charcoal shadow-lg"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <WifiOff size={14} className="shrink-0 text-saffron" aria-hidden />
