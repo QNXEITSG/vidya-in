@@ -6,6 +6,7 @@ import SideNav from "@/components/SideNav";
 import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
 import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 import OfflineBanner from "@/components/OfflineBanner";
+import { ToastProvider } from "@/components/ui/Toast";
 import { buildPageMetadata } from "@/lib/metadata";
 
 const inter = Inter({
@@ -76,22 +77,24 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${courierPrime.variable} ${dancingScript.variable} font-sans antialiased`}>
         <ThemeProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-charcoal focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-bg focus:shadow-lg"
-          >
-            Skip to content
-          </a>
-          {/* ECHOFY: the hidden player lives at the root so music keeps
-              playing across every client-side navigation */}
-          <EchofyPlayerProvider>
-            <SideNav />
-            <OfflineBanner />
-            <main id="main-content" tabIndex={-1} className="outline-none">
-              {children}
-            </main>
-            <EchofyMiniPlayer />
-          </EchofyPlayerProvider>
+          <ToastProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-skip focus:rounded-full focus:bg-charcoal focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-bg focus:shadow-lg"
+            >
+              Skip to content
+            </a>
+            {/* ECHOFY: the hidden player lives at the root so music keeps
+                playing across every client-side navigation */}
+            <EchofyPlayerProvider>
+              <SideNav />
+              <OfflineBanner />
+              <main id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+              </main>
+              <EchofyMiniPlayer />
+            </EchofyPlayerProvider>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>
