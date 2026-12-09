@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import HeroStage3D from "./HeroStage3D";
@@ -45,10 +45,6 @@ function DistanceGate({
   return <group ref={ref}>{children}</group>;
 }
 
-/**
- * Continuous GSAP-driven 3D camera rig interpolating smoothly along
- * DOM-calibrated cosmic waypoints, or zooming smoothly into a clicked planet.
- */
 function CameraFlightRig({
   scrollProgressRef,
   sectionStopsRef,
@@ -85,7 +81,6 @@ function CameraFlightRig({
     const p = Math.max(0, Math.min(1, smoothScroll.current));
     const stops = sectionStopsRef.current;
 
-    // Focused planet zoom-in inside Scene 2
     const planetVec = selectedPlanetKey
       ? planetPositionsRef.current[selectedPlanetKey]
       : undefined;
@@ -156,11 +151,6 @@ function CameraFlightRig({
     camera.lookAt(currentLook);
   });
 
-  useEffect(() => {
-    camera.position.set(...JOURNEY_SECTIONS[0].cameraPos);
-    camera.lookAt(...JOURNEY_SECTIONS[0].lookAt);
-  }, [camera]);
-
   return null;
 }
 
@@ -181,6 +171,7 @@ export default function SpaceCanvas({
   galaxyZoom,
   galaxyDragRotRef,
   missionProgressRef,
+  onContextLost,
 }: {
   quality: QualityTier;
   isLight: boolean;
@@ -189,7 +180,7 @@ export default function SpaceCanvas({
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   solarPaused: boolean;
   solarSpeed: number;
-  selectedPlanetKey: string | null;
+  selectedPlanetKey: PlanetSpec["key"] | null;
   onSelectPlanet: (key: PlanetSpec["key"]) => void;
   activeBlackHoleKey: BlackHoleSpec["key"];
   probeRunId: number;
@@ -198,85 +189,115 @@ export default function SpaceCanvas({
   galaxyZoom: number;
   galaxyDragRotRef: React.MutableRefObject<{ rx: number; ry: number }>;
   missionProgressRef: React.MutableRefObject<number>;
+  onContextLost?: () => void;
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const planetPositionsRef = useRef<Record<string, THREE.Vector3>>({});
+  const [tabVisible, setTabVisible] = useState(true);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.02 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const active = tabVisible && inView;
 
   return (
-    <Canvas
-      dpr={quality.dpr}
-      camera={{ fov: 50, near: 0.1, far: 450, position: [0, 0.3, 15.5] }}
-      gl={{
-        antialias: !quality.isWeakDevice,
-        alpha: true,
-        powerPreference: "high-performance",
-      }}
-      style={{ width: "100%", height: "100%" }}
-    >
-      <CameraFlightRig
-        scrollProgressRef={scrollProgressRef}
-        sectionStopsRef={sectionStopsRef}
-        pointerRef={pointerRef}
-        reducedMotion={quality.reducedMotion}
-        selectedPlanetKey={selectedPlanetKey}
-        planetPositionsRef={planetPositionsRef}
-      />
-
-      {/* Scene 1: Global Parallax Starfield, Shooting Stars & Hero Constellation */}
-      <HeroStage3D
-        quality={quality}
-        isLight={isLight}
-        scrollProgressRef={scrollProgressRef}
-        pointerRef={pointerRef}
-      />
-
-      {/* Scene 2: Solar System */}
-      <DistanceGate originZ={SOLAR_ORIGIN[2]} minDelta={-6} maxDelta={25}>
-        <SolarSystem3D
-          quality={quality}
-          isLight={isLight}
-          paused={solarPaused}
-          speedMultiplier={solarSpeed}
+    <div ref={wrapRef} className="h-full w-full">
+      <Canvas
+        dpr={quality.dpr}
+        frameloop={active ? "always" : "never"}
+        camera={{ fov: 50, near: 0.1, far: 450, position: [0, 0.3, 15.5] }}
+        gl={{
+          antialias: !quality.isWeakDevice,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (e) => {
+              e.preventDefault();
+              onContextLost?.();
+            },
+            { once: true },
+          );
+        }}
+        style={{ width: "100%", height: "100%" }}
+      >
+        <CameraFlightRig
+          scrollProgressRef={scrollProgressRef}
+          sectionStopsRef={sectionStopsRef}
+          pointerRef={pointerRef}
+          reducedMotion={quality.reducedMotion}
           selectedPlanetKey={selectedPlanetKey}
-          onSelectPlanet={onSelectPlanet}
           planetPositionsRef={planetPositionsRef}
         />
-      </DistanceGate>
 
-      {/* Scene 3: Black Holes & Gravitational Lensing */}
-      <DistanceGate originZ={BLACK_HOLE_ORIGIN[2]} minDelta={-6} maxDelta={26}>
-        <BlackHoles3D
+        <HeroStage3D
           quality={quality}
           isLight={isLight}
-          activeKey={activeBlackHoleKey}
-          probeRunId={probeRunId}
-          onProbeUpdate={onProbeUpdate}
+          scrollProgressRef={scrollProgressRef}
+          pointerRef={pointerRef}
         />
-      </DistanceGate>
 
-      {/* Scene 4: Spiral, Elliptical & Irregular Galaxies */}
-      <DistanceGate originZ={GALAXY_ORIGIN[2]} minDelta={-6} maxDelta={28}>
-        <Galaxies3D
-          quality={quality}
-          isLight={isLight}
-          activeKey={activeGalaxyKey}
-          zoom={galaxyZoom}
-          dragRotationRef={galaxyDragRotRef}
-        />
-      </DistanceGate>
+        <DistanceGate originZ={SOLAR_ORIGIN[2]} minDelta={-6} maxDelta={25}>
+          <SolarSystem3D
+            quality={quality}
+            isLight={isLight}
+            paused={solarPaused}
+            speedMultiplier={solarSpeed}
+            selectedPlanetKey={selectedPlanetKey}
+            onSelectPlanet={onSelectPlanet}
+            planetPositionsRef={planetPositionsRef}
+          />
+        </DistanceGate>
 
-      {/* Scene 5: Scroll-Driven Launch Sequence */}
-      <DistanceGate originZ={MISSIONS_ORIGIN[2]} minDelta={-6} maxDelta={26}>
-        <Missions3D
-          quality={quality}
-          isLight={isLight}
-          missionProgressRef={missionProgressRef}
-        />
-      </DistanceGate>
+        <DistanceGate originZ={BLACK_HOLE_ORIGIN[2]} minDelta={-6} maxDelta={26}>
+          <BlackHoles3D
+            quality={quality}
+            isLight={isLight}
+            activeKey={activeBlackHoleKey}
+            probeRunId={probeRunId}
+            onProbeUpdate={onProbeUpdate}
+          />
+        </DistanceGate>
 
-      {/* Scene 6: Cosmic Web Finale */}
-      <DistanceGate originZ={FINALE_ORIGIN[2]} minDelta={-14} maxDelta={34}>
-        <CosmicWeb3D quality={quality} isLight={isLight} />
-      </DistanceGate>
-    </Canvas>
+        <DistanceGate originZ={GALAXY_ORIGIN[2]} minDelta={-6} maxDelta={28}>
+          <Galaxies3D
+            quality={quality}
+            isLight={isLight}
+            activeKey={activeGalaxyKey}
+            zoom={galaxyZoom}
+            dragRotationRef={galaxyDragRotRef}
+          />
+        </DistanceGate>
+
+        <DistanceGate originZ={MISSIONS_ORIGIN[2]} minDelta={-6} maxDelta={26}>
+          <Missions3D
+            quality={quality}
+            isLight={isLight}
+            missionProgressRef={missionProgressRef}
+          />
+        </DistanceGate>
+
+        <DistanceGate originZ={FINALE_ORIGIN[2]} minDelta={-14} maxDelta={34}>
+          <CosmicWeb3D quality={quality} isLight={isLight} />
+        </DistanceGate>
+      </Canvas>
+    </div>
   );
 }

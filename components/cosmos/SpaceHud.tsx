@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Award, Compass, Info, Volume2, VolumeX } from "lucide-react";
+import { Award, Compass, HelpCircle, Info, Volume2, VolumeX } from "lucide-react";
 import type { CameraWaypoint } from "./sections";
 import { DISCOVERY_CATALOG } from "./badges";
+import type { QualityLevel } from "./deviceTier";
 import styles from "./Cosmos.module.css";
 
 export default function SpaceHud({
@@ -12,14 +13,21 @@ export default function SpaceHud({
   soundOn,
   onToggleSound,
   discoveredIds,
+  qualityLevel,
+  onQualityChange,
+  webglFallback,
 }: {
   activeSection: CameraWaypoint;
   distanceText: string;
   soundOn: boolean;
   onToggleSound: () => void;
   discoveredIds: string[];
+  qualityLevel: QualityLevel;
+  onQualityChange: (level: QualityLevel) => void;
+  webglFallback: boolean;
 }) {
   const [showScaleNote, setShowScaleNote] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   return (
     <header
@@ -44,7 +52,7 @@ export default function SpaceHud({
         </div>
       </div>
 
-      {/* Right telemetry pills: distance (mobile), not-to-scale notice, badges, sound */}
+      {/* Right telemetry pills: distance (mobile), quality, scale note, help, badges, sound */}
       <div className="pointer-events-auto flex flex-wrap items-center gap-2">
         <span
           className={`${styles.glassPanel} inline-flex items-center rounded-full px-3 py-1 font-mono text-[10px] tabular-nums text-[var(--sp-accent)] sm:hidden`}
@@ -52,10 +60,31 @@ export default function SpaceHud({
           {distanceText}
         </span>
 
+        {!webglFallback && (
+          <label
+            className={`${styles.glassPanel} inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--sp-muted)]`}
+          >
+            <span className="sr-only">Graphics quality</span>
+            <select
+              aria-label="Graphics quality"
+              value={qualityLevel}
+              onChange={(e) => onQualityChange(e.target.value as QualityLevel)}
+              className="cursor-pointer bg-transparent font-mono text-[10px] uppercase text-[var(--sp-fg)] focus:outline-none"
+            >
+              <option value="low" className="bg-[#090d18] text-white">Low</option>
+              <option value="medium" className="bg-[#090d18] text-white">Med</option>
+              <option value="high" className="bg-[#090d18] text-white">High</option>
+            </select>
+          </label>
+        )}
+
         <div className="relative">
           <button
             type="button"
-            onClick={() => setShowScaleNote((v) => !v)}
+            onClick={() => {
+              setShowHelp(false);
+              setShowScaleNote((v) => !v);
+            }}
             aria-expanded={showScaleNote}
             className={`${styles.glassPanel} inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--sp-muted)] transition-colors hover:text-[var(--sp-fg)]`}
           >
@@ -69,8 +98,40 @@ export default function SpaceHud({
               className={`${styles.glassStrong} absolute right-0 top-10 z-50 w-64 rounded-xl p-3 text-[11px] leading-relaxed text-[var(--sp-muted)] shadow-xl`}
             >
               Orbital radii and cosmic separations are compressed so all objects
-              stay visible together. Numeric facts and ratios come from NASA &amp;
-              ISRO datasets.
+              stay visible together. Numeric facts come from NASA, ESA, IAU &amp; ISRO datasets.
+            </div>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setShowScaleNote(false);
+              setShowHelp((v) => !v);
+            }}
+            aria-expanded={showHelp}
+            aria-label="Keyboard and touch controls"
+            className={`${styles.glassPanel} inline-flex h-8 items-center gap-1 rounded-full px-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--sp-muted)] transition-colors hover:text-[var(--sp-fg)]`}
+          >
+            <HelpCircle size={12} />
+            <span className="hidden md:inline">Controls</span>
+          </button>
+          {showHelp && (
+            <div
+              role="dialog"
+              aria-label="Flight controls"
+              className={`${styles.glassStrong} absolute right-0 top-10 z-50 w-64 rounded-xl p-3 text-[11px] leading-relaxed text-[var(--sp-muted)] shadow-xl`}
+            >
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--sp-fg)]">
+                Navigation &amp; Controls
+              </p>
+              <ul className="mt-1.5 space-y-1">
+                <li>Scroll or swipe vertically to travel between stages</li>
+                <li>Keys J / K jump to next or previous stage</li>
+                <li>Key P pauses or resumes planetary orbits</li>
+                <li>Click any planet or use the mini-map to inspect</li>
+              </ul>
             </div>
           )}
         </div>

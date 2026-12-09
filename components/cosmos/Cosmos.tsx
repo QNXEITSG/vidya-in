@@ -2,8 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import SpaceHud from "./SpaceHud";
@@ -16,13 +14,21 @@ import FinaleOverlay from "./FinaleOverlay";
 import type { ProbeTelemetry } from "./BlackHoles3D";
 import { spaceAudio } from "./audio";
 import { loadDiscoveries, saveDiscovery } from "./badges";
-import type {
-  BlackHoleSpec,
-  GalaxySpec,
-  MissionSpec,
-  PlanetSpec,
+import {
+  PLANETS,
+  MISSIONS,
+  type BlackHoleSpec,
+  type GalaxySpec,
+  type MissionSpec,
+  type PlanetSpec,
 } from "./data";
-import { detectQualityTier, type QualityTier } from "./deviceTier";
+import {
+  detectBatterySaver,
+  detectQualityTier,
+  hasWebGLSupport,
+  type QualityLevel,
+  type QualityTier,
+} from "./deviceTier";
 import {
   JOURNEY_SECTIONS,
   formatTelemetryDistance,
@@ -35,12 +41,10 @@ const LazySpaceCanvas = dynamic(() => import("./SpaceCanvas"), {
   loading: () => null,
 });
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
- * VIDYA × SPACE — Interactive WebGL + GSAP ScrollTrigger cosmic voyage
- * spanning all 6 stages: Hero -> Solar System -> Black Holes -> Galaxies ->
- * Missions & Scale -> Cosmic Web Finale & Quiz.
+ * VIDYA × SPACE — Interactive cosmic voyage spanning 6 stages.
+ * Defers Three.js & GSAP initialization until after initial visible paint
+ * so hero typography appears immediately and WebGL fallback always works.
  */
 export default function Cosmos() {
   const { theme } = useTheme();
@@ -54,7 +58,12 @@ export default function Cosmos() {
   const pointerRef = useRef({ x: 0, y: 0 });
   const rafHudRef = useRef<number | null>(null);
 
+  const [qualityOverride, setQualityOverride] = useState<QualityLevel | undefined>(undefined);
+  const [batterySaver, setBatterySaver] = useState(false);
   const [quality, setQuality] = useState<QualityTier>(() => detectQualityTier());
+  const [engineReady, setEngineReady] = useState(false);
+  const [webglFallback, setWebglFallback] = useState(false);
+
   const [progress, setProgress] = useState(0);
   const [sectionStops, setSectionStops] = useState<number[]>(() =>
     JOURNEY_SECTIONS.map((s) => s.stopAt),
@@ -95,10 +104,48 @@ export default function Cosmos() {
     useState<MissionSpec["key"]>("chandrayaan3");
 
   useEffect(() => {
-    setQuality(detectQualityTier());
     setDiscoveredIds(loadDiscoveries());
+    let active = true;
+    void detectBatterySaver().then((lowBat) => {
+      if (!active) return;
+      setBatterySaver(lowBat);
+      setQuality(detectQualityTier(qualityOverride, lowBat));
+    });
     return () => {
+      active = false;
       spaceAudio.stop();
+    };
+  }, [qualityOverride]);
+
+  useEffect(() => {
+    setQuality(detectQualityTier(qualityOverride, batterySaver));
+  }, [qualityOverride, batterySaver]);
+
+  // Lazy mount the 3D scene engine after initial hero poster paint
+  useEffect(() => {
+    if (!hasWebGLSupport()) {
+      setWebglFallback(true);
+      return;
+    }
+    let cancelled = false;
+    const arm = () => {
+      if (!cancelled) setEngineReady(true);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(arm, { timeout: 220 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const t = window.setTimeout(arm, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
     };
   }, []);
 
@@ -106,7 +153,7 @@ export default function Cosmos() {
     setDiscoveredIds(saveDiscovery(id));
   }, []);
 
-  // Measure exact normalized DOM section offsets so HUD, Mini-Map & 3D Camera stay synced
+  // Measure DOM section offsets so HUD, Mini-Map & 3D Camera stay synced
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -131,66 +178,119 @@ export default function Cosmos() {
     };
   }, []);
 
-  // GSAP ScrollTrigger continuous flight progress (0..1)
+  // Dynamically load GSAP ScrollTrigger once mounted (falls back to native scroll handler immediately)
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: quality.reducedMotion ? 0 : 0.85,
-      onUpdate: (self) => {
-        scrollProgressRef.current = self.progress;
-        const stops = sectionStopsRef.current;
-        if (self.progress > (stops[2] ?? 0.4) - 0.04) {
-          setSelectedPlanetKey(null);
-        }
-        if (self.progress < (stops[4] ?? 0.72) - 0.1) {
-          manualMissionScrubRef.current = false;
-        }
-        if (!manualMissionScrubRef.current) {
-          const mStart = Math.max(0, (stops[4] ?? 0.7) - 0.04);
-          const mEnd = Math.max(mStart + 0.08, (stops[5] ?? 1) - 0.02);
-          const derived = Math.max(
-            0,
-            Math.min(1, (self.progress - mStart) / (mEnd - mStart)),
-          );
-          missionProgressRef.current = derived;
-        }
+    const syncFromScroll = (p: number) => {
+      scrollProgressRef.current = p;
+      const stops = sectionStopsRef.current;
+      if (p > (stops[2] ?? 0.4) - 0.04) {
+        setSelectedPlanetKey(null);
+      }
+      if (p < (stops[4] ?? 0.72) - 0.1) {
+        manualMissionScrubRef.current = false;
+      }
+      if (!manualMissionScrubRef.current) {
+        const mStart = Math.max(0, (stops[4] ?? 0.7) - 0.04);
+        const mEnd = Math.max(mStart + 0.08, (stops[5] ?? 1) - 0.02);
+        const derived = Math.max(
+          0,
+          Math.min(1, (p - mStart) / (mEnd - mStart)),
+        );
+        missionProgressRef.current = derived;
+      }
 
-        if (rafHudRef.current === null) {
-          rafHudRef.current = requestAnimationFrame(() => {
-            rafHudRef.current = null;
-            setProgress(scrollProgressRef.current);
-            if (!manualMissionScrubRef.current) {
-              setMissionProgress(missionProgressRef.current);
-            }
+      if (rafHudRef.current === null) {
+        rafHudRef.current = requestAnimationFrame(() => {
+          rafHudRef.current = null;
+          setProgress(scrollProgressRef.current);
+          if (!manualMissionScrubRef.current) {
+            setMissionProgress(missionProgressRef.current);
+          }
+        });
+      }
+    };
+
+    let triggerKill: (() => void) | null = null;
+    let cancelled = false;
+
+    const onNativeScroll = () => {
+      const maxScroll = Math.max(1, track.scrollHeight - window.innerHeight);
+      syncFromScroll(Math.max(0, Math.min(1, window.scrollY / maxScroll)));
+    };
+
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+
+    if (engineReady && !webglFallback) {
+      void (async () => {
+        try {
+          const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+            import("gsap"),
+            import("gsap/ScrollTrigger"),
+          ]);
+          if (cancelled) return;
+          gsap.registerPlugin(ScrollTrigger);
+          const trigger = ScrollTrigger.create({
+            trigger: track,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: quality.reducedMotion ? 0 : 0.85,
+            onUpdate: (self) => syncFromScroll(self.progress),
           });
+          triggerKill = () => trigger.kill();
+        } catch {
+          // native scroll handler already active
         }
-      },
-    });
+      })();
+    }
 
     return () => {
-      trigger.kill();
+      cancelled = true;
+      window.removeEventListener("scroll", onNativeScroll);
+      triggerKill?.();
       if (rafHudRef.current !== null) {
         cancelAnimationFrame(rafHudRef.current);
       }
     };
+  }, [engineReady, webglFallback, quality.reducedMotion]);
+
+  // Escape & J/K scene stepping + Space pause toggle
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") {
+        setSelectedPlanetKey(null);
+        return;
+      }
+      if (e.key.toLowerCase() === "p") {
+        setSolarPaused((v) => !v);
+        return;
+      }
+      if (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k") {
+        const curIdx = JOURNEY_SECTIONS.findIndex((_, i) => {
+          const nextStop = sectionStopsRef.current[i + 1] ?? 1.01;
+          return scrollProgressRef.current < nextStop - 0.04;
+        });
+        const base = curIdx === -1 ? JOURNEY_SECTIONS.length - 1 : curIdx;
+        const nextIdx =
+          e.key.toLowerCase() === "j"
+            ? Math.min(JOURNEY_SECTIONS.length - 1, base + 1)
+            : Math.max(0, base - 1);
+        const el = document.getElementById(`space-${JOURNEY_SECTIONS[nextIdx].id}`);
+        el?.scrollIntoView({
+          behavior: quality.reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [quality.reducedMotion]);
 
-  // Escape closes focused planet zoom
-  useEffect(() => {
-    if (!selectedPlanetKey) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedPlanetKey(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selectedPlanetKey]);
-
-  // Pointer parallax + device orientation tilt (graceful permission fallback)
+  // Pointer parallax + device orientation tilt
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       if (window.innerWidth === 0 || window.innerHeight === 0) return;
@@ -305,41 +405,53 @@ export default function Cosmos() {
 
   return (
     <div className={styles.spaceRoot}>
-      {/* Full-viewport lazy-loaded Three.js stage */}
-      <div className={styles.canvasLayer} aria-hidden="true">
-        <Suspense fallback={null}>
-          <LazySpaceCanvas
-            quality={quality}
-            isLight={isLight}
-            scrollProgressRef={scrollProgressRef}
-            sectionStopsRef={sectionStopsRef}
-            pointerRef={pointerRef}
-            solarPaused={solarPaused}
-            solarSpeed={solarSpeed}
-            selectedPlanetKey={selectedPlanetKey}
-            onSelectPlanet={handleSelectPlanet}
-            activeBlackHoleKey={activeBlackHoleKey}
-            probeRunId={probeRunId}
-            onProbeUpdate={setProbeTelemetry}
-            activeGalaxyKey={activeGalaxyKey}
-            galaxyZoom={galaxyZoom}
-            galaxyDragRotRef={galaxyDragRotRef}
-            missionProgressRef={missionProgressRef}
-          />
-        </Suspense>
+      {/* Lightweight poster while 3D engine lazy-loads, or clean fallback if WebGL is unavailable */}
+      <div
+        className={styles.canvasLayer}
+        aria-hidden="true"
+        style={{
+          background: isLight
+            ? "radial-gradient(ellipse at 50% 30%, #e7edf8 0%, #d4dff2 55%, #c5d3ea 100%)"
+            : "radial-gradient(ellipse at 50% 30%, #101935 0%, #070b18 60%, #03050c 100%)",
+        }}
+      >
+        {engineReady && !webglFallback && (
+          <Suspense fallback={null}>
+            <LazySpaceCanvas
+              quality={quality}
+              isLight={isLight}
+              scrollProgressRef={scrollProgressRef}
+              sectionStopsRef={sectionStopsRef}
+              pointerRef={pointerRef}
+              solarPaused={solarPaused}
+              solarSpeed={solarSpeed}
+              selectedPlanetKey={selectedPlanetKey}
+              onSelectPlanet={handleSelectPlanet}
+              activeBlackHoleKey={activeBlackHoleKey}
+              probeRunId={probeRunId}
+              onProbeUpdate={setProbeTelemetry}
+              activeGalaxyKey={activeGalaxyKey}
+              galaxyZoom={galaxyZoom}
+              galaxyDragRotRef={galaxyDragRotRef}
+              missionProgressRef={missionProgressRef}
+              onContextLost={() => setWebglFallback(true)}
+            />
+          </Suspense>
+        )}
       </div>
 
-      {/* Persistent Pilot Telemetry HUD + Side Mini-Map */}
       <SpaceHud
         activeSection={telemetry.section}
         distanceText={telemetry.distanceText}
         soundOn={soundOn}
         onToggleSound={handleToggleSound}
         discoveredIds={discoveredIds}
+        qualityLevel={quality.level}
+        onQualityChange={setQualityOverride}
+        webglFallback={webglFallback}
       />
       <SpaceMiniMap activeId={telemetry.section.id} onJump={jumpToSection} />
 
-      {/* Continuous Scroll Journey Spine */}
       <div ref={trackRef} className={styles.scrollTrack}>
         {/* SCENE 1 — HERO */}
         <section
@@ -353,12 +465,23 @@ export default function Cosmos() {
             <p className={styles.heroKicker}>
               Pilot Flight 01 · Departure From Earth
             </p>
-            <h1 className="sr-only">VIDYA × SPACE — Explore the Cosmos</h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--sp-fg)] sm:text-3xl">
+              VIDYA × SPACE
+            </h1>
             <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--sp-fg)] sm:text-base">
               A continuous outward voyage through our Solar System, relativistic
               black holes, deep galaxies, humanity&apos;s spacecraft, and the
               cosmic web.
             </p>
+            {webglFallback && (
+              <p
+                role="status"
+                className="mt-3 rounded-xl border border-[var(--sp-border)] bg-black/20 px-3 py-2 text-xs text-[var(--sp-muted)]"
+              >
+                3D WebGL view is unavailable on this browser — all interactive facts, calculators,
+                and mission timelines below remain active in text mode.
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
@@ -371,7 +494,7 @@ export default function Cosmos() {
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--sp-muted)]">
                 {tiltEnabled
                   ? "Tilt & Scroll active"
-                  : "Move pointer or scroll"}
+                  : "Move pointer, J/K keys, or scroll"}
               </span>
             </div>
           </div>
@@ -452,6 +575,30 @@ export default function Cosmos() {
             onReplay={() => jumpToSection("hero")}
           />
         </section>
+
+        {/* Screen-reader and crawler semantic summary of all astronomical facts & mission sources */}
+        <aside className="sr-only" aria-label="Astronomical fact reference">
+          <h2>Solar System &amp; Space Mission Reference (NASA, ESA, IAU &amp; ISRO)</h2>
+          <p>
+            Visual orbital distances and planet sizes in 3D are artistic approximations for
+            visibility. All numerical values below are taken verbatim from public NASA, ESA,
+            IAU, and ISRO fact sheets.
+          </p>
+          <ul>
+            {PLANETS.map((p) => (
+              <li key={p.key}>
+                {p.name}: sidereal period {p.periodDays} Earth days, relative surface gravity{" "}
+                {p.gravityRatio}g, axial tilt {p.axialTiltDeg} degrees.
+              </li>
+            ))}
+            {MISSIONS.map((m) => (
+              <li key={m.key}>
+                {m.agency} {m.name} ({m.launchDate}): {m.destination}, {m.distanceLabel} —{" "}
+                {m.summary}
+              </li>
+            ))}
+          </ul>
+        </aside>
       </div>
     </div>
   );
