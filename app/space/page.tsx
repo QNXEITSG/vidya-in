@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Cosmos from "@/components/cosmos/Cosmos";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "VIDYA × SPACE — Explore the Cosmos",
+export const metadata: Metadata = buildPageMetadata({
+  title: "VIDYA × SPACE — Interactive Cosmos Journey",
   description:
-    "An interactive journey through the solar system, black holes, and galaxies — every scene clickable, every fact real.",
-};
+    "Travel from the Solar System through black holes, galaxies, and NASA/ISRO space missions in an interactive 3D cosmos experience.",
+  path: "/space",
+  ogImage: "/og/space.png",
+  ogAlt: "VIDYA × SPACE interactive 3D cosmos journey preview",
+});
 
 export default function SpacePage() {
   return <Cosmos />;

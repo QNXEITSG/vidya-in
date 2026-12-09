@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import EchofyApp from "@/components/echofy/EchofyApp";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "SANGEET — Audio Intelligence",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Sangeet — Music & Shared Jam Rooms | VIDYA",
   description:
-    "VIDYA's music home page — stream from YouTube Music with a full player, Start a Jam listening rooms, search, albums, playlists, and background playback across the whole site.",
-};
+    "Stream music distraction-free with a persistent player, playlists, search, and 6-digit Start a Jam synchronized listening rooms.",
+  path: "/sangeet",
+  ogImage: "/og/sangeet.png",
+  ogAlt: "Sangeet audio streaming and Jam rooms preview",
+});
 
 export default function SangeetPage() {
   return <EchofyApp />;

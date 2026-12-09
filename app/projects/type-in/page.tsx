@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProjectVision from "@/components/ProjectVision";
 import { getProject } from "@/lib/projects";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "TYPE.IN — Tactile Typewriter",
+export const metadata: Metadata = buildPageMetadata({
+  title: "TYPE.IN Overview — App Details | VIDYA",
   description:
-    "A tactile typewriter and poetry studio with carriage mechanics, desk lamp spotlight, custom inks, and JPG card export.",
-};
+    "Overview of TYPE.IN, VIDYA's tactile mechanical typewriter and poetry studio with carriage sound and 2x JPG card export.",
+  path: "/projects/type-in",
+  ogImage: "/og/projects-type-in.png",
+  ogAlt: "TYPE.IN project overview preview",
+});
 
 export default function TypeInProjectPage() {
   const project = getProject("type-in");

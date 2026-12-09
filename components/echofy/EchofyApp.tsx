@@ -43,6 +43,7 @@ import type {
   EchofyTrack,
 } from "@/lib/echofy/types";
 import { useEchofyPlayer } from "./EchofyPlayerProvider";
+import SafeImage from "@/components/SafeImage";
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
@@ -105,18 +106,17 @@ function TrackCard({
       className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-xl border border-brdr bg-card text-left transition-colors duration-150 hover:border-text-s sm:w-44"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-cream">
-        {track.thumbnail ? (
-          <img
-            src={track.thumbnail}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-sage">
-            <Music2 size={28} />
-          </div>
-        )}
+        <SafeImage
+          src={track.thumbnail}
+          alt=""
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          loading="lazy"
+          fallback={
+            <div className="flex h-full w-full items-center justify-center text-sage">
+              <Music2 size={28} aria-hidden />
+            </div>
+          }
+        />
         <span
           className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-charcoal text-bg transition-opacity ${
             playing ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -157,18 +157,17 @@ function CollectionCard({
       className="group flex w-40 shrink-0 flex-col overflow-hidden rounded-xl border border-brdr bg-card text-left transition-colors duration-150 hover:border-text-s sm:w-44"
     >
       <div className="aspect-square w-full overflow-hidden bg-cream">
-        {item.thumbnail ? (
-          <img
-            src={item.thumbnail}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-sage">
-            <ListMusic size={28} />
-          </div>
-        )}
+        <SafeImage
+          src={item.thumbnail}
+          alt=""
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          loading="lazy"
+          fallback={
+            <div className="flex h-full w-full items-center justify-center text-sage">
+              <ListMusic size={28} aria-hidden />
+            </div>
+          }
+        />
       </div>
       <div className="flex flex-1 flex-col p-3">
         <p
@@ -219,11 +218,16 @@ function TrackRow({
           </span>
         )}
         <div className="aspect-square h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-cream">
-          <img
+          <SafeImage
             src={track.thumbnail}
             alt=""
             className="h-full w-full object-cover"
             loading="lazy"
+            fallback={
+              <div className="flex h-full w-full items-center justify-center text-sage">
+                <Music2 size={16} aria-hidden />
+              </div>
+            }
           />
         </div>
         <span className="min-w-0 flex-1">
@@ -813,10 +817,15 @@ export default function EchofyApp() {
             <div className="grid items-center gap-6 lg:grid-cols-12">
               <div className="flex items-center gap-4 lg:col-span-5">
                 <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl border border-brdr bg-cream sm:w-28">
-                  <img
+                  <SafeImage
                     src={player.current.thumbnail}
                     alt=""
                     className="h-full w-full object-cover"
+                    fallback={
+                      <div className="flex h-full w-full items-center justify-center text-sage">
+                        <Music2 size={28} aria-hidden />
+                      </div>
+                    }
                   />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1176,10 +1185,15 @@ export default function EchofyApp() {
                 <div className="flex flex-wrap items-end gap-5">
                   {collection.thumbnail && (
                     <div className="aspect-square h-32 w-32 shrink-0 overflow-hidden rounded-2xl border border-brdr bg-cream shadow sm:h-40 sm:w-40">
-                      <img
+                      <SafeImage
                         src={collection.thumbnail}
                         alt=""
                         className="h-full w-full object-cover"
+                        fallback={
+                          <div className="flex h-full w-full items-center justify-center text-sage">
+                            <ListMusic size={34} aria-hidden />
+                          </div>
+                        }
                       />
                     </div>
                   )}
@@ -1313,10 +1327,15 @@ export default function EchofyApp() {
           <div className="mx-auto grid max-w-content grid-cols-12 items-center gap-3 px-6 py-2.5 md:px-12">
             <div className="col-span-6 flex min-w-0 items-center gap-3 sm:col-span-5 lg:col-span-4">
               <div className="aspect-square h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-cream">
-                <img
+                <SafeImage
                   src={player.current?.thumbnail}
                   alt=""
                   className="h-full w-full object-cover"
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center text-sage">
+                      <Music2 size={18} aria-hidden />
+                    </div>
+                  }
                 />
               </div>
               <div className="min-w-0 flex-1">

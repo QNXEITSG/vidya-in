@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import PlannerApp from "@/components/planner/PlannerApp";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "PLANNER — Strategic Planning",
+export const metadata: Metadata = buildPageMetadata({
+  title: "PLANNER — Structured Goal Roadmaps | VIDYA",
   description:
-    "Turn a goal, a deadline and your available time into an ordered plan with milestones, tasks and hour estimates — checkable, exportable, saved in your browser.",
-};
+    "Turn any goal, deadline, and daily hour budget into ordered milestones and checkable tasks saved privately in your browser.",
+  path: "/planner",
+  ogImage: "/og/planner.png",
+  ogAlt: "PLANNER structured goal roadmap preview",
+});
 
 export default function PlannerPage() {
   return <PlannerApp />;

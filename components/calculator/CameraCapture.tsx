@@ -232,7 +232,17 @@ export default function CameraCapture({
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img ref={imgRef} src={captured} alt="Captured problem" className="block w-full" />
+              <img
+                ref={imgRef}
+                src={captured}
+                alt="Captured problem"
+                onError={() => {
+                  setCaptured(null);
+                  setCameraError("Could not display that image. Please retake or upload another photo.");
+                  setPhase("camera");
+                }}
+                className="block w-full"
+              />
               {sel && (
                 <div
                   aria-hidden

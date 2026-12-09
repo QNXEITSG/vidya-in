@@ -13,12 +13,14 @@ export default function ThemeToggle() {
   return (
     <>
       <button
+        type="button"
         onClick={() => {
           const next = theme === "light" ? "dark" : "light";
           toggle();
           setAnnouncement(`Switched to ${next} theme`);
         }}
-        aria-label="Toggle theme"
+        aria-label="Toggle color theme"
+        aria-pressed={theme === "dark"}
         className="flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[12px] text-text-s transition-colors duration-150 hover:bg-cream hover:text-charcoal"
       >
         <span className="flex items-center gap-2.5">
