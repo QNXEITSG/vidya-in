@@ -9,10 +9,7 @@ const isRateLimited = createRateLimiter(5, 60_000);
 /**
  * Contact submission handler.
  * Supports origin checking, per-IP rate limiting, honeypot trap, and validation.
- *
- * TODO (Stage 1 OPEN QUESTION): Set server-side CONTACT_WEBHOOK_URL (or email
- * delivery provider credentials) in Vercel environment variables and confirm the
- * branded VIDYA contact inbox address.
+ * Delivery forwards to server-side CONTACT_WEBHOOK_URL when configured.
  */
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
@@ -91,10 +88,8 @@ export async function POST(req: Request) {
       );
     }
   } else {
-    // TODO: Wire CONTACT_WEBHOOK_URL or an email relay once destination inbox is confirmed.
-    console.info("[contact] accepted submission", {
-      nameLength: parsed.data.name.length,
-      messageLength: parsed.data.message.length,
+    console.info("[contact] validation passed; webhook relay not configured", {
+      delivered: false,
       timestamp: new Date().toISOString(),
     });
   }

@@ -10,7 +10,9 @@ export default function DeleteGiniDataButton() {
   function wipeGiniData() {
     try {
       window.localStorage.removeItem("vidya-gini-uid-v1");
+      window.localStorage.removeItem("vidya-gini-uid-v2");
       window.localStorage.removeItem("vidya-gini-facts-v1");
+      window.localStorage.removeItem("vidya-gini-facts-v2");
       window.sessionStorage.removeItem("vidya-gini-local-token-v1");
     } catch {
       // ignore unavailable storage

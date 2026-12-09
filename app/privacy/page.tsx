@@ -13,9 +13,6 @@ export const metadata: Metadata = buildPageMetadata({
   ogAlt: "VIDYA Privacy Policy overview",
 });
 
-// TODO (Stage 1 OPEN QUESTION): Confirm final server-log / contact inbox retention
-// window, self-hosted GINI DB retention policy, and privacy contact inbox.
-
 export default function PrivacyPage() {
   return (
     <>
@@ -39,16 +36,17 @@ export default function PrivacyPage() {
                 1. GINI Assistant &amp; Memory
               </h2>
               <p className="mt-2">
-                In your browser, GINI stores an anonymous random identifier (
+                In your browser, GINI stores a versioned anonymous random identifier (
                 <code className="font-mono text-[13px] text-charcoal">
-                  vidya-gini-uid-v1
+                  vidya-gini-uid-v2
                 </code>
-                ) and up to 30 facts you explicitly ask it to remember (
+                ) and up to 30 facts you save (
                 <code className="font-mono text-[13px] text-charcoal">
-                  vidya-gini-facts-v1
+                  vidya-gini-facts-v2
                 </code>
-                ) in <code className="font-mono text-[13px] text-charcoal">localStorage</code>,
-                plus an ephemeral session token (
+                ) in <code className="font-mono text-[13px] text-charcoal">localStorage</code>{" "}
+                (alongside automatic migration from earlier v1 keys), plus an
+                ephemeral session token (
                 <code className="font-mono text-[13px] text-charcoal">
                   vidya-gini-local-token-v1
                 </code>
@@ -79,10 +77,11 @@ export default function PrivacyPage() {
                 never requested). Captured or uploaded images are cropped and
                 read locally on your device using{" "}
                 <code className="font-mono text-[13px] text-charcoal">tesseract.js</code>.
-                Images are not uploaded to VIDYA servers. Only your last solved
-                expression and answer remain in browser storage (
+                Images are not uploaded to VIDYA servers. Only your recent
+                calculation history (last 20 solved expressions) stays in
+                browser storage (
                 <code className="font-mono text-[13px] text-charcoal">
-                  vidya-calculator-last
+                  vidya-calculator-history-v2
                 </code>
                 ).
               </p>
@@ -145,10 +144,11 @@ export default function PrivacyPage() {
                   <strong>Stays in your browser:</strong> theme choice (
                   <code className="font-mono text-[13px]">vidya-theme</code>),
                   PLANNER goals &amp; checkboxes (
-                  <code className="font-mono text-[13px]">vidya-planner-v1</code>),
+                  <code className="font-mono text-[13px]">vidya-planner-v2</code>),
                   VIDYA × SPACE discovery badges (
                   <code className="font-mono text-[13px]">vidya-space-discoveries-v1</code>
-                  ), and optional Web Audio ambient sound.
+                  ), BIO FORGE sequences in your active Web Worker tab, and
+                  optional Web Audio ambient sound.
                 </li>
                 <li>
                   <strong>Sent to server endpoints when used:</strong> PLANNER
@@ -169,11 +169,13 @@ export default function PrivacyPage() {
               </h2>
               <p className="mt-2">
                 Data stored in <code className="font-mono text-[13px] text-charcoal">localStorage</code>{" "}
-                stays on your device until you clear it. Server-side transient
-                requests (such as PLANNER, BIO FORGE, and contact submissions)
-                are kept only as long as required to process your request and
-                maintain service security; formal hosted retention schedules are
-                being finalized as VIDYA exits prototype stage.
+                persists on your device until you clear it with browser
+                controls or the Delete button below. Transient Sangeet Jam room
+                entries expire automatically from server memory (45 seconds for
+                inactive listeners, 60 seconds after a room ends). Contact form
+                submissions are forwarded only to our configured delivery hook
+                when enabled, and server logs omit prompt text, email addresses,
+                and sequences.
               </p>
               <DeleteGiniDataButton />
             </section>
