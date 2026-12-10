@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import HeroStage3D from "./HeroStage3D";
@@ -13,9 +13,9 @@ import Galaxies3D, { GALAXY_ORIGIN } from "./Galaxies3D";
 import Missions3D, { MISSIONS_ORIGIN } from "./Missions3D";
 import CosmicWeb3D, { FINALE_ORIGIN } from "./CosmicWeb3D";
 import {
-  PLANETS,
   type BlackHoleSpec,
   type GalaxySpec,
+  PLANETS,
   type PlanetSpec,
 } from "./data";
 import { JOURNEY_SECTIONS } from "./sections";

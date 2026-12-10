@@ -16,13 +16,13 @@ import {
 } from "./icons";
 import { Switch } from "./Switch";
 import {
-  FONTS,
   FONT_ORDER,
+  FONTS,
+  getBorderColor,
+  getInkHex,
   INKS,
   PAPERS,
   TACTILE_EASE,
-  getBorderColor,
-  getInkHex,
 } from "@/lib/type-in/theme";
 import type {
   FontStyle,

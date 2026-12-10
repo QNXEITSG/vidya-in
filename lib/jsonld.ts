@@ -1,4 +1,4 @@
-import { SITE_URL, resolveCanonicalUrl } from "@/lib/metadata";
+import { resolveCanonicalUrl, SITE_URL } from "@/lib/metadata";
 import { INSTAGRAM_URL, REPO_URL } from "@/data/footer";
 
 export function buildOrganizationJsonLd() {

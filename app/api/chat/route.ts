@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { isAllowedOrigin, clientIp, createRateLimiter } from "@/lib/api-guard";
+import { clientIp, createRateLimiter, isAllowedOrigin } from "@/lib/api-guard";
 import {
+  type ChatMessage,
   generateReply,
   getGiniBackendStatus,
   LLMConfigError,
   LLMUpstreamError,
-  type ChatMessage,
 } from "@/lib/llm";
 import type { MemoryFact } from "@/lib/gini/fast-tools";
 

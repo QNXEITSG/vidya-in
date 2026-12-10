@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardCopy } from "lucide-react";
 import {
-  parseSafeMarkdown,
   type InlineSpan,
+  parseSafeMarkdown,
 } from "@/lib/gini/safe-markdown";
 
 function CopyCodeButton({ code }: { code: string }) {

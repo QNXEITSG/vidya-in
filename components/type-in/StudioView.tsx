@@ -5,16 +5,16 @@ import { Paper } from "./Paper";
 import { Switch } from "./Switch";
 import { CheckIcon } from "./icons";
 import {
-  FONTS,
   FONT_ORDER,
-  INKS,
-  INK_ORDER,
-  PAPERS,
-  PAPER_ORDER,
+  FONTS,
   getBorderColor,
   getHintColor,
   getInkHex,
   getSurfaceBg,
+  INK_ORDER,
+  INKS,
+  PAPER_ORDER,
+  PAPERS,
 } from "@/lib/type-in/theme";
 import type { Settings } from "@/lib/type-in/types";
 

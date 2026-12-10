@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "mathjs";
-import { solveMath, type MathOutcome } from "./engine";
+import { type MathOutcome, solveMath } from "./engine";
 
 const ok = (r: MathOutcome) => {
   if (!r.ok) throw new Error(`expected ok, got error: ${r.error}`);

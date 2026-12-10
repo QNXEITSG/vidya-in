@@ -4,7 +4,9 @@ const eslintConfig = [
   ...nextCoreWebVitals,
   {
     rules: {
-      // Explicit hooks, accessibility, and import hygiene
+      // Explicit hooks, accessibility, and import hygiene (J2)
+      "no-console": ["error", { allow: ["warn", "error"] }],
+      "sort-imports": ["warn", { ignoreCase: true, ignoreDeclarationSort: true }],
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       // Disable React 19 Compiler experimental rules (app runs React 18.3 + Three.js R3F)
@@ -21,6 +23,7 @@ const eslintConfig = [
       "playwright-report/**",
       "test-results/**",
       "public/sw.js",
+      "scripts/**",
     ],
   },
 ];

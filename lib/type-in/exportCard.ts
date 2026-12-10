@@ -1,10 +1,10 @@
-import { segmentInkText, type InkSegment } from "./ink";
+import { type InkSegment, segmentInkText } from "./ink";
 import {
   FONTS,
-  LINE_HEIGHT_PX,
-  PAGE_PADDING_X,
   getInkHex,
   getPaperBg,
+  LINE_HEIGHT_PX,
+  PAGE_PADDING_X,
   resolveCanvasFontFamily,
 } from "./theme";
 import type { Note, Settings } from "./types";

@@ -17,17 +17,17 @@ import { segmentInkText } from "@/lib/type-in/ink";
 import { trackEvent } from "@/lib/observability/analytics";
 import {
   CHROME,
+  cycleValue,
   FONTS,
+  getHintColor,
+  getInkHex,
+  getPageTextStyle,
   INK_ORDER,
   MAX_CHARS,
   PAGE_PADDING_X,
   PAPER_ORDER,
-  TACTILE_EASE,
-  cycleValue,
-  getHintColor,
-  getInkHex,
-  getPageTextStyle,
   resolveCanvasFontFamily,
+  TACTILE_EASE,
 } from "@/lib/type-in/theme";
 import { useSize, useVisualViewport } from "@/lib/type-in/useSize";
 import { soundEngine } from "@/lib/type-in/soundEngine";

@@ -18,10 +18,10 @@ import {
   annotateMilestones,
   explainPlanValidation,
   fallbackPlan,
-  planToIcs,
-  planTotalHours,
   type Plan,
   type PlanMilestone,
+  planToIcs,
+  planTotalHours,
 } from "@/lib/planner/generate";
 import {
   readVersionedStorage,

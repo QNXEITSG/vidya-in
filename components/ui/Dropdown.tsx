@@ -1,13 +1,13 @@
 "use client";
 
 import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useId,
   useRef,
   useState,
-  type FocusEvent,
-  type KeyboardEvent,
-  type ReactNode,
 } from "react";
 import { ChevronDown } from "lucide-react";
 

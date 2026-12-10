@@ -13,10 +13,10 @@
  */
 
 import {
+  type MemoryFact,
   tryFastpath,
   tryMath,
   tryMemoryIntent,
-  type MemoryFact,
 } from "./gini/fast-tools";
 import { countLocalDocs, searchLocalDocs } from "./gini/local-docs";
 

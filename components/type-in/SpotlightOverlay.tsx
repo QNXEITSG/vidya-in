@@ -4,9 +4,9 @@ import React from "react";
 import { motion } from "framer-motion";
 import { segmentInkText } from "@/lib/type-in/ink";
 import {
-  TACTILE_EASE,
   getInkHex,
   getPageTextStyle,
+  TACTILE_EASE,
 } from "@/lib/type-in/theme";
 import type { FontStyle, InkColor } from "@/lib/type-in/types";
 

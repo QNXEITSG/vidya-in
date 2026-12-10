@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  isAllowedOrigin,
   clientIp,
   createRateLimiter,
+  isAllowedOrigin,
 } from "@/lib/api-guard";
 import { fetchHome } from "@/lib/echofy/innertube";
 

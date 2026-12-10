@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  type FocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   useEffect,
   useId,
   useRef,
   useState,
-  type FocusEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";

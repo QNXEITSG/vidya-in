@@ -9,7 +9,7 @@
  * can never put an unvalidated plan in front of the user.
  */
 
-import { daysUntil, validatePlan, type Plan, type PlanInput } from "./generate";
+import { daysUntil, type Plan, type PlanInput, validatePlan } from "./generate";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEFAULT_MODEL = "openai/gpt-oss-120b";

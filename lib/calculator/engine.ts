@@ -16,12 +16,12 @@
  */
 
 import {
+  derivative,
+  factorial,
+  format,
+  type MathNode,
   parse,
   simplify,
-  derivative,
-  format,
-  factorial,
-  type MathNode,
 } from "mathjs";
 import nerdamer from "nerdamer";
 import "nerdamer/Algebra.js";

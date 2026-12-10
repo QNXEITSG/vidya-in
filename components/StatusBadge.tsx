@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/CardBadge";
-import { BADGES, type BadgeKey } from "@/data/badges";
+import { type BadgeKey, BADGES } from "@/data/badges";
 
 export default function StatusBadge({
   kind,

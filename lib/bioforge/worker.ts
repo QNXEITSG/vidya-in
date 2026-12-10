@@ -1,4 +1,4 @@
-import { analyzeSequence, type AnalyzeOptions } from "./sequences";
+import { type AnalyzeOptions, analyzeSequence } from "./sequences";
 
 type WorkerRequest = {
   id: number;

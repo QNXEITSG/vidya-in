@@ -88,7 +88,7 @@ export async function POST(req: Request) {
       );
     }
   } else {
-    console.info("[contact] validation passed; webhook relay not configured", {
+    console.warn("[contact] validation passed; CONTACT_WEBHOOK_URL relay not configured", {
       delivered: false,
       timestamp: new Date().toISOString(),
     });

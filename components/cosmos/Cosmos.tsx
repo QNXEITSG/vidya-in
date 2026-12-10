@@ -15,11 +15,11 @@ import type { ProbeTelemetry } from "./BlackHoles3D";
 import { spaceAudio } from "./audio";
 import { loadDiscoveries, saveDiscovery } from "./badges";
 import {
-  PLANETS,
-  MISSIONS,
   type BlackHoleSpec,
   type GalaxySpec,
+  MISSIONS,
   type MissionSpec,
+  PLANETS,
   type PlanetSpec,
 } from "./data";
 import {
@@ -30,8 +30,8 @@ import {
   type QualityTier,
 } from "./deviceTier";
 import {
-  JOURNEY_SECTIONS,
   formatTelemetryDistance,
+  JOURNEY_SECTIONS,
   type JourneySectionId,
 } from "./sections";
 import styles from "./Cosmos.module.css";
