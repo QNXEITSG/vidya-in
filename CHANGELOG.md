@@ -2,7 +2,9 @@
 
 All notable changes to VIDYA Frontend (`https://vidyainc.vercel.app`) are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
-## [1.0.0] - 2026-12-09
+## [1.0.0] - 2026-12-10
+
+> **Release tag:** `git tag -a v1.0.0 -m "VIDYA v1.0.0" && git push origin v1.0.0`
 
 ### Added (Stage 2 — Full Production Readiness)
 - Shared design tokens, fluid typography with `swap` font loading, and accessible reusable UI primitive components (`components/ui/*`).
