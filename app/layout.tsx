@@ -4,7 +4,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import SideNav from "@/components/SideNav";
 import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
-import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 import OfflineBanner from "@/components/OfflineBanner";
 import NavigationFeedback from "@/components/NavigationFeedback";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
@@ -100,7 +99,6 @@ export default function RootLayout({
               <main id="main-content" tabIndex={-1} className="outline-none">
                 {children}
               </main>
-              <EchofyMiniPlayer />
             </EchofyPlayerProvider>
           </ToastProvider>
         </ThemeProvider>

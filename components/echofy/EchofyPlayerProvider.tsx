@@ -6,6 +6,7 @@
  * participants, host-only playback control, and live timestamp matching).
  */
 
+import dynamic from "next/dynamic";
 import {
   createContext,
   useCallback,
@@ -15,7 +16,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { usePathname } from "next/navigation";
 import type { EchofyTrack } from "@/lib/echofy/types";
 import { trackEvent } from "@/lib/observability/analytics";
 import {
@@ -24,6 +24,8 @@ import {
   type JamJoinResponse,
   type JamPublicState,
 } from "@/lib/echofy/jam-types";
+
+const EchofyMiniPlayer = dynamic(() => import("./EchofyMiniPlayer"), { ssr: false });
 
 type YTLoadArg = string | { videoId: string; startSeconds?: number };
 
@@ -161,7 +163,6 @@ export default function EchofyPlayerProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const playerRef = useRef<YTPlayer | null>(null);
   const readyRef = useRef(false);
   const [ready, setReady] = useState(false);
@@ -265,17 +266,12 @@ export default function EchofyPlayerProvider({
     }
   }, []);
 
-  // Lazy-load the YouTube IFrame API only when Sangeet is visited or playback/Jam starts.
+  // Lazy-load the YouTube IFrame API only when playback or a Jam starts.
   useEffect(() => {
-    if (
-      pathname.startsWith("/sangeet") ||
-      pathname.startsWith("/echofy") ||
-      Boolean(current) ||
-      Boolean(jam)
-    ) {
+    if (Boolean(current) || Boolean(jam)) {
       setPlayerRequested(true);
     }
-  }, [pathname, current, jam]);
+  }, [current, jam]);
 
   // Preload ONLY the next track thumbnail image.
   useEffect(() => {
@@ -1333,6 +1329,7 @@ export default function EchofyPlayerProvider({
   return (
     <PlayerContext.Provider value={value}>
       {children}
+      {current && <EchofyMiniPlayer />}
       <div
         aria-hidden="true"
         style={{
