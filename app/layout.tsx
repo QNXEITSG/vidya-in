@@ -8,6 +8,8 @@ import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 import OfflineBanner from "@/components/OfflineBanner";
 import NavigationFeedback from "@/components/NavigationFeedback";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
+import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
+import GlobalErrorListeners from "@/components/GlobalErrorListeners";
 import { ToastProvider } from "@/components/ui/Toast";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -91,6 +93,8 @@ export default function RootLayout({
             <EchofyPlayerProvider>
               <NavigationFeedback />
               <WebVitalsReporter />
+              <ServiceWorkerRegistrar />
+              <GlobalErrorListeners />
               <SideNav />
               <OfflineBanner />
               <main id="main-content" tabIndex={-1} className="outline-none">

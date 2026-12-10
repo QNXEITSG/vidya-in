@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/observability/errors";
 
 export default function RouteError({
   error,
@@ -11,6 +12,7 @@ export default function RouteError({
   reset: () => void;
 }) {
   useEffect(() => {
+    reportClientError(error, "boundary");
     console.error("[route-error]", error?.message || "Unexpected render error");
   }, [error]);
 
