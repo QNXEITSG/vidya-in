@@ -15,7 +15,9 @@ import type {
   EchofyTrack,
 } from "./types";
 
-const INNERTUBE_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30";
+const INNERTUBE_KEY =
+  process.env.YOUTUBE_INNERTUBE_KEY?.trim() ||
+  "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30";
 const BASE = "https://music.youtube.com/youtubei/v1";
 const CLIENT = {
   clientName: "WEB_REMIX",

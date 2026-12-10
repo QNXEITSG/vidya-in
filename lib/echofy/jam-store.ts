@@ -31,7 +31,6 @@ const STALE_MEMBER_MS = 45_000;
 const ENDED_ROOM_TTL_MS = 60_000;
 
 declare global {
-  // eslint-disable-next-line no-var
   var __vidyaEchofyJams: Map<string, InternalRoom> | undefined;
 }
 

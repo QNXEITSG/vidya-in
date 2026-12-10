@@ -16,9 +16,9 @@ const isRateLimited = createRateLimiter(180, 60_000);
 
 export async function GET(
   req: Request,
-  context: { params: { code: string } },
+  context: { params: Promise<{ code: string }> },
 ) {
-  const code = context.params.code ?? "";
+  const { code = "" } = await context.params;
   const url = new URL(req.url);
   const wantsStream =
     url.searchParams.get("stream") === "1" ||
@@ -103,7 +103,7 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  context: { params: { code: string } },
+  context: { params: Promise<{ code: string }> },
 ) {
   if (!isAllowedOrigin(req)) {
     return NextResponse.json(
@@ -118,7 +118,7 @@ export async function POST(
     );
   }
 
-  const code = context.params.code ?? "";
+  const { code = "" } = await context.params;
   let body: Record<string, unknown>;
   try {
     const parsed = (await req.json()) as unknown;

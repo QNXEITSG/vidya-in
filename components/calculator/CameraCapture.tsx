@@ -9,6 +9,40 @@ type Box = { x: number; y: number; w: number; h: number };
 
 const DEFAULT_BOX: Box = { x: 24, y: 40, w: 240, h: 96 };
 
+function hasValidImageMagicBytes(bytes: Uint8Array): boolean {
+  if (bytes.length < 12) return false;
+  // PNG: 89 50 4E 47
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return true;
+  }
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return true;
+  }
+  // GIF: GIF8
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
+    return true;
+  }
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return true;
+  }
+  // BMP: BM
+  if (bytes[0] === 0x42 && bytes[1] === 0x4d) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Privacy-first camera & image capture -> accessible crop -> on-device OCR -> editable confirm.
  * Never requests camera permissions until the user reads the notice and clicks Allow.
@@ -121,21 +155,30 @@ export default function CameraCapture({
     setPhase("crop");
   }
 
-  function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
+    if (file.size > 12 * 1024 * 1024) {
       setOcrError("Choose an image file under 12 MB.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      stopStream();
-      setCaptured(String(reader.result));
-      setSel(DEFAULT_BOX);
-      setOcrError(null);
-      setPhase("crop");
-    };
-    reader.readAsDataURL(file);
+    try {
+      const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+      if (!hasValidImageMagicBytes(header)) {
+        setOcrError("Unsupported image format. Upload a PNG, JPEG, WebP, GIF, or BMP photo.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        stopStream();
+        setCaptured(String(reader.result));
+        setSel(DEFAULT_BOX);
+        setOcrError(null);
+        setPhase("crop");
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      setOcrError("Could not read that image file.");
+    }
   }
 
   function pointFrom(e: React.PointerEvent) {

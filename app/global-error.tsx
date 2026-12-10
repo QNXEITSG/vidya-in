@@ -73,6 +73,8 @@ export default function GlobalError({
             >
               Reload
             </button>
+            {/* global-error renders outside the RootLayout router when the shell crashes */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{
