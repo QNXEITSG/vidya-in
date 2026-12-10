@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import CalculatorApp from "@/components/calculator/CalculatorApp";
+import JsonLd from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebAppJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,5 +14,24 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function CalculatorPage() {
-  return <CalculatorApp />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebAppJsonLd({
+            name: "CALCULATOR",
+            description:
+              "Step-by-step arithmetic, algebraic equations, calculus, and on-device camera OCR math solver.",
+            path: "/calculator",
+            applicationCategory: "EducationalApplication",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "CALCULATOR", path: "/calculator" },
+          ]),
+        ]}
+      />
+      <CalculatorApp />
+    </>
+  );
 }

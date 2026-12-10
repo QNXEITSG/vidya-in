@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import {
   CAPABILITIES_DATA,
   LAB_GLOSSARY,
   LAB_LAST_UPDATED,
 } from "@/data/capabilities";
 import { REPO_URL } from "@/data/footer";
+import { buildBreadcrumbJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -56,6 +58,12 @@ export default function LabPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "VIDYA Lab", path: "/lab" },
+        ])}
+      />
       <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <div id="philosophy" className="scroll-mt-24">

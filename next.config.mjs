@@ -18,6 +18,7 @@ const BUILD_YEAR = String(new Date().getFullYear());
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  trailingSlash: false,
   productionBrowserSourceMaps: false,
   env: {
     NEXT_PUBLIC_BUILD_SHA: BUILD_SHA,

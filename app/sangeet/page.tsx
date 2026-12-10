@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import EchofyApp from "@/components/echofy/EchofyApp";
+import JsonLd from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebAppJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,5 +14,24 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function SangeetPage() {
-  return <EchofyApp />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebAppJsonLd({
+            name: "Sangeet",
+            description:
+              "Music player with persistent queues, search, and 6-digit synchronized Jam rooms.",
+            path: "/sangeet",
+            applicationCategory: "MultimediaApplication",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Sangeet", path: "/sangeet" },
+          ]),
+        ]}
+      />
+      <EchofyApp />
+    </>
+  );
 }

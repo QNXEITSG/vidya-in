@@ -3,7 +3,9 @@ import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import { CHANGELOG_ENTRIES } from "@/data/changelog";
+import { buildBreadcrumbJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -29,6 +31,12 @@ export default function ChangelogPage() {
 
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Changelog", path: "/changelog" },
+        ])}
+      />
       <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-s">

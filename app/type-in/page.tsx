@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import TypeInApp from "@/components/type-in/TypeInApp";
+import JsonLd from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebAppJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,5 +14,24 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TypeInPage() {
-  return <TypeInApp />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebAppJsonLd({
+            name: "TYPE.IN",
+            description:
+              "Calm mechanical typewriter and writing studio with offline persistence and 2x JPG card export.",
+            path: "/type-in",
+            applicationCategory: "WritingApplication",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "TYPE.IN", path: "/type-in" },
+          ]),
+        ]}
+      />
+      <TypeInApp />
+    </>
+  );
 }

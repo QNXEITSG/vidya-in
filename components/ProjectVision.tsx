@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import StatusBadge from "@/components/StatusBadge";
+import { buildBreadcrumbJsonLd } from "@/lib/jsonld";
 import type { Project } from "@/lib/projects";
 import type { BadgeKey } from "@/data/badges";
 import type { ReactNode } from "react";
@@ -29,6 +31,12 @@ export default function ProjectVision({
   const launchLabel = project.appUrl ? `Open ${project.name} →` : null;
   return (
     <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: project.name, path: `/projects/${project.slug}` },
+        ])}
+      />
       <section className="px-6 pb-16 pt-20 md:px-12 md:py-20">
         <div className="mx-auto max-w-prose">
           <div className="flex flex-wrap items-center justify-between gap-3">

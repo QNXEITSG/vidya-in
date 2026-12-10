@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import GiniChat from "@/components/GiniChat";
+import JsonLd from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebAppJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,5 +14,24 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function GiniPage() {
-  return <GiniChat />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebAppJsonLd({
+            name: "GINI — Local AI Assistant",
+            description:
+              "Ask GINI anything with local memory, document search, and offline exact arithmetic.",
+            path: "/gini",
+            applicationCategory: "ProductivityApplication",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "GINI", path: "/gini" },
+          ]),
+        ]}
+      />
+      <GiniChat />
+    </>
+  );
 }

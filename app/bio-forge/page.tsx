@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import BioForgeApp from "@/components/bioforge/BioForgeApp";
+import JsonLd from "@/components/JsonLd";
+import { buildBreadcrumbJsonLd, buildWebAppJsonLd } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -12,5 +14,24 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function BioForgePage() {
-  return <BioForgeApp />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildWebAppJsonLd({
+            name: "BIO FORGE",
+            description:
+              "Browser Web Worker bioinformatics workbench for DNA, RNA, and protein sequences.",
+            path: "/bio-forge",
+            applicationCategory: "EducationalApplication",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "BIO FORGE", path: "/bio-forge" },
+          ]),
+        ]}
+      />
+      <BioForgeApp />
+    </>
+  );
 }

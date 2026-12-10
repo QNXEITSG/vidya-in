@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://vidyainc.vercel.app"
+  process.env.SITE_URL ||
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://vidyainc.vercel.app"
 ).replace(/\/+$/, "");
+
+export function resolveCanonicalUrl(path: string): string {
+  const normalizedPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
+  return normalizedPath === "/" ? `${SITE_URL}/` : `${SITE_URL}${normalizedPath}`;
+}
 
 export type PageMetadataInput = {
   title: string;

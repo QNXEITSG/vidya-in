@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import GiniPreview from "@/components/GiniPreview";
+import JsonLd from "@/components/JsonLd";
 import LazyTypeInSpecimen from "@/components/LazyTypeInSpecimen";
 import StatusBadge from "@/components/StatusBadge";
 import { APPS, getAppCounts } from "@/data/apps";
@@ -9,7 +10,8 @@ import { CAPABILITIES_DATA } from "@/data/capabilities";
 import { CHANGELOG_ENTRIES } from "@/data/changelog";
 import { COPY } from "@/data/copy";
 import { REPO_URL } from "@/data/footer";
-import { buildPageMetadata, SITE_URL } from "@/lib/metadata";
+import { buildOrganizationJsonLd } from "@/lib/jsonld";
+import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "VIDYA — Independent Software & Local AI",
@@ -20,25 +22,13 @@ export const metadata: Metadata = buildPageMetadata({
   ogAlt: "VIDYA — Everything begins with knowledge, architectural preview card",
 });
 
-const ORGANIZATION_LD = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "VIDYA",
-  url: `${SITE_URL}/`,
-  logo: `${SITE_URL}/icon-512.png`,
-  sameAs: [REPO_URL, "https://www.instagram.com/qnxeitsg/"],
-};
-
 export default function Home() {
   const counts = getAppCounts();
   const recentUpdates = CHANGELOG_ENTRIES.slice(0, 3);
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_LD) }}
-      />
+      <JsonLd data={buildOrganizationJsonLd()} />
 
       {/* ── COMPACT FIRST-SCREEN HERO (fits cleanly inside 360x640) ── */}
       <section className="relative flex min-h-[calc(100dvh-64px)] flex-col justify-center overflow-hidden px-6 py-10 md:px-12 lg:px-16">
