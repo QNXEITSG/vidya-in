@@ -279,7 +279,7 @@ export default function GiniChat() {
     [],
   );
 
-  const runHealthProbe = useCallback(async () => {
+  const runHealthProbe = useCallback(async (checkLocalMachine = false) => {
     healthAbortRef.current?.abort();
     const controller = new AbortController();
     healthAbortRef.current = controller;
@@ -328,7 +328,9 @@ export default function GiniChat() {
             reqCtrl.cleanup();
             return;
           } else {
-            const direct = await probeLocalGiniServer(signal);
+            const direct = checkLocalMachine
+              ? await probeLocalGiniServer(signal)
+              : null;
             reqCtrl.cleanup();
             if (signal.aborted) return;
             if (direct) {
@@ -859,7 +861,7 @@ export default function GiniChat() {
               onClick={() => setMemoryModalOpen(true)}
               title={
                 isOffline
-                  ? "Memory sync requires an active local GINI connection"
+                  ? "Memory sync disabled while offline — requires active GINI backend"
                   : "View, edit, or delete saved memory facts"
               }
               className="inline-flex h-7 items-center gap-1.5 rounded-full border border-brdr bg-surf2 px-2.5 font-mono text-charcoal transition-colors hover:border-text-s disabled:cursor-not-allowed disabled:opacity-45"
@@ -874,7 +876,7 @@ export default function GiniChat() {
               onClick={() => setDocsModalOpen(true)}
               title={
                 isOffline
-                  ? "Document tools require an active GINI connection"
+                  ? "Document search disabled while offline — requires active GINI backend"
                   : "Attach or manage local session documents"
               }
               className="inline-flex h-7 items-center gap-1.5 rounded-full border border-brdr bg-surf2 px-2.5 font-mono text-charcoal transition-colors hover:border-text-s disabled:cursor-not-allowed disabled:opacity-45"
@@ -884,12 +886,6 @@ export default function GiniChat() {
                 Docs ({(health?.localDocsCount ?? 0) + localDocs.length})
               </span>
             </button>
-
-            {isOffline && (
-              <span className="font-mono text-[10px] text-text-s">
-                Memory &amp; document search disabled while offline.
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -946,6 +942,28 @@ export default function GiniChat() {
           aria-label="Conversation with GINI"
           className="mx-auto flex w-full max-w-3xl flex-col gap-4"
         >
+          <div className="msg-in max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal">
+            {COPY.gini.welcome}
+          </div>
+
+          {messages.length === 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {GINI_STARTER_PROMPTS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setInput(s);
+                    void send(s);
+                  }}
+                  className="min-h-[44px] rounded-full border border-brdr px-4 py-2 text-left text-[13px] text-charcoal transition-colors duration-fast hover:bg-surf2"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
           {(connState === "offline" || connState === "degraded") && (
             <div
               role="region"
@@ -961,6 +979,12 @@ export default function GiniChat() {
                   </p>
                   <p className="mt-1 text-text-s">{statusReason}</p>
                   <p className="mt-2 text-text-s">
+                    <span className="font-medium text-charcoal">
+                      Memory &amp; document search:
+                    </span>{" "}
+                    disabled while offline because they require an active local GINI server.
+                  </p>
+                  <p className="mt-1.5 text-text-s">
                     <span className="font-medium text-charcoal">
                       What still works:
                     </span>{" "}
@@ -985,35 +1009,13 @@ export default function GiniChat() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => void runHealthProbe()}
+                  onClick={() => void runHealthProbe(true)}
                   className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-brdr bg-bg px-3.5 font-mono text-[11px] font-medium text-charcoal transition-colors hover:border-saffron hover:bg-cream"
                 >
                   <RefreshCw size={12} aria-hidden />
                   <span>Retry</span>
                 </button>
               </div>
-            </div>
-          )}
-
-          <div className="msg-in max-w-[85%] rounded-2xl bg-surf2 px-4 py-3 text-[15px] leading-relaxed text-charcoal">
-            {COPY.gini.welcome}
-          </div>
-
-          {messages.length === 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {GINI_STARTER_PROMPTS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    setInput(s);
-                    void send(s);
-                  }}
-                  className="min-h-[44px] rounded-full border border-brdr px-4 py-2 text-left text-[13px] text-charcoal transition-colors duration-fast hover:bg-surf2"
-                >
-                  {s}
-                </button>
-              ))}
             </div>
           )}
 

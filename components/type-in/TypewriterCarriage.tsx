@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
 import { CHROME } from "@/lib/type-in/theme";
 
 interface TypewriterCarriageProps {
@@ -33,27 +32,11 @@ export const TypewriterCarriage: React.FC<TypewriterCarriageProps> = ({
   className = "",
 }) => {
   const clampedTarget = clampCarriageX(targetX, containerWidth || 360);
-  const rawX = useMotionValue(clampedTarget);
-  const springX = useSpring(rawX, {
-    stiffness: 420,
-    damping: 34,
-    mass: 0.75,
-  });
-
   const [striking, setStriking] = useState(false);
 
   useEffect(() => {
-    rawX.set(clampedTarget);
-  }, [clampedTarget, rawX]);
-
-  useEffect(() => {
-    if (!onLiveXChange) return;
-    onLiveXChange(springX.get());
-    const unsub = springX.on("change", (val) => {
-      onLiveXChange(val);
-    });
-    return unsub;
-  }, [springX, onLiveXChange]);
+    onLiveXChange?.(clampedTarget);
+  }, [clampedTarget, onLiveXChange]);
 
   useEffect(() => {
     if (strikeTick <= 0) return;
@@ -103,24 +86,24 @@ export const TypewriterCarriage: React.FC<TypewriterCarriageProps> = ({
         />
       </div>
 
-      <motion.div
+      <div
         className="absolute top-[4px]"
         style={{
-          x: springX,
+          transform: `translate3d(${clampedTarget}px, 0, 0)`,
+          transition: "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
           marginLeft: -CARRIAGE_WIDTH / 2,
           width: CARRIAGE_WIDTH,
           height: CARRIAGE_HEIGHT,
         }}
       >
-        <motion.div
-          animate={{ y: striking ? 3 : 0 }}
-          transition={
-            striking
-              ? { duration: 0.045, ease: "easeOut" }
-              : { type: "spring", stiffness: 520, damping: 24, mass: 0.45 }
-          }
-          className="absolute left-1/2 top-[-7px] -translate-x-1/2"
-          style={{ width: "14px", height: "9px" }}
+        <div
+          className="absolute left-1/2 top-[-7px]"
+          style={{
+            width: "14px",
+            height: "9px",
+            transform: `translateX(-50%) translateY(${striking ? 3 : 0}px)`,
+            transition: "transform 60ms ease-out",
+          }}
         >
           <div
             className="mx-auto h-[3px] w-[14px] rounded-[1.5px]"
@@ -139,7 +122,7 @@ export const TypewriterCarriage: React.FC<TypewriterCarriageProps> = ({
                 : "linear-gradient(90deg, #56545D 0%, #2B2A30 100%)",
             }}
           />
-        </motion.div>
+        </div>
 
         <div
           className="relative flex h-full w-full items-center rounded-full px-[8px]"
@@ -184,7 +167,7 @@ export const TypewriterCarriage: React.FC<TypewriterCarriageProps> = ({
             <span className="h-[8px] w-[1px] rounded-full bg-white/60" />
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

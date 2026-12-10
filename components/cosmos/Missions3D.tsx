@@ -5,21 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { QualityTier } from "./deviceTier";
 
+export { computeMissionStage } from "./sections";
 export const MISSIONS_ORIGIN: [number, number, number] = [0, 0, -140];
-
-export function computeMissionStage(m: number) {
-  if (m < 0.2) {
-    const tMinus = Math.max(0, Math.ceil((1 - m / 0.2) * 10));
-    return { phase: "COUNTDOWN", code: `T-${tMinus}s`, stageSeparated: false, fairingOpen: false };
-  }
-  if (m < 0.5) {
-    return { phase: "LIFTOFF & ASCENT", code: "STAGE 1 BURN", stageSeparated: false, fairingOpen: false };
-  }
-  if (m < 0.74) {
-    return { phase: "STAGE SEPARATION", code: "MECO · STAGE 2", stageSeparated: true, fairingOpen: false };
-  }
-  return { phase: "PAYLOAD DEPLOYMENT", code: "DEEP SPACE CRUISE", stageSeparated: true, fairingOpen: true };
-}
 
 export default function Missions3D({
   quality,

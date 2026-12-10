@@ -121,7 +121,7 @@ export default function Cosmos() {
     setQuality(detectQualityTier(qualityOverride, batterySaver));
   }, [qualityOverride, batterySaver]);
 
-  // Lazy mount the 3D scene engine after initial hero poster paint
+  // Lazy mount the 3D scene engine on first user interaction or after an idle window
   useEffect(() => {
     if (!hasWebGLSupport()) {
       setWebglFallback(true);
@@ -129,23 +129,28 @@ export default function Cosmos() {
     }
     let cancelled = false;
     const arm = () => {
-      if (!cancelled) setEngineReady(true);
+      if (cancelled) return;
+      cancelled = true;
+      setEngineReady(true);
+      cleanup();
     };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", arm);
+      window.removeEventListener("touchstart", arm);
+      window.removeEventListener("wheel", arm);
+      window.removeEventListener("scroll", arm);
+      window.removeEventListener("keydown", arm);
+      window.clearTimeout(timer);
     };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(arm, { timeout: 220 });
-      return () => {
-        cancelled = true;
-        w.cancelIdleCallback?.(id);
-      };
-    }
-    const t = window.setTimeout(arm, 120);
+    window.addEventListener("pointerdown", arm, { passive: true, once: true });
+    window.addEventListener("touchstart", arm, { passive: true, once: true });
+    window.addEventListener("wheel", arm, { passive: true, once: true });
+    window.addEventListener("scroll", arm, { passive: true, once: true });
+    window.addEventListener("keydown", arm, { passive: true, once: true });
+    const timer = window.setTimeout(arm, 8000);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      cleanup();
     };
   }, []);
 

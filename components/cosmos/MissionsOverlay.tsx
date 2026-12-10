@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Rocket, Ruler, Sparkles } from "lucide-react";
 import { MISSIONS, SCALE_OBJECTS, type MissionSpec } from "./data";
-import { computeMissionStage } from "./Missions3D";
+import { computeMissionStage } from "./sections";
 import styles from "./Cosmos.module.css";
 
 export default function MissionsOverlay({

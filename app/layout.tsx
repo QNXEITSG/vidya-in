@@ -7,6 +7,7 @@ import EchofyPlayerProvider from "@/components/echofy/EchofyPlayerProvider";
 import EchofyMiniPlayer from "@/components/echofy/EchofyMiniPlayer";
 import OfflineBanner from "@/components/OfflineBanner";
 import NavigationFeedback from "@/components/NavigationFeedback";
+import WebVitalsReporter from "@/components/WebVitalsReporter";
 import { ToastProvider } from "@/components/ui/Toast";
 import { buildPageMetadata } from "@/lib/metadata";
 
@@ -89,6 +90,7 @@ export default function RootLayout({
                 playing across every client-side navigation */}
             <EchofyPlayerProvider>
               <NavigationFeedback />
+              <WebVitalsReporter />
               <SideNav />
               <OfflineBanner />
               <main id="main-content" tabIndex={-1} className="outline-none">

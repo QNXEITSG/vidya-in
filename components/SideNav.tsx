@@ -321,12 +321,12 @@ export default function SideNav() {
       {!isImmersive ? (
         <header
           data-no-print="true"
-          className={`sticky top-0 z-sticky w-full border-b border-brdr bg-bg/92 backdrop-blur-md transition-all duration-base ${
+          className={`sticky top-0 z-sticky w-full border-b border-brdr bg-bg transition-shadow duration-base ${
             scrolled ? "shadow-sm" : ""
           }`}
         >
           <div
-            className={`mx-auto flex max-w-content items-center justify-between gap-4 px-4 transition-all duration-base md:px-10 ${
+            className={`mx-auto flex max-w-content items-center justify-between gap-4 px-4 md:px-10 ${
               scrolled ? "h-14" : "h-16"
             }`}
           >

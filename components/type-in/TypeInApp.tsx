@@ -1,10 +1,17 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { EditorView } from "./EditorView";
+import dynamic from "next/dynamic";
 import { HomeView } from "./HomeView";
-import { StudioView } from "./StudioView";
+
+const LazyEditorView = dynamic(
+  () => import("./EditorView").then((m) => m.EditorView),
+  { ssr: false },
+);
+const LazyStudioView = dynamic(
+  () => import("./StudioView").then((m) => m.StudioView),
+  { ssr: false },
+);
 import { CompassIcon, TrayIcon } from "./icons";
 import {
   clearAllNotes,
@@ -22,7 +29,6 @@ import { useToast } from "@/components/ui/Toast";
 import {
   CHROME,
   DEFAULT_SETTINGS,
-  TACTILE_EASE,
   getBorderColor,
   getHintColor,
   getInkHex,
@@ -139,88 +145,64 @@ export default function TypeInApp() {
   const paperBg = getPaperBg(settings.defaultPaper, lamp);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <div
+      className="h-safe-screen flex w-full items-center justify-center font-typewriter antialiased"
+      style={{
+        backgroundColor: lamp ? CHROME.lampBackdrop : "#17151A",
+      }}
+    >
       <div
-        className="h-safe-screen flex w-full items-center justify-center font-typewriter antialiased transition-colors duration-300"
+        className="relative flex h-full w-full max-w-[430px] flex-col overflow-hidden sm:my-4 sm:h-[calc(100dvh-2rem)] sm:max-h-[860px] sm:rounded-[32px] sm:shadow-2xl"
         style={{
-          backgroundColor: lamp ? CHROME.lampBackdrop : "#17151A",
+          backgroundColor: lamp ? CHROME.lampBackdrop : paperBg,
+          border: `1px solid ${lamp ? "rgba(255, 246, 255, 0.08)" : "rgba(255, 255, 255, 0.14)"}`,
         }}
       >
-        <div
-          className="relative flex h-full w-full max-w-[430px] flex-col overflow-hidden sm:my-4 sm:h-[calc(100dvh-2rem)] sm:max-h-[860px] sm:rounded-[32px] sm:shadow-2xl"
-          style={{
-            backgroundColor: lamp ? CHROME.lampBackdrop : paperBg,
-            border: `1px solid ${lamp ? "rgba(255, 246, 255, 0.08)" : "rgba(255, 255, 255, 0.14)"}`,
-          }}
-        >
-          <div className="relative flex-1 overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              {screen === "home" && (
-                <motion.div
-                  key="home"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: TACTILE_EASE }}
-                  className="h-full w-full"
-                >
-                  <HomeView
-                    notes={notes}
-                    settings={settings}
-                    onNewPage={handleNewPage}
-                    onOpenNote={handleOpenNote}
-                    onRenameNote={handleRenameNote}
-                    onDeleteNote={handleDeleteNote}
-                  />
-                </motion.div>
-              )}
+        <div className="relative flex-1 overflow-hidden">
+          {screen === "home" && (
+            <div className="h-full w-full">
+              <HomeView
+                notes={notes}
+                settings={settings}
+                onNewPage={handleNewPage}
+                onOpenNote={handleOpenNote}
+                onRenameNote={handleRenameNote}
+                onDeleteNote={handleDeleteNote}
+              />
+            </div>
+          )}
 
-              {screen === "studio" && (
-                <motion.div
-                  key="studio"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2, ease: TACTILE_EASE }}
-                  className="h-full w-full"
-                >
-                  <StudioView
-                    settings={settings}
-                    noteCount={notes.length}
-                    onUpdateSettings={handleUpdateSettings}
-                    onToggleLamp={handleToggleLamp}
-                    onResetSettings={handleResetSettings}
-                    onEraseAllNotes={handleEraseAllNotes}
-                  />
-                </motion.div>
-              )}
+          {screen === "studio" && (
+            <div className="h-full w-full">
+              <LazyStudioView
+                settings={settings}
+                noteCount={notes.length}
+                onUpdateSettings={handleUpdateSettings}
+                onToggleLamp={handleToggleLamp}
+                onResetSettings={handleResetSettings}
+                onEraseAllNotes={handleEraseAllNotes}
+              />
+            </div>
+          )}
 
-              {screen === "editor" && (
-                <motion.div
-                  key="editor"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 12 }}
-                  transition={{ duration: 0.24, ease: TACTILE_EASE }}
-                  className="h-full w-full"
-                >
-                  <EditorView
-                    note={activeNote}
-                    settings={settings}
-                    onChangeNote={setActiveNote}
-                    onSaveNote={handleSaveNote}
-                    onBackHome={(latest) => {
-                      handleSaveNote(latest);
-                      setScreen("home");
-                    }}
-                    onToggleLamp={handleToggleLamp}
-                    onUpdateSettings={handleUpdateSettings}
-                    onResetLook={handleResetSettings}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          {screen === "editor" && (
+            <div className="h-full w-full">
+              <LazyEditorView
+                note={activeNote}
+                settings={settings}
+                onChangeNote={setActiveNote}
+                onSaveNote={handleSaveNote}
+                onBackHome={(latest) => {
+                  handleSaveNote(latest);
+                  setScreen("home");
+                }}
+                onToggleLamp={handleToggleLamp}
+                onUpdateSettings={handleUpdateSettings}
+                onResetLook={handleResetSettings}
+              />
+            </div>
+          )}
+        </div>
 
           {screen !== "editor" && (
             <nav
@@ -271,6 +253,5 @@ export default function TypeInApp() {
           )}
         </div>
       </div>
-    </MotionConfig>
   );
 }

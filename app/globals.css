@@ -158,9 +158,6 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.6;
-  transition:
-    background-color var(--dur-slow) var(--ease-standard),
-    color var(--dur-slow) var(--ease-standard);
   overflow-x: clip;
 }
 

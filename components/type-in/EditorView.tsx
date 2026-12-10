@@ -13,7 +13,6 @@ import { SpotlightOverlay } from "./SpotlightOverlay";
 import { TypewriterCarriage } from "./TypewriterCarriage";
 import { Paper } from "./Paper";
 import { ArrowLeftIcon, DownloadIcon, ShareIcon } from "./icons";
-import { downloadNoteCard, shareNoteCard } from "@/lib/type-in/exportCard";
 import { segmentInkText } from "@/lib/type-in/ink";
 import {
   CHROME,
@@ -309,6 +308,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     setBusyExport(true);
     setExportPct(10);
     try {
+      const { downloadNoteCard } = await import("@/lib/type-in/exportCard");
       await downloadNoteCard(note, settings, setExportPct);
       showToast("Saved 2x JPG");
     } catch {
@@ -324,6 +324,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
     setBusyExport(true);
     setExportPct(10);
     try {
+      const { shareNoteCard } = await import("@/lib/type-in/exportCard");
       const outcome = await shareNoteCard(note, settings, setExportPct);
       if (outcome === "downloaded") {
         showToast("Saved 2x JPG");

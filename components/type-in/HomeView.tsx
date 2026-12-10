@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { TypewriterCarriage } from "./TypewriterCarriage";
 import { Paper } from "./Paper";
 import { CloseIcon, PlusIcon, TrashIcon } from "./icons";
 import { segmentInkText } from "@/lib/type-in/ink";
 import {
   FONTS,
-  TACTILE_EASE,
   getBorderColor,
   getHintColor,
   getInkHex,
@@ -189,11 +187,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 />
               )}
 
-              <motion.div
-                whileHover={{ y: -2, rotate: 0.6 }}
-                whileTap={{ scale: 0.985 }}
-                transition={{ duration: 0.24, ease: TACTILE_EASE }}
-                className="relative rounded-2xl p-4"
+              <div
+                className="relative rounded-2xl p-4 transition-transform duration-200 group-hover:-translate-y-0.5"
                 style={{
                   transform: "rotate(1.4deg)",
                   backgroundColor: getPaperBg(latestNote.paper, lamp),
@@ -213,7 +208,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </span>
                 </div>
                 {renderPreviewText(latestNote, 2)}
-              </motion.div>
+              </div>
             </button>
           </div>
         ) : (
@@ -225,33 +220,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
         )}
       </Paper>
 
-      <AnimatePresence>
-        {drawerOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => {
-              setDrawerOpen(false);
+      {drawerOpen && (
+        <div
+          onClick={() => {
+            setDrawerOpen(false);
+          }}
+          className="absolute inset-0 z-40 flex items-end bg-black/50"
+        >
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
             }}
-            className="absolute inset-0 z-40 flex items-end bg-black/45 backdrop-blur-[2px]"
+            className="flex max-h-[78%] w-full flex-col rounded-t-[28px] px-5 pb-5 pt-4 shadow-2xl"
+            style={{
+              backgroundColor: lamp ? "#1A161D" : "#FAF6FB",
+              color: lamp ? "#E8DCEB" : "#1F1B24",
+              borderTop: `1px solid ${borderColor}`,
+            }}
           >
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.32, ease: TACTILE_EASE }}
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              className="flex max-h-[78%] w-full flex-col rounded-t-[28px] px-5 pb-5 pt-4 shadow-2xl"
-              style={{
-                backgroundColor: lamp ? "#1A161D" : "#FAF6FB",
-                color: lamp ? "#E8DCEB" : "#1F1B24",
-                borderTop: `1px solid ${borderColor}`,
-              }}
-            >
               <div
                 className="mx-auto mb-3 h-1 w-10 rounded-full opacity-25"
                 style={{ backgroundColor: "currentColor" }}
@@ -381,10 +367,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   );
                 })}
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 };

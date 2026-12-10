@@ -39,6 +39,9 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [{ source: "/500", destination: "/server-error" }];
+  },
 };
 
 export default nextConfig;
