@@ -7,6 +7,7 @@ import type { MathOutcome } from "@/lib/calculator/engine";
 import { validateMathSyntax } from "@/lib/calculator/syntax";
 import StatusBadge from "@/components/StatusBadge";
 import { readVersionedStorage, safeJsonParse, safeLocalGet, safeLocalRemove, writeVersionedStorage } from "@/lib/storage";
+import { trackEvent } from "@/lib/observability/analytics";
 
 const CameraCapture = dynamic(() => import("@/components/calculator/CameraCapture"), {
   ssr: false,
@@ -99,6 +100,8 @@ export default function CalculatorApp() {
       if (outcome.ok) {
         setInput("");
         if (inputRef.current) inputRef.current.style.height = "auto";
+      } else {
+        trackEvent("error_shown", "/calculator", "calculator");
       }
     } finally {
       setLoading(false);

@@ -17,6 +17,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import type { EchofyTrack } from "@/lib/echofy/types";
+import { trackEvent } from "@/lib/observability/analytics";
 import {
   computeJamPosition,
   type JamCreateResponse,
@@ -1130,8 +1131,10 @@ export default function EchofyPlayerProvider({
       setJamRole("host");
       setJamMemberId(data.memberId);
       setJamNeedsTapSync(false);
+      trackEvent("jam_created", "/sangeet", "sangeet");
       return data.jam.code;
     } catch {
+      trackEvent("error_shown", "/sangeet", "sangeet");
       setJamError("Could not start Jam. Please try again.");
       return null;
     } finally {

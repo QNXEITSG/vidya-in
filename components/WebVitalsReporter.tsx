@@ -2,17 +2,33 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { APPS } from "@/data/apps";
 import { trackEvent, trackWebVital } from "@/lib/observability/analytics";
+import { recordBreadcrumb } from "@/lib/observability/errors";
+
+function resolveAppSlug(pathname: string): string | undefined {
+  const clean = pathname.split("?")[0] || "/";
+  if (clean === "/echofy" || clean === "/projects/echofy") return "sangeet";
+  if (clean === "/lab") return "lab";
+  const found = APPS.find((app) => app.href === clean || app.projectHref === clean);
+  return found?.slug;
+}
 
 /**
  * Observes real-user LCP, CLS, and INP using standard PerformanceObserver APIs
- * (zero third-party bundle overhead) and records privacy-safe page views.
+ * (zero third-party bundle overhead) and records privacy-safe page views & app opens.
  */
 export default function WebVitalsReporter() {
   const pathname = usePathname();
 
   useEffect(() => {
-    trackEvent("page_view", pathname || "/");
+    const cleanPath = pathname || "/";
+    trackEvent("page_view", cleanPath);
+    recordBreadcrumb("nav", cleanPath);
+    const appSlug = resolveAppSlug(cleanPath);
+    if (appSlug) {
+      trackEvent("app_open", cleanPath, appSlug);
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -40,7 +56,9 @@ export default function WebVitalsReporter() {
 
     try {
       const clsObs = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as Array<PerformanceEntry & { value?: number; hadRecentInput?: boolean }>) {
+        for (const entry of list.getEntries() as Array<
+          PerformanceEntry & { value?: number; hadRecentInput?: boolean }
+        >) {
           if (!entry.hadRecentInput && typeof entry.value === "number") {
             clsValue += entry.value;
           }

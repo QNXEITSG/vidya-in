@@ -41,6 +41,7 @@ import GiniMarkdown from "@/components/GiniMarkdown";
 import { Dialog } from "@/components/ui/Dialog";
 import { ProgressBar } from "@/components/ui/Feedback";
 import { COPY } from "@/data/copy";
+import { trackEvent } from "@/lib/observability/analytics";
 
 type MemoryFact = { category: string; topic: string; value: string };
 type LocalDoc = { id: string; name: string; bytes: number; text: string };
@@ -725,6 +726,7 @@ export default function GiniChat() {
         setMessages(baseMessages);
         setInput(q);
         setFailedPrompt(q);
+        trackEvent("error_shown", "/gini", "gini");
         if (res.status === 429) {
           setError(
             data?.error ??
@@ -745,11 +747,13 @@ export default function GiniChat() {
         setError("Generation stopped. Your prompt was restored below.");
       } else if (timedOut) {
         setFailedPrompt(q);
+        trackEvent("error_shown", "/gini", "gini");
         setError(
           "GINI took longer than 30 seconds to respond. Your prompt is preserved below — press Retry.",
         );
       } else {
         setFailedPrompt(q);
+        trackEvent("error_shown", "/gini", "gini");
         setError(
           "Connection failed while sending your message. Your prompt is preserved below — press Retry.",
         );

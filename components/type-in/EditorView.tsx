@@ -14,6 +14,7 @@ import { TypewriterCarriage } from "./TypewriterCarriage";
 import { Paper } from "./Paper";
 import { ArrowLeftIcon, DownloadIcon, ShareIcon } from "./icons";
 import { segmentInkText } from "@/lib/type-in/ink";
+import { trackEvent } from "@/lib/observability/analytics";
 import {
   CHROME,
   FONTS,
@@ -310,8 +311,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
     try {
       const { downloadNoteCard } = await import("@/lib/type-in/exportCard");
       await downloadNoteCard(note, settings, setExportPct);
+      trackEvent("export", "/type-in", "type-in");
       showToast("Saved 2x JPG");
     } catch {
+      trackEvent("error_shown", "/type-in", "type-in");
       showToast("Export failed — please retry");
     } finally {
       setBusyExport(false);
@@ -326,10 +329,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
     try {
       const { shareNoteCard } = await import("@/lib/type-in/exportCard");
       const outcome = await shareNoteCard(note, settings, setExportPct);
+      trackEvent("export", "/type-in", "type-in");
       if (outcome === "downloaded") {
         showToast("Saved 2x JPG");
       }
     } catch {
+      trackEvent("error_shown", "/type-in", "type-in");
       showToast("Share failed — downloaded card instead");
     } finally {
       setBusyExport(false);

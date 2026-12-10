@@ -11,6 +11,7 @@ import {
   type SequenceAnalysis,
 } from "@/lib/bioforge/sequences";
 import { COPY } from "@/data/copy";
+import { trackEvent } from "@/lib/observability/analytics";
 
 const SAMPLE_FASTA = `>BRCA1_partial_exon Example DNA
 ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTAA`;
@@ -19,6 +20,7 @@ const MAX_DISPLAY_CHARS = 3000;
 
 function downloadText(filename: string, content: string) {
   try {
+    trackEvent("export", "/bio-forge", "bio-forge");
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -196,11 +198,13 @@ export default function BioForgeApp() {
       if (res.ok && typeof data?.answer === "string") {
         setAnswer(data.answer);
       } else {
+        trackEvent("error_shown", "/bio-forge", "bio-forge");
         setAskError(
           data?.error ?? "Bio Forge is unavailable right now. Please try again.",
         );
       }
     } catch {
+      trackEvent("error_shown", "/bio-forge", "bio-forge");
       setAskError("Bio Forge is unavailable right now. Please try again.");
     } finally {
       setAskLoading(false);

@@ -19,15 +19,64 @@ export type TelemetryPayload =
   | { kind: "vital"; name: WebVitalName; value: number; route: string };
 
 const TELEMETRY_ENDPOINT = process.env.NEXT_PUBLIC_ANALYTICS_ENDPOINT?.trim() || "";
+const MAX_TELEMETRY_BUFFER = 50;
+const telemetryBuffer: TelemetryPayload[] = [];
+
+declare global {
+  interface Window {
+    __vidyaTelemetry?: TelemetryPayload[];
+  }
+}
+
+export function getTelemetryBuffer(): readonly TelemetryPayload[] {
+  return telemetryBuffer;
+}
+
+export function clearTelemetryBuffer(): void {
+  telemetryBuffer.length = 0;
+  if (typeof window !== "undefined") {
+    window.__vidyaTelemetry = [];
+  }
+}
 
 /**
  * Sends a single anonymized event or Web Vital via sendBeacon/fetch keepalive.
- * Defaults cleanly to a no-op when no vendor endpoint is configured.
+ * Defaults cleanly to a no-op network call when no vendor endpoint is configured,
+ * while recording an in-memory bounded buffer & passive CustomEvent for inspection.
  */
 export function sendTelemetry(payload: TelemetryPayload): void {
-  if (typeof window === "undefined" || !TELEMETRY_ENDPOINT) return;
+  const safePayload: TelemetryPayload =
+    payload.kind === "event"
+      ? {
+          kind: "event",
+          name: payload.name,
+          route: payload.route.split("?")[0] || "/",
+          ...(payload.app ? { app: payload.app } : {}),
+        }
+      : {
+          kind: "vital",
+          name: payload.name,
+          value: Math.round(payload.value * 1000) / 1000,
+          route: payload.route.split("?")[0] || "/",
+        };
+
+  telemetryBuffer.push(safePayload);
+  if (telemetryBuffer.length > MAX_TELEMETRY_BUFFER) {
+    telemetryBuffer.shift();
+  }
+
+  if (typeof window === "undefined") return;
+
+  window.__vidyaTelemetry = telemetryBuffer.slice();
   try {
-    const body = JSON.stringify(payload);
+    window.dispatchEvent(new CustomEvent("vidya:telemetry", { detail: safePayload }));
+  } catch {
+    // ignore event dispatch edge cases
+  }
+
+  if (!TELEMETRY_ENDPOINT) return;
+  try {
+    const body = JSON.stringify(safePayload);
     if (typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon(TELEMETRY_ENDPOINT, body);
     } else {
@@ -55,7 +104,7 @@ export function trackWebVital(name: WebVitalName, value: number, route: string):
   sendTelemetry({
     kind: "vital",
     name,
-    value: Math.round(value * 1000) / 1000,
+    value,
     route,
   });
 }

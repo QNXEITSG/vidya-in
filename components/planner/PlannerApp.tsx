@@ -29,6 +29,7 @@ import {
   safeLocalGet,
   writeVersionedStorage,
 } from "@/lib/storage";
+import { trackEvent } from "@/lib/observability/analytics";
 
 type SavedPlanEntry = {
   id: string;
@@ -232,6 +233,7 @@ export default function PlannerApp() {
       hoursPerDay: Number(hoursPerDay),
     });
     if (validationErr) {
+      trackEvent("error_shown", "/planner", "planner");
       setError(validationErr);
       return;
     }
@@ -270,12 +272,14 @@ export default function PlannerApp() {
         setSource(nextSource);
         setDone({});
         saveCurrentEntry(annotated, nextSource, {}, `plan-${Date.now()}`);
+        trackEvent("plan_created", "/planner", "planner");
       } else {
         const local = fallbackPlan(input);
         setPlan(local);
         setSource("fallback");
         setDone({});
         saveCurrentEntry(local, "fallback", {}, `plan-${Date.now()}`);
+        trackEvent("plan_created", "/planner", "planner");
       }
     } catch {
       const local = fallbackPlan(input);
@@ -283,6 +287,7 @@ export default function PlannerApp() {
       setSource("fallback");
       setDone({});
       saveCurrentEntry(local, "fallback", {}, `plan-${Date.now()}`);
+      trackEvent("plan_created", "/planner", "planner");
     } finally {
       setLoading(false);
     }
@@ -433,11 +438,13 @@ export default function PlannerApp() {
 
   function downloadMd() {
     if (!plan) return;
+    trackEvent("export", "/planner", "planner");
     safeDownload("plan.md", toMarkdown(plan, source, done), "text/markdown");
   }
 
   function downloadIcs() {
     if (!plan) return;
+    trackEvent("export", "/planner", "planner");
     const tz =
       typeof Intl !== "undefined"
         ? Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata"
