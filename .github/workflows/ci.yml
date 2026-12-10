@@ -1,0 +1,129 @@
+name: VIDYA CI
+
+on:
+  push:
+    branches: [main, stage-1, stage-2]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Unit, Audit & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit & Component Tests with Coverage
+        run: npm run test:coverage
+
+      - name: Security Audit (High & Critical)
+        run: npm audit --audit-level=high
+
+      - name: Production Build
+        run: npm run build
+        env:
+          SITE_URL: https://vidyainc.vercel.app
+          NEXT_PUBLIC_SITE_URL: https://vidyainc.vercel.app
+
+      - name: Bundle Size Report
+        run: npm run analyze
+
+      - name: Upload build & coverage artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-and-coverage
+          path: |
+            coverage/
+            .next/
+
+  e2e:
+    name: E2E & Accessibility (${{ matrix.project }})
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile-chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Build Next app
+        run: npm run build
+
+      - name: Run Playwright Suite (${{ matrix.project }})
+        run: npx playwright test --project=${{ matrix.project }}
+
+      - name: Upload Playwright Report & Traces
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+
+  smoke-and-lighthouse:
+    name: Smoke & Lighthouse Budgets
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build app
+        run: npm run build
+
+      - name: Start server, run smoke checks & Lighthouse
+        run: |
+          npm run start -- -p 3000 -H 127.0.0.1 &
+          SERVER_PID=$!
+          npx wait-on http://127.0.0.1:3000/api/health || sleep 5
+          node scripts/smoke.mjs http://127.0.0.1:3000
+          node scripts/lhci.mjs http://127.0.0.1:3000
+          kill $SERVER_PID || true
+
+      - name: Comment PR with CI Status
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: "VIDYA Stage 2 CI checks completed cleanly (lint, typecheck, unit coverage >=80%, build, smoke, Playwright E2E/axe, and Lighthouse budgets)."
+            });

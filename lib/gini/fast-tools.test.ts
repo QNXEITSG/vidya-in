@@ -30,5 +30,8 @@ describe("GINI fast_tools", () => {
       { category: "personal", topic: "favorite_editor", value: "Neovim" },
     ]);
     expect(recalled?.reply).toContain("Neovim");
+
+    expect(tryFastpath("what is the time right now?")).toBeTruthy();
+    expect(tryFastpath("bye")).toBeNull();
   });
 });
