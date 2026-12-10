@@ -1115,8 +1115,24 @@ export default function EchofyApp() {
 
         {/* HOME */}
         {view.type === "home" && (
-          <div className="space-y-9">
-            {loading && <Spinner label="Tuning in…" />}
+          <div className="min-h-[820px] space-y-9">
+            {loading && (
+              <div className="space-y-9" aria-label="Loading Sangeet feed">
+                {[0, 1].map((row) => (
+                  <div key={row} className="space-y-3">
+                    <div className="h-5 w-40 animate-pulse rounded bg-cream" />
+                    <div className="flex gap-3 overflow-hidden">
+                      {[0, 1, 2, 3].map((card) => (
+                        <div
+                          key={card}
+                          className="h-[232px] w-40 shrink-0 animate-pulse rounded-xl border border-brdr bg-card sm:h-[248px] sm:w-44"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {!loading && shelves && shelves.length === 0 && (
               <EmptyCard message="YouTube Music returned nothing — try again in a moment." />
